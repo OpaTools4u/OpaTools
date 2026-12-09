@@ -32,6 +32,10 @@ Sammlung praktischer Werkzeuge für Windows, Server und Heimnetz, thematisch gru
 
 Noch leer.
 
+## Im Browser nutzen
+
+Die HTML-Tools laufen direkt online: **https://opatools4u.github.io/OpaTools/**
+
 ## Download
 
 Fertige ZIP-Pakete gibt es unter **[Releases](../../releases)**.
