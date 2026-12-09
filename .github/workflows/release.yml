@@ -1,12 +1,9 @@
 name: Release-ZIP bauen
 
 # Tag-Schema: <Toolordner>-v<Version>, z. B. LanAnalyser-v1.0 oder server-admin-v2.3
-# Auslöser: Tag pushen ODER auf GitHub unter "Releases > Draft a new release"
+# Auslöser: auf GitHub unter "Releases > Draft a new release"
 # einen neuen Tag nach diesem Schema anlegen und veröffentlichen.
 on:
-  push:
-    tags:
-      - '*-v*'
   release:
     types: [published]
 
