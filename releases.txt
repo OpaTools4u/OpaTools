@@ -1,0 +1,11 @@
+# Ordner                 Version  Titel
+# Diese Liste nutzt der Workflow "Alle Releases neu erstellen".
+server-admin             2.3      ServerAdmin
+LanAnalyser              1.0      LanAnalyser
+HyperV-Linux-Installer   1.0      Hyper-V Linux-Installer
+WINProx                  0.4.4    WinProx
+TV-Tool                  1.0      TV-Tool
+EduBite_M3               1.0      EduBite M3
+IP_Subnet-Hilfe          1.0      IP-Subnetz-Lernwerkstatt
+OSI-Hilfe                1.0      OSI-Hilfe
+Referenz_Lexikon         1.0      Referenz-Lexikon

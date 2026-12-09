@@ -1,0 +1,34 @@
+name: Alle Releases neu erstellen
+
+# Start von Hand: Actions > "Alle Releases neu erstellen" > "Run workflow".
+# Löscht für jedes Tool aus releases.txt das alte Release samt Tag und legt es
+# auf dem aktuellen Stand neu an, mit fertigem ZIP.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  releases:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Releases neu erstellen
+        run: |
+          set -e
+          grep -v '^\s*#' releases.txt | grep -v '^\s*$' | while read -r TOOL VERSION TITLE; do
+            TAG="${TOOL}-v${VERSION}"
+            DIR=$(find Admin-Hilfen Privat-Hilfen Netzwerk_Lernhilfen Sonstige -mindepth 1 -maxdepth 1 -type d -name "$TOOL" | head -1)
+            if [ -z "$DIR" ]; then echo "::warning::Ordner $TOOL nicht gefunden, übersprungen"; continue; fi
+            echo "== $TAG ($DIR)"
+            gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+            git push origin ":refs/tags/$TAG" 2>/dev/null || true
+            ZIP="${TOOL}-${VERSION}.zip"
+            (cd "$(dirname "$DIR")" && zip -qr "$GITHUB_WORKSPACE/$ZIP" "$(basename "$DIR")" -x '*/.gitignore')
+            gh release create "$TAG" "$ZIP" --target "$GITHUB_SHA" --title "$TITLE $VERSION" --notes "$TITLE $VERSION zum Herunterladen: Datei $ZIP unten bei Assets."
+            rm -f "$ZIP"
+          done
