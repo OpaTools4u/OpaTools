@@ -21,7 +21,11 @@ Sammlung praktischer Werkzeuge für Windows, Server und Heimnetz, thematisch gru
 
 ## Sonstige
 
-Noch leer.
+| Tool | Beschreibung | Technik |
+|------|--------------|---------|
+| [IP-Subnetz-Lernwerkstatt](Sonstige/IP_Subnet-Hilfe) | IP-Adressen und Subnetting interaktiv lernen | HTML |
+| [OSI-Hilfe](Sonstige/OSI-Hilfe) | Trainer zum OSI-Schichtenmodell | HTML |
+| [Referenz-Lexikon](Sonstige/Referenz_Lexikon) | Nachschlagewerk und Trainer für die IT-Ausbildung | HTML |
 
 ## Download
 

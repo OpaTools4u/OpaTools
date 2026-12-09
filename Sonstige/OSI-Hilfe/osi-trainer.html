@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Schichten-Trainer · OSI-Modell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #10141a;
+    --panel: #1a212b;
+    --panel-2: #212a35;
+    --border: #2b3542;
+    --text: #e8ecf1;
+    --text-muted: #8590a1;
+    --text-dim: #5a6474;
+    --led-green: #3ecf6b;
+    --led-amber: #f0a83d;
+    --led-red: #e1503d;
+    --led-off: #2b3542;
+    --cable-blue: #5b8def;
+    --host: #c98be0;
+    --media: #5b8def;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(91,141,239,0.07), transparent 45%),
+      radial-gradient(circle at 85% 100%, rgba(201,139,224,0.05), transparent 40%);
+    color: var(--text);
+    font-family: var(--sans);
+    padding: 28px 16px 60px;
+    min-height: 100vh;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; transition-duration:0.01ms !important;}
+  }
+  .wrap{ max-width: 880px; margin: 0 auto; }
+
+  .eyebrow{
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cable-blue);
+    margin: 0 0 6px;
+  }
+  h1{
+    font-family: var(--mono);
+    font-size: clamp(26px, 5vw, 38px);
+    font-weight: 700;
+    margin: 0 0 4px;
+    letter-spacing: -0.01em;
+  }
+  .sub{
+    color: var(--text-muted);
+    font-size: 14.5px;
+    margin: 0 0 10px;
+    max-width: 62ch;
+  }
+  .mnemo{
+    font-size: 12.5px;
+    color: var(--text-dim);
+    margin: 0 0 22px;
+    font-family: var(--mono);
+    line-height:1.7;
+  }
+  .mnemo b{ color: var(--text-muted); font-weight:600; }
+
+  /* ---------- Stack hero ---------- */
+  .rack{
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px 16px;
+    margin-bottom: 22px;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.03) inset, 0 12px 24px rgba(0,0,0,0.25);
+  }
+  .rack-top{
+    display:flex; justify-content:space-between; align-items:baseline;
+    margin-bottom: 12px;
+  }
+  .rack-label{ font-family: var(--mono); font-size: 11px; color: var(--text-dim); letter-spacing:0.08em; text-transform:uppercase;}
+  .rack-count{ font-family: var(--mono); font-size: 11px; color: var(--text-muted); }
+  .stack{ display:flex; flex-direction:column-reverse; gap:5px; }
+  .layer-bar{
+    display:flex; align-items:center; gap:10px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    background: var(--led-off);
+    transition: background 0.35s ease, box-shadow 0.35s ease;
+    border-left: 4px solid transparent;
+  }
+  .layer-bar .num{
+    font-family: var(--mono); font-weight:700; font-size:13px;
+    width: 18px; text-align:center; color: var(--text-dim);
+  }
+  .layer-bar .lname{ font-size:12.5px; color: var(--text-muted); flex:1; }
+  .layer-bar .lgroup{ font-family:var(--mono); font-size:9.5px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.05em;}
+  .layer-bar.host{ border-left-color: var(--host); }
+  .layer-bar.media{ border-left-color: var(--media); }
+  .layer-bar.correct{ background: rgba(62,207,107,0.18); }
+  .layer-bar.correct .num, .layer-bar.correct .lname{ color: var(--led-green); }
+  .layer-bar.wrong{ background: rgba(225,80,61,0.18); }
+  .layer-bar.wrong .num, .layer-bar.wrong .lname{ color: #f0968a; }
+  .layer-bar.current{ background: rgba(91,141,239,0.16); box-shadow: 0 0 0 1px rgba(91,141,239,0.4) inset; }
+  .layer-bar.current .num, .layer-bar.current .lname{ color: var(--text); }
+
+  /* ---------- Tabs ---------- */
+  .tabs{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom: 14px; }
+  .tab{
+    font-family: var(--mono); font-size: 12.5px; padding: 9px 14px;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 7px;
+    color: var(--text-muted); cursor: pointer; transition: all 0.15s ease;
+  }
+  .tab:hover{ color: var(--text); border-color: var(--cable-blue); }
+  .tab.active{ background: var(--cable-blue); color: #0b1220; border-color: var(--cable-blue); font-weight: 600; }
+  .tab:focus-visible, button:focus-visible, .chip:focus-visible, input:focus-visible{
+    outline: 2px solid var(--cable-blue); outline-offset: 2px;
+  }
+
+  /* ---------- Filters ---------- */
+  .filters{
+    display:flex; flex-wrap:wrap; gap: 7px; align-items:center; margin-bottom: 20px;
+    padding: 12px 14px; background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 8px;
+  }
+  .filter-label{ font-size:11px; color:var(--text-dim); font-family:var(--mono); text-transform:uppercase; letter-spacing:0.06em; margin-right:2px;}
+  .chip{
+    font-size: 12px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border);
+    background: transparent; color: var(--text-muted); cursor:pointer; transition: all 0.15s ease;
+  }
+  .chip.on{ background: rgba(91,141,239,0.15); border-color: var(--cable-blue); color: #bcd2fb; }
+
+  /* ---------- Panel ---------- */
+  .panel{
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 26px; min-height: 300px; display:flex; flex-direction:column;
+  }
+
+  /* Flashcard */
+  .card-stage{ flex:1; display:flex; align-items:center; justify-content:center; padding: 10px 0 22px;}
+  .flashcard{
+    width: 100%; max-width: 460px; min-height: 260px;
+    border-radius: 12px; background: var(--panel-2); border: 1px solid var(--border);
+    cursor: pointer; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding: 22px; position:relative;
+  }
+  .flashcard .tag{ position:absolute; top:14px; left:16px; font-family:var(--mono); font-size:10.5px; color:var(--text-dim); letter-spacing:0.06em; text-transform:uppercase;}
+  .flashcard .proto{ position:absolute; top:14px; right:16px; font-family:var(--mono); font-size:10.5px; color:var(--cable-blue);}
+  .flashcard .big{ font-family: var(--mono); font-weight:700; font-size: clamp(22px, 5vw, 32px); margin-bottom: 8px; }
+  .flashcard .small{ color: var(--text-muted); font-size: 14px; max-width: 34ch; }
+  .flashcard .hint{ position:absolute; bottom:14px; font-size:11px; color:var(--text-dim); font-family:var(--mono); }
+  .card-controls{ display:flex; gap:10px; justify-content:center; }
+  .btn{
+    font-family: var(--sans); font-weight:600; font-size: 13.5px; padding: 10px 18px; border-radius: 7px;
+    border:1px solid var(--border); background: var(--panel-2); color: var(--text); cursor:pointer; transition: all 0.15s ease;
+  }
+  .btn:hover{ border-color: var(--cable-blue); }
+  .btn.primary{ background: var(--cable-blue); color:#0b1220; border-color:var(--cable-blue);}
+  .btn.good{ background: rgba(62,207,107,0.15); border-color: var(--led-green); color:#a8f0c0;}
+  .btn.bad{ background: rgba(225,80,61,0.15); border-color: var(--led-red); color:#f5b7ac;}
+
+  /* Quiz */
+  .q-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;}
+  .q-prompt{ font-family:var(--mono); font-size:12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.06em;}
+  .q-title{ font-size: clamp(18px, 3.2vw, 23px); font-weight:600; margin: 4px 0 22px; font-family: var(--sans); }
+  .q-title .hl{ font-family:var(--mono); color: var(--cable-blue); }
+  .options{ display:grid; gap:10px; grid-template-columns: 1fr 1fr;}
+  @media (max-width:520px){ .options{ grid-template-columns:1fr; } }
+  .opt{
+    text-align:left; padding: 13px 15px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); font-family: var(--sans); font-size: 13.5px;
+    cursor:pointer; transition: all 0.15s ease;
+  }
+  .opt:hover{ border-color: var(--cable-blue); }
+  .opt.correct{ background: rgba(62,207,107,0.16); border-color: var(--led-green); }
+  .opt.wrong{ background: rgba(225,80,61,0.16); border-color: var(--led-red); }
+  .opt:disabled{ cursor: default; }
+  .feedback{ margin-top:16px; font-size:13.5px; color:var(--text-muted); line-height:1.6; }
+  .feedback.correct{ color: #7de2a0; }
+  .feedback.wrong{ color: #f0968a; }
+
+  /* Eingabe */
+  .type-row{ display:flex; gap:10px; margin-top:6px; flex-wrap:wrap;}
+  input[type=text]{
+    flex:1; min-width:160px; font-family: var(--mono); font-size:16px;
+    padding: 12px 14px; border-radius:8px; background: var(--panel-2); border:1px solid var(--border); color:var(--text);
+  }
+
+  /* Reference table */
+  .ref-search{ margin-bottom:14px; width:100%; font-family:var(--mono); font-size:14px; padding:11px 13px; border-radius:8px; background:var(--panel-2); border:1px solid var(--border); color:var(--text); }
+  table{ width:100%; border-collapse: collapse; font-size:13px;}
+  thead th{
+    text-align:left; font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:0.05em;
+    color:var(--text-dim); padding: 8px 10px; border-bottom:1px solid var(--border); cursor:pointer; user-select:none;
+  }
+  thead th:hover{ color: var(--cable-blue); }
+  tbody td{ padding: 9px 10px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align:top; }
+  tbody tr:hover{ background: rgba(255,255,255,0.02); }
+  .num-cell{ font-family: var(--mono); color: var(--cable-blue); font-weight:700; text-align:center; }
+  .full-cell{ font-family: var(--mono); font-size:11.5px; color: var(--text-dim);}
+  .pdu-cell{ font-family: var(--mono); font-size:12px; color: var(--text-muted); white-space:nowrap;}
+  .cat-pill{ display:inline-block; font-size:10.5px; padding:2px 8px; border-radius:999px; font-family:var(--mono); }
+  .cat-pill.host{ background: rgba(201,139,224,0.14); color:#e2bdf0; }
+  .cat-pill.media{ background: rgba(91,141,239,0.12); color:#a9c5fb; }
+  .table-wrap{ overflow-x:auto; max-height: 480px; overflow-y:auto; }
+
+  /* Stats footer */
+  .stats{
+    display:flex; gap: 22px; flex-wrap:wrap; margin-top: 18px; padding: 14px 18px;
+    background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 8px;
+    font-family: var(--mono); font-size: 12.5px;
+  }
+  .stat .val{ font-size: 17px; font-weight:700; color: var(--text); }
+  .stat .lbl{ color: var(--text-dim); font-size:10.5px; text-transform:uppercase; letter-spacing:0.05em; }
+  .stat.gr .val{ color: var(--led-green); }
+  .stat.rd .val{ color: var(--led-red); }
+  .stat.bl .val{ color: var(--cable-blue); }
+  .reset-link{ margin-left:auto; align-self:center; color: var(--text-dim); font-size:11px; background:none; border:none; cursor:pointer; text-decoration:underline; font-family:var(--sans); }
+  .reset-link:hover{ color: var(--text-muted); }
+  .empty-note{ color: var(--text-muted); text-align:center; padding: 30px 10px; }
+
+  /* Verknüpfungsübung (Matching) */
+  .match-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:8px;}
+  .match-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  @media (max-width:560px){ .match-grid{ grid-template-columns: 1fr; gap:18px; } }
+  .match-col-label{ font-family:var(--mono); font-size:10.5px; color:var(--text-dim); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:8px;}
+  .match-list{ display:flex; flex-direction:column; gap:8px; }
+  .match-item{
+    text-align:left; padding: 11px 14px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--text); font-size: 13.5px; cursor:pointer;
+    transition: all 0.15s ease; font-family: var(--sans);
+  }
+  .match-item:hover:not(:disabled){ border-color: var(--cable-blue); }
+  .match-item.selected{ background: rgba(91,141,239,0.18); border-color: var(--cable-blue); }
+  .match-item.solved{ background: rgba(62,207,107,0.14); border-color: var(--led-green); color:#a8f0c0; cursor:default; opacity:0.85; }
+  .match-item.wrong-flash{ background: rgba(225,80,61,0.2); border-color: var(--led-red); }
+  .match-item:disabled{ cursor:default; }
+  .match-item .n{ font-family:var(--mono); color:var(--cable-blue); margin-right:6px; }
+  .match-item.solved .n{ color: var(--led-green); }
+  .footer-note{ margin-top:22px; font-size:11px; color:var(--text-dim); text-align:center; font-family:var(--mono); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Netzwerk-Zertifizierung</p>
+  <h1>SCHICHTEN-TRAINER</h1>
+  <p class="sub">Übungsplattform für das OSI-7-Schichten-Modell. Karteikarten, Multiple-Choice, Eingabe-Modus und eine vollständige Referenztabelle — dein Fortschritt wird lokal gespeichert.</p>
+  <p class="mnemo">Merkhilfe von oben (7) nach unten (1): <b>A</b>lle <b>P</b>apageien <b>S</b>ollten <b>T</b>äglich <b>N</b>üsse <b>D</b>irekt <b>P</b>icken · von unten (1) nach oben (7): <b>B</b>itte <b>S</b>enden <b>V</b>ertreter <b>T</b>olle <b>S</b>itzungs<b>d</b>aten <b>P</b>er <b>A</b>nfrage</p>
+
+  <div class="rack">
+    <div class="rack-top">
+      <span class="rack-label">Sitzungsfortschritt</span>
+      <span class="rack-count" id="rackCount">0 / 0</span>
+    </div>
+    <div class="stack" id="stack"></div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-mode="flash">Karteikarten</button>
+    <button class="tab" data-mode="quiz">Multiple Choice</button>
+    <button class="tab" data-mode="type">Eingabe</button>
+    <button class="tab" data-mode="match">Verknüpfen</button>
+    <button class="tab" data-mode="ref">Referenztabelle</button>
+  </div>
+
+  <div class="filters" id="filters">
+    <span class="filter-label">Schicht-Gruppe:</span>
+  </div>
+
+  <div class="panel" id="panel"></div>
+
+  <div class="stats" id="statsBar"></div>
+
+  <div class="footer-note">(c) R. Hecker</div>
+
+</div>
+
+<script>
+/* ---------------- OSI layer data ---------------- */
+const LAYERS = [
+  {num:1, name:'Bitübertragungsschicht', full:'Physical Layer', pdu:'Bit', group:'Medien',
+   examples:['Ethernet-Kabel (Kupfer)','Glasfaser','WLAN-Funksignale','Hub','Repeater','RS-232'],
+   devices:'Hub, Repeater, Kabel, Stecker, Funkmodule',
+   desc:'Überträgt rohe Bits (Einsen und Nullen) als elektrische, optische oder Funksignale über das physische Medium. Kennt weder Adressen noch die Bedeutung der Daten — nur Spannungspegel, Lichtimpulse oder Funkwellen.'},
+  {num:2, name:'Sicherungsschicht', full:'Data Link Layer', pdu:'Frame (Rahmen)', group:'Medien',
+   examples:['Ethernet (IEEE 802.3)','WLAN (IEEE 802.11)','MAC-Adressen','PPP','Switch'],
+   devices:'Switch, Bridge, Netzwerkkarte (NIC)',
+   desc:'Bündelt Bits zu Rahmen (Frames), adressiert Geräte im lokalen Netz über die MAC-Adresse und erkennt Übertragungsfehler. Regelt außerdem, wer wann senden darf.'},
+  {num:3, name:'Vermittlungsschicht', full:'Network Layer', pdu:'Paket', group:'Medien',
+   examples:['IP (IPv4/IPv6)','ICMP','Routing (OSPF, BGP)','IPsec','Router'],
+   devices:'Router, Layer-3-Switch',
+   desc:'Sorgt für die logische Adressierung über IP-Adressen und für das Routing — findet den Weg eines Pakets über mehrere Netzwerke hinweg zum Ziel.'},
+  {num:4, name:'Transportschicht', full:'Transport Layer', pdu:'Segment (TCP) / Datagramm (UDP)', group:'Medien',
+   examples:['TCP','UDP','Portnummern','Flusskontrolle'],
+   devices:'— (Software-Funktion in Betriebssystem/Anwendung)',
+   desc:'Stellt die Ende-zu-Ende-Verbindung zwischen zwei Geräten her, teilt Daten in Segmente auf, sorgt bei TCP für Zuverlässigkeit (Bestätigungen, erneutes Senden) und ordnet Datenströme über Portnummern der richtigen Anwendung zu.'},
+  {num:5, name:'Sitzungsschicht', full:'Session Layer', pdu:'Daten', group:'Host',
+   examples:['NetBIOS','RPC','PPTP','Sitzungswiederaufnahme (z. B. bei TLS)'],
+   devices:'—',
+   desc:'Baut Sitzungen (Dialoge) zwischen zwei Anwendungen auf, hält sie aufrecht und beendet sie geordnet — inklusive Synchronisationspunkten, an denen nach einem Abbruch wieder angesetzt werden kann.'},
+  {num:6, name:'Darstellungsschicht', full:'Presentation Layer', pdu:'Daten', group:'Host',
+   examples:['SSL/TLS-Verschlüsselung','JPEG, GIF, PNG','ASCII, Unicode','Datenkompression'],
+   devices:'—',
+   desc:'Übersetzt Daten in ein Format, das die Anwendungsschicht versteht: Zeichensätze, Verschlüsselung, Kompression und Dateiformate werden hier vereinheitlicht.'},
+  {num:7, name:'Anwendungsschicht', full:'Application Layer', pdu:'Daten', group:'Host',
+   examples:['HTTP/HTTPS','FTP','SMTP, IMAP, POP3','DNS','SSH'],
+   devices:'—',
+   desc:'Die Schicht, die Nutzer und Anwendungen direkt sehen: Hier laufen die Netzwerkdienste, die ein Programm nutzt, um z. B. eine Webseite zu laden oder eine E-Mail zu senden.'},
+];
+const GROUPS = ['Medien','Host'];
+const GROUP_LABEL = {Medien:'Medienschichten (1–4)', Host:'Host-Schichten (5–7)'};
+
+/* ---------------- State ---------------- */
+let mode = 'flash';
+let activeGroups = new Set(GROUPS);
+let sessionLog = [];
+let sessionOrder = [];
+let sessionIdx = 0;
+let flashShowingBack = false;
+let statsStore = { correct:0, wrong:0, bestStreak:0, streak:0, perItem:{} };
+let quizAnswered = false;
+
+/* Matching state */
+let matchPairs = [];      // [{num, name, term}]
+let matchLeftOrder = [];  // shuffled nums
+let matchRightOrder = []; // shuffled nums
+let matchSolved = new Set();
+let matchSelectedLeft = null;
+let matchSelectedRight = null;
+
+const panel = document.getElementById('panel');
+const filtersBar = document.getElementById('filters');
+const stackEl = document.getElementById('stack');
+const rackCount = document.getElementById('rackCount');
+const statsBar = document.getElementById('statsBar');
+
+/* ---------------- Storage ---------------- */
+async function loadStats(){
+  try{
+    const res = await window.storage.get('osi-trainer-stats');
+    if(res && res.value){ statsStore = JSON.parse(res.value); }
+  }catch(e){ /* keine gespeicherten Daten */ }
+  renderStats();
+}
+async function saveStats(){
+  try{ await window.storage.set('osi-trainer-stats', JSON.stringify(statsStore)); }
+  catch(e){ console.error('Speichern fehlgeschlagen', e); }
+}
+function resetStats(){
+  statsStore = { correct:0, wrong:0, bestStreak:0, streak:0, perItem:{} };
+  saveStats();
+  renderStats();
+}
+
+/* ---------------- Filters ---------------- */
+function renderFilters(){
+  filtersBar.innerHTML = '<span class="filter-label">Schicht-Gruppe:</span>';
+  GROUPS.forEach(g=>{
+    const chip = document.createElement('button');
+    chip.className = 'chip' + (activeGroups.has(g) ? ' on' : '');
+    chip.textContent = GROUP_LABEL[g];
+    chip.onclick = ()=>{
+      if(activeGroups.has(g)){ if(activeGroups.size>1) activeGroups.delete(g); }
+      else { activeGroups.add(g); }
+      renderFilters();
+      if(mode === 'match'){ buildMatchRound(); render(); }
+      else { startSession(); }
+    };
+    filtersBar.appendChild(chip);
+  });
+}
+function filteredLayers(){ return LAYERS.filter(l=>activeGroups.has(l.group)); }
+
+/* ---------------- Stack hero ---------------- */
+function renderStack(){
+  const list = filteredLayers();
+  rackCount.textContent = mode === 'match'
+    ? `${matchSolved.size} / ${matchPairs.length}`
+    : `${sessionIdx} / ${list.length}`;
+  stackEl.innerHTML = '';
+  LAYERS.forEach(l=>{
+    const inFilter = activeGroups.has(l.group);
+    const idxInList = list.findIndex(x=>x.num===l.num);
+    let cls = 'layer-bar ' + (l.group==='Host' ? 'host' : 'media');
+    if(!inFilter){ /* stays dim/off */ }
+    else if(mode === 'match'){
+      if(matchSolved.has(l.num)) cls += ' correct';
+    }
+    else if(idxInList > -1 && sessionLog[idxInList] === 'correct') cls += ' correct';
+    else if(idxInList > -1 && sessionLog[idxInList] === 'wrong') cls += ' wrong';
+    else if(idxInList === sessionIdx && (mode === 'flash' || mode === 'quiz' || mode === 'type')) cls += ' current';
+    const bar = document.createElement('div');
+    bar.className = cls;
+    bar.style.opacity = inFilter ? '1' : '0.35';
+    bar.innerHTML = `<span class="num">${l.num}</span><span class="lname">${l.name}</span><span class="lgroup">${l.group}</span>`;
+    stackEl.appendChild(bar);
+  });
+}
+
+/* ---------------- Stats bar ---------------- */
+function renderStats(){
+  const total = statsStore.correct + statsStore.wrong;
+  const acc = total ? Math.round((statsStore.correct/total)*100) : 0;
+  statsBar.innerHTML = `
+    <div class="stat gr"><div class="val">${statsStore.correct}</div><div class="lbl">Richtig</div></div>
+    <div class="stat rd"><div class="val">${statsStore.wrong}</div><div class="lbl">Falsch</div></div>
+    <div class="stat bl"><div class="val">${acc}%</div><div class="lbl">Genauigkeit</div></div>
+    <div class="stat"><div class="val">${statsStore.bestStreak}</div><div class="lbl">Beste Serie</div></div>
+    <button class="reset-link" id="resetBtn">Fortschritt zurücksetzen</button>
+  `;
+  document.getElementById('resetBtn').onclick = ()=>{
+    if(confirm('Gespeicherten Fortschritt wirklich zurücksetzen?')) resetStats();
+  };
+}
+function recordAnswer(layer, isCorrect){
+  if(isCorrect){ statsStore.correct++; statsStore.streak++; statsStore.bestStreak = Math.max(statsStore.bestStreak, statsStore.streak); }
+  else { statsStore.wrong++; statsStore.streak = 0; }
+  const key = 'L'+layer.num;
+  if(!statsStore.perItem[key]) statsStore.perItem[key] = {c:0,w:0};
+  statsStore.perItem[key][isCorrect?'c':'w']++;
+  saveStats();
+  renderStats();
+}
+
+/* ---------------- Session control ---------------- */
+function shuffle(arr){
+  const a = [...arr];
+  for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function startSession(){
+  sessionOrder = shuffle(filteredLayers());
+  sessionIdx = 0;
+  sessionLog = new Array(sessionOrder.length).fill(null);
+  flashShowingBack = false;
+  render();
+}
+
+/* ---------------- Mode: Flashcards ---------------- */
+function renderFlash(){
+  const list = sessionOrder;
+  if(list.length === 0){ panel.innerHTML = '<p class="empty-note">Keine Schichten ausgewählt. Bitte mindestens eine Gruppe wählen.</p>'; return; }
+  if(sessionIdx >= list.length){
+    panel.innerHTML = `<p class="empty-note">Stapel durch! ${sessionLog.filter(r=>r==='correct').length} von ${list.length} sofort gewusst.</p>
+      <div class="card-controls"><button class="btn primary" id="againBtn">Neuer Durchlauf</button></div>`;
+    document.getElementById('againBtn').onclick = startSession;
+    return;
+  }
+  const l = list[sessionIdx];
+  const askName = Math.random() < 0.5; // Vorderseite: Nummer oder Name
+  panel.innerHTML = `
+    <div class="card-stage">
+      <div class="flashcard" id="fc">
+        <span class="tag">${l.group === 'Host' ? 'Host-Schicht' : 'Medienschicht'}</span>
+        <span class="proto">PDU: ${l.pdu}</span>
+        ${flashShowingBack ? `
+          ${askName
+            ? `<div class="big">Schicht ${l.num}</div><div class="small" style="font-size:16px;color:var(--text)">${l.name}</div>`
+            : `<div class="small" style="font-size:16px; color:var(--text)">${l.name}</div><div class="big" style="margin-top:6px">Schicht ${l.num}</div>`
+          }
+          <div class="small" style="margin-top:10px;font-size:12px;color:var(--cable-blue);font-family:var(--mono)">${l.full}</div>
+          <div class="small" style="margin-top:8px;font-size:12.5px">${l.desc}</div>
+          <div class="small" style="margin-top:8px;font-size:11.5px;color:var(--text-dim)">Beispiele: ${l.examples.join(', ')}</div>
+        ` : `
+          ${askName
+            ? `<div class="small" style="font-size:16px; color:var(--text)">${l.name}</div>`
+            : `<div class="big">Schicht ${l.num}</div>`
+          }
+        `}
+        <span class="hint">${flashShowingBack ? '' : 'Klicken zum Umdrehen'}</span>
+      </div>
+    </div>
+    ${flashShowingBack ? `
+      <div class="card-controls">
+        <button class="btn bad" id="noBtn">Nicht gewusst</button>
+        <button class="btn good" id="yesBtn">Gewusst</button>
+      </div>` : `<div class="card-controls"><button class="btn" id="flipBtn">Antwort zeigen</button></div>`}
+  `;
+  const fc = document.getElementById('fc');
+  fc.onclick = ()=>{ if(!flashShowingBack){ flashShowingBack = true; renderFlash(); } };
+  const flipBtn = document.getElementById('flipBtn');
+  if(flipBtn) flipBtn.onclick = (e)=>{ e.stopPropagation(); flashShowingBack = true; renderFlash(); };
+  const yesBtn = document.getElementById('yesBtn');
+  const noBtn = document.getElementById('noBtn');
+  if(yesBtn) yesBtn.onclick = ()=>{ sessionLog[sessionIdx]='correct'; recordAnswer(l,true); nextCard(); };
+  if(noBtn) noBtn.onclick = ()=>{ sessionLog[sessionIdx]='wrong'; recordAnswer(l,false); nextCard(); };
+}
+function nextCard(){ sessionIdx++; flashShowingBack = false; renderFlash(); renderStack(); }
+
+/* ---------------- Mode: Multiple Choice ---------------- */
+function renderQuiz(){
+  const list = sessionOrder;
+  if(list.length === 0){ panel.innerHTML = '<p class="empty-note">Keine Schichten ausgewählt. Bitte mindestens eine Gruppe wählen.</p>'; return; }
+  if(sessionIdx >= list.length){
+    panel.innerHTML = `<p class="empty-note">Quiz beendet! ${sessionLog.filter(r=>r==='correct').length} von ${list.length} richtig.</p>
+      <div class="card-controls"><button class="btn primary" id="againBtn">Neue Runde</button></div>`;
+    document.getElementById('againBtn').onclick = startSession;
+    return;
+  }
+  const l = list[sessionIdx];
+  const qType = ['numToName','nameToNum','exampleToLayer'][Math.floor(Math.random()*3)];
+  quizAnswered = false;
+
+  let questionHtml, options, correctVal;
+  if(qType === 'numToName'){
+    correctVal = l.name;
+    options = shuffle([correctVal, ...shuffle(LAYERS.filter(x=>x.num!==l.num).map(x=>x.name)).slice(0,3)]);
+    questionHtml = `Wie heißt Schicht <span class="hl">${l.num}</span> im OSI-Modell?`;
+  } else if(qType === 'nameToNum'){
+    correctVal = String(l.num);
+    options = shuffle([correctVal, ...shuffle(LAYERS.filter(x=>x.num!==l.num).map(x=>String(x.num))).slice(0,3)]);
+    questionHtml = `Welche Nummer hat die <strong>${l.name}</strong> (${l.full})?`;
+  } else {
+    const example = l.examples[Math.floor(Math.random()*l.examples.length)];
+    correctVal = l.name;
+    options = shuffle([correctVal, ...shuffle(LAYERS.filter(x=>x.num!==l.num).map(x=>x.name)).slice(0,3)]);
+    questionHtml = `Zu welcher Schicht gehört <span class="hl">${example}</span>?`;
+  }
+
+  panel.innerHTML = `
+    <div class="q-head">
+      <span class="q-prompt">Frage ${sessionIdx+1} / ${list.length}</span>
+      <span class="q-prompt">${l.group === 'Host' ? 'Host-Schicht' : 'Medienschicht'} · PDU: ${l.pdu}</span>
+    </div>
+    <div class="q-title">${questionHtml}</div>
+    <div class="options" id="opts">
+      ${options.map(o=>`<button class="opt" data-val="${o}">${o}</button>`).join('')}
+    </div>
+    <div class="feedback" id="fb"></div>
+  `;
+  document.querySelectorAll('#opts .opt').forEach(btn=>{
+    btn.onclick = ()=>{
+      if(quizAnswered) return;
+      quizAnswered = true;
+      const val = btn.dataset.val;
+      const isCorrect = val === correctVal;
+      document.querySelectorAll('#opts .opt').forEach(b=>{
+        b.disabled = true;
+        if(b.dataset.val === correctVal) b.classList.add('correct');
+        else if(b === btn) b.classList.add('wrong');
+      });
+      const fb = document.getElementById('fb');
+      const info = `<span style="color:var(--cable-blue);font-family:var(--mono)">${l.full}</span> — ${l.desc}`;
+      fb.innerHTML = isCorrect
+        ? `Richtig. ${info}`
+        : `Nicht ganz — richtig ist: Schicht ${l.num}, ${l.name}. ${info}`;
+      fb.className = isCorrect ? 'feedback correct' : 'feedback wrong';
+      sessionLog[sessionIdx] = isCorrect ? 'correct' : 'wrong';
+      recordAnswer(l, isCorrect);
+      renderStack();
+      setTimeout(()=>{ sessionIdx++; renderQuiz(); }, isCorrect ? 2600 : 3600);
+    };
+  });
+}
+
+/* ---------------- Mode: Eingabe ---------------- */
+function renderType(){
+  const list = sessionOrder;
+  if(list.length === 0){ panel.innerHTML = '<p class="empty-note">Keine Schichten ausgewählt. Bitte mindestens eine Gruppe wählen.</p>'; return; }
+  if(sessionIdx >= list.length){
+    panel.innerHTML = `<p class="empty-note">Fertig! ${sessionLog.filter(r=>r==='correct').length} von ${list.length} auf Anhieb richtig.</p>
+      <div class="card-controls"><button class="btn primary" id="againBtn">Neuer Durchlauf</button></div>`;
+    document.getElementById('againBtn').onclick = startSession;
+    return;
+  }
+  const l = list[sessionIdx];
+  const useExample = Math.random() < 0.5;
+  const example = l.examples[Math.floor(Math.random()*l.examples.length)];
+  const questionHtml = useExample
+    ? `Zu welcher Schichtnummer (1–7) gehört <strong>${example}</strong>?`
+    : `Welche Schichtnummer (1–7) hat die <strong>${l.name}</strong> (${l.full})?`;
+
+  panel.innerHTML = `
+    <div class="q-head">
+      <span class="q-prompt">Frage ${sessionIdx+1} / ${list.length}</span>
+      <span class="q-prompt">${l.group === 'Host' ? 'Host-Schicht' : 'Medienschicht'}</span>
+    </div>
+    <div class="q-title">${questionHtml}</div>
+    <div class="type-row">
+      <input type="text" id="typeInput" inputmode="numeric" placeholder="1–7" autocomplete="off" maxlength="1">
+      <button class="btn primary" id="checkBtn">Prüfen</button>
+    </div>
+    <div class="feedback" id="fb"></div>
+  `;
+  const input = document.getElementById('typeInput');
+  const check = ()=>{
+    if(quizAnswered) return;
+    quizAnswered = true;
+    const val = input.value.trim();
+    const isCorrect = val === String(l.num);
+    const fb = document.getElementById('fb');
+    const info = `<span style="color:var(--cable-blue);font-family:var(--mono)">${l.full}</span> — ${l.desc}`;
+    fb.innerHTML = isCorrect
+      ? `Richtig. ${info}`
+      : `Falsch — ${l.name} ist Schicht ${l.num}. ${info}`;
+    fb.className = isCorrect ? 'feedback correct' : 'feedback wrong';
+    input.disabled = true;
+    document.getElementById('checkBtn').disabled = true;
+    sessionLog[sessionIdx] = isCorrect ? 'correct' : 'wrong';
+    recordAnswer(l, isCorrect);
+    renderStack();
+    setTimeout(()=>{ sessionIdx++; renderType(); }, isCorrect ? 2400 : 3400);
+  };
+  quizAnswered = false;
+  document.getElementById('checkBtn').onclick = check;
+  input.addEventListener('keydown', e=>{ if(e.key === 'Enter') check(); });
+  input.focus();
+}
+
+/* ---------------- Mode: Verknüpfen (Matching) ---------------- */
+function buildMatchRound(){
+  const list = filteredLayers();
+  matchPairs = list.map(l=>({
+    num: l.num,
+    name: l.name,
+    term: l.examples[Math.floor(Math.random()*l.examples.length)]
+  }));
+  matchLeftOrder = shuffle(matchPairs.map(p=>p.num));
+  matchRightOrder = shuffle(matchPairs.map(p=>p.num));
+  matchSolved = new Set();
+  matchSelectedLeft = null;
+  matchSelectedRight = null;
+}
+function renderMatch(){
+  if(matchPairs.length < 2){
+    panel.innerHTML = '<p class="empty-note">Bitte mindestens zwei Schichten auswählen (Gruppen-Filter erweitern), um Paare bilden zu können.</p>';
+    return;
+  }
+  if(matchSolved.size === matchPairs.length){
+    panel.innerHTML = `<p class="empty-note">Alle ${matchPairs.length} Paare richtig zugeordnet!</p>
+      <div class="card-controls"><button class="btn primary" id="againBtn">Neue Runde</button></div>`;
+    document.getElementById('againBtn').onclick = ()=>{ buildMatchRound(); render(); };
+    return;
+  }
+  const leftHtml = matchLeftOrder.map(num=>{
+    const p = matchPairs.find(x=>x.num===num);
+    const solved = matchSolved.has(num);
+    const selected = matchSelectedLeft === num;
+    return `<button class="match-item ${solved?'solved':''} ${selected?'selected':''}" data-side="left" data-num="${num}" ${solved?'disabled':''}>
+      <span class="n">${num}</span>${p.name}
+    </button>`;
+  }).join('');
+  const rightHtml = matchRightOrder.map(num=>{
+    const p = matchPairs.find(x=>x.num===num);
+    const solved = matchSolved.has(num);
+    const selected = matchSelectedRight === num;
+    return `<button class="match-item ${solved?'solved':''} ${selected?'selected':''}" data-side="right" data-num="${num}" ${solved?'disabled':''}>
+      ${p.term}
+    </button>`;
+  }).join('');
+
+  panel.innerHTML = `
+    <div class="match-head">
+      <span class="q-prompt">Ordne Beispiel/Gerät der richtigen Schicht zu</span>
+      <span class="q-prompt">${matchSolved.size} / ${matchPairs.length} gelöst</span>
+    </div>
+    <div class="match-grid">
+      <div>
+        <div class="match-col-label">Schicht</div>
+        <div class="match-list" id="matchLeft">${leftHtml}</div>
+      </div>
+      <div>
+        <div class="match-col-label">Beispiel / Gerät</div>
+        <div class="match-list" id="matchRight">${rightHtml}</div>
+      </div>
+    </div>
+    <div class="feedback" id="fb"></div>
+  `;
+
+  document.querySelectorAll('.match-item[data-side="left"]').forEach(btn=>{
+    btn.onclick = ()=> selectMatch('left', parseInt(btn.dataset.num,10));
+  });
+  document.querySelectorAll('.match-item[data-side="right"]').forEach(btn=>{
+    btn.onclick = ()=> selectMatch('right', parseInt(btn.dataset.num,10));
+  });
+}
+function selectMatch(side, num){
+  if(side === 'left'){
+    matchSelectedLeft = (matchSelectedLeft === num) ? null : num;
+  } else {
+    matchSelectedRight = (matchSelectedRight === num) ? null : num;
+  }
+  if(matchSelectedLeft !== null && matchSelectedRight !== null){
+    checkMatch();
+  } else {
+    renderMatch();
+  }
+}
+function checkMatch(){
+  const leftNum = matchSelectedLeft;
+  const rightNum = matchSelectedRight;
+  const layer = LAYERS.find(x=>x.num===leftNum);
+  const isCorrect = leftNum === rightNum;
+  if(isCorrect){
+    matchSolved.add(leftNum);
+    matchSelectedLeft = null;
+    matchSelectedRight = null;
+    recordAnswer(layer, true);
+    renderStack();
+    renderMatch();
+  } else {
+    // brief red flash on both, then reset selection
+    document.querySelectorAll(`.match-item[data-side="left"][data-num="${leftNum}"]`).forEach(el=>el.classList.add('wrong-flash'));
+    document.querySelectorAll(`.match-item[data-side="right"][data-num="${rightNum}"]`).forEach(el=>el.classList.add('wrong-flash'));
+    const fb = document.getElementById('fb');
+    if(fb){ fb.innerHTML = `Das passt noch nicht zusammen.`; fb.className = 'feedback wrong'; }
+    recordAnswer(layer, false);
+    renderStack();
+    setTimeout(()=>{
+      matchSelectedLeft = null;
+      matchSelectedRight = null;
+      renderMatch();
+    }, 700);
+  }
+}
+
+/* ---------------- Mode: Reference table ---------------- */
+let sortKey = 'num';
+let sortAsc = true;
+function renderRef(){
+  panel.innerHTML = `
+    <input type="text" id="refSearch" class="ref-search" placeholder="Suche nach Schicht, PDU oder Beispiel…" autocomplete="off">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-k="num">Nr.</th>
+            <th data-k="name">Schicht</th>
+            <th>Ausgeschrieben</th>
+            <th>PDU</th>
+            <th data-k="group">Gruppe</th>
+            <th>Beispiele / Beschreibung</th>
+          </tr>
+        </thead>
+        <tbody id="refBody"></tbody>
+      </table>
+    </div>
+  `;
+  document.querySelectorAll('thead th[data-k]').forEach(th=>{
+    th.onclick = ()=>{
+      const k = th.dataset.k;
+      if(sortKey === k) sortAsc = !sortAsc; else { sortKey = k; sortAsc = true; }
+      fillRefBody(document.getElementById('refSearch').value);
+    };
+  });
+  document.getElementById('refSearch').oninput = (e)=> fillRefBody(e.target.value);
+  fillRefBody('');
+}
+function fillRefBody(query){
+  const q = query.trim().toLowerCase();
+  let rows = LAYERS.filter(l=>
+    String(l.num).includes(q) || l.name.toLowerCase().includes(q) || l.full.toLowerCase().includes(q) ||
+    l.pdu.toLowerCase().includes(q) || l.examples.join(' ').toLowerCase().includes(q)
+  );
+  rows.sort((a,b)=>{
+    let va = a[sortKey], vb = b[sortKey];
+    if(typeof va === 'string'){ va = va.toLowerCase(); vb = vb.toLowerCase(); }
+    if(va < vb) return sortAsc ? -1 : 1;
+    if(va > vb) return sortAsc ? 1 : -1;
+    return 0;
+  });
+  const body = document.getElementById('refBody');
+  body.innerHTML = rows.map(l=>`
+    <tr>
+      <td class="num-cell">${l.num}</td>
+      <td>${l.name}</td>
+      <td class="full-cell">${l.full}</td>
+      <td class="pdu-cell">${l.pdu}</td>
+      <td><span class="cat-pill ${l.group==='Host'?'host':'media'}">${l.group === 'Host' ? 'Host' : 'Medien'}</span></td>
+      <td style="color:var(--text-muted)">
+        <div style="margin-bottom:4px"><span style="color:var(--text-dim);font-family:var(--mono);font-size:11px">Beispiele:</span> ${l.examples.join(', ')}</div>
+        ${l.desc}
+      </td>
+    </tr>
+  `).join('') || `<tr><td colspan="6" class="empty-note">Keine Treffer.</td></tr>`;
+}
+
+/* ---------------- Master render ---------------- */
+function render(){
+  renderStack();
+  if(mode === 'flash') renderFlash();
+  else if(mode === 'quiz') renderQuiz();
+  else if(mode === 'type') renderType();
+  else if(mode === 'match') renderMatch();
+  else if(mode === 'ref') renderRef();
+  filtersBar.style.display = (mode === 'ref') ? 'none' : 'flex';
+}
+
+/* ---------------- Tabs ---------------- */
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.onclick = ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    mode = tab.dataset.mode;
+    if(mode === 'ref'){ render(); }
+    else if(mode === 'match'){ buildMatchRound(); render(); }
+    else { startSession(); }
+  };
+});
+
+/* ---------------- Init ---------------- */
+renderFilters();
+loadStats().then(startSession);
+</script>
+</body>
+</html>

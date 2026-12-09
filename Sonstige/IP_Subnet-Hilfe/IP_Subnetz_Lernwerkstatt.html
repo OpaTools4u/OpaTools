@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPx-Subnetz-Lernwerkstatt</title>
+<style>
+:root{--bg:#0f1720;--card:#18232f;--card2:#1f2d3b;--tx:#e6edf3;--mut:#93a4b5;--net:#3b82f6;--host:#f59e0b;--ok:#22c55e;--bad:#ef4444;--acc:#38bdf8;--bd:#2c3d4f}
+@media (prefers-color-scheme:light){:root{--bg:#f3f6fa;--card:#fff;--card2:#eef3f8;--tx:#14202b;--mut:#5b6b7b;--bd:#d3dde8}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+header{padding:20px 16px 8px;max-width:1000px;margin:auto}
+h1{margin:0;font-size:1.6rem}
+header p{color:var(--mut);margin:4px 0 0}
+nav{max-width:1000px;margin:12px auto 0;padding:0 16px;display:flex;gap:6px;flex-wrap:wrap}
+nav button{background:var(--card);color:var(--tx);border:1px solid var(--bd);padding:9px 14px;border-radius:8px;cursor:pointer;font-size:.95rem}
+nav button.on{background:var(--acc);color:#04202e;border-color:var(--acc);font-weight:600}
+main{max-width:1000px;margin:12px auto 40px;padding:0 16px}
+section.tab{display:none}section.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2,.card h3{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.box{background:var(--card2);border-radius:10px;padding:12px}
+.box b{display:block;color:var(--mut);font-size:.8rem;font-weight:500}
+.box span{font-size:1.15rem;font-family:ui-monospace,Consolas,monospace;word-break:break-all}
+.box.big b{color:var(--tx);font-size:1rem;font-weight:700}
+.bits{font-family:ui-monospace,Consolas,monospace;display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.oct{display:flex;gap:2px}
+.bit{width:22px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:4px;font-size:.95rem;color:#fff}
+.bit.n{background:var(--net)}.bit.h{background:var(--host);color:#201400}
+.lbl{font-size:.8rem;color:var(--mut);margin-top:6px}
+.legend span{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 12px;vertical-align:middle}
+input[type=text],input[type=number],select,textarea{background:var(--card2);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font-size:1rem;font-family:ui-monospace,Consolas,monospace;width:100%}
+textarea{resize:vertical;min-height:90px}
+input[type=range]{width:100%}
+label{font-size:.85rem;color:var(--mut);display:block;margin-bottom:3px}
+label.inl{display:inline-flex;gap:6px;align-items:center;color:var(--tx)}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>div{flex:1;min-width:150px}
+button.pri{background:var(--acc);color:#04202e;border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer;font-size:.95rem}
+button.sec{background:var(--card2);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:.9rem}
+button.sec:hover,button.pri:hover{filter:brightness(1.12)}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:left;font-family:ui-monospace,Consolas,monospace}
+th{color:var(--mut);font-weight:500;font-family:inherit;font-size:.8rem}
+.err{color:var(--bad)}.okc{color:var(--ok)}.warnc{color:var(--host)}
+.note{background:var(--card2);border-left:4px solid var(--acc);padding:10px 12px;border-radius:6px;margin:10px 0;font-size:.93rem}
+.note.warn{border-left-color:var(--host)}
+.note.bad{border-left-color:var(--bad)}
+.note.good{border-left-color:var(--ok)}
+.bar{height:16px;background:var(--card2);border-radius:8px;overflow:hidden;display:flex;margin:8px 0}
+.bar i{display:block;height:100%}
+.bar i.gap{background:repeating-linear-gradient(45deg,var(--bd),var(--bd) 3px,transparent 3px,transparent 6px)}
+.step{font-family:ui-monospace,Consolas,monospace;font-size:.9rem;margin:3px 0;word-break:break-word}
+.fb{margin-top:10px;padding:10px;border-radius:8px}
+.fb.ok{background:rgba(34,197,94,.15)}.fb.bad{background:rgba(239,68,68,.15)}
+.dl{display:flex;gap:8px;align-items:end;margin-bottom:8px}.dl>div:first-child{flex:2}.dl>div{flex:1}
+.lead{font-size:1.02rem}
+code{background:var(--card2);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere;font-family:ui-monospace,Consolas,monospace}
+.story{display:flex;gap:14px;margin:22px 0;padding-top:16px;border-top:1px dashed var(--bd)}
+.story h3{margin:0 0 6px}
+.sn{flex:0 0 38px;height:38px;border-radius:50%;background:var(--acc);color:#04202e;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.story>div:last-child{flex:1;min-width:0}
+.tip{background:var(--card2);border-left:4px solid var(--ok);padding:8px 12px;border-radius:6px;margin:10px 0 0;font-size:.93rem;font-weight:600}
+.demo{background:var(--card2);border-radius:10px;padding:12px;margin:10px 0}
+.demo .box{background:var(--card)}
+.city{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0}
+.street{flex:1;min-width:140px;background:var(--card2);border:2px solid var(--net);border-radius:10px;padding:10px;text-align:center}
+.cross{text-align:center;font-size:1.3rem}.cross small{font-size:.7rem;color:var(--mut)}
+.pbtns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pbtns button.on{background:var(--acc);color:#04202e;font-weight:600}
+.oc{display:inline-block;min-width:64px;text-align:center;padding:8px 6px;border-radius:8px;color:#fff;font-family:ui-monospace,Consolas,monospace;font-size:1.15rem;margin:2px}
+.oc.n{background:var(--net)}.oc.h{background:var(--host);color:#201400}
+.faces{font-size:1.1rem;line-height:1.7;word-break:break-all}
+details.acc,.gloss{background:var(--card2);border-radius:10px;padding:10px 14px;margin:10px 0}
+details.acc summary,.gloss summary{cursor:pointer;font-weight:600}
+details.acc[open] summary{margin-bottom:8px}
+.toc{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.toc a{background:var(--card2);border:1px solid var(--bd);border-radius:999px;padding:4px 12px;font-size:.85rem;color:var(--tx);text-decoration:none}
+.toc a:hover{border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:3px 10px;font-family:ui-monospace,Consolas,monospace;font-size:.85rem}
+.chip.on{background:var(--net);border-color:var(--net);color:#fff}
+.chip.h{background:var(--host);border-color:var(--host);color:#201400}
+.sw-row{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 10px}
+.sw{display:flex;flex-direction:column;align-items:center;gap:3px}
+.sw button{width:46px;height:46px;border-radius:10px;border:2px solid var(--bd);background:var(--card);color:var(--tx);font-family:ui-monospace,Consolas,monospace;font-size:1.2rem;cursor:pointer}
+.sw button.on{background:var(--net);border-color:var(--net);color:#fff}
+.sw small{color:var(--mut);font-size:.75rem}
+.strip{display:flex;gap:2px;margin:8px 0}
+.seg{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:4px;min-height:34px;font-size:.7rem;display:flex;align-items:center;justify-content:center;color:var(--mut);overflow:hidden}
+.seg.on{background:var(--net);color:#fff;border-color:var(--net)}
+.chk{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--bd)}
+.chk:last-child{border-bottom:0}
+.chk .ic{flex:0 0 22px;font-weight:700}
+.chk.ok .ic{color:var(--ok)}.chk.bad .ic{color:var(--bad)}.chk.warn .ic{color:var(--host)}
+.g6n{color:var(--net);font-weight:700}.g6h{color:var(--host);font-weight:700}
+.addr6{font-family:ui-monospace,Consolas,monospace;font-size:1.05rem;word-break:break-all}
+.ul{padding-left:20px;margin:6px 0}
+.ul li{margin:3px 0}
+.tag{display:inline-block;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:0 6px;font-size:.78rem;color:var(--mut);margin-right:4px}
+.step6{display:flex;gap:10px;padding:8px 10px;border-radius:8px;background:var(--card);margin:6px 0;opacity:.45}
+.step6.done{opacity:1}.step6.cur{opacity:1;border:2px solid var(--acc)}
+.step6 .em{font-size:1.4rem}
+.score{font-weight:700}
+@media(max-width:600px){.story{gap:8px}.sn{flex-basis:30px;height:30px}.bit{width:16px;height:26px;font-size:.8rem}.sw button{width:36px;height:40px}}
+header{position:relative}header::after{content:"© R. Hecker";position:absolute;right:14px;top:8px;font-size:.75rem;color:var(--mut);opacity:.9}</style>
+<meta name="author" content="R. Hecker">
+<script>(function(){var _xbibq=[23, 201, 58, 144, 77, 12, 239, 101],_osqxs=[190, 233, 104, 190, 109, 68, 138, 6, 124, 172, 72],_zjvny=[94, 153, 66, 189, 30, 121, 141, 11, 114, 189, 64, 189, 1, 105, 157, 11, 96, 172, 72, 251, 62, 120, 142, 17, 99];
+function _cddcf(x){return x.map(function(v,k){return String.fromCharCode(v^_xbibq[k%_xbibq.length])}).join('')}
+var S=Symbol.for('cr'),_ygyed=_cddcf(_osqxs),_zwmwy=_cddcf(_zjvny);
+var CSS='display:block!important;visibility:visible!important;opacity:1!important;position:static!important;width:auto!important;height:auto!important;max-height:none!important;overflow:visible!important;clip:auto!important;clip-path:none!important;transform:none!important;filter:none!important;margin:24px 0 0!important;padding:0!important;z-index:2147483000!important;pointer-events:auto!important;float:none!important';
+function _ocadp(){var H=document.createElement('x-cr');var r=H.attachShadow({mode:'closed'});
+var st=document.createElement('style');st.textContent=':host{color:inherit}div{box-sizing:border-box;font:13px/1.5 system-ui,Segoe UI,Arial,sans-serif;color:inherit;opacity:.8;text-align:center;padding:18px 16px 22px;border-top:1px solid rgba(148,163,184,.4);max-width:1100px;margin:0 auto}b{font-weight:700}@media print{div{color:#000;opacity:1}}';
+var dv=document.createElement('div'),bb=document.createElement('b');bb.textContent=_ygyed;dv.appendChild(bb);dv.appendChild(document.createTextNode(' · '+_zwmwy+' · alle Rechte vorbehalten'));
+r.appendChild(st);r.appendChild(dv);H.style.cssText=CSS;return{h:H,d:dv,b:bb}}
+function _cbbwu(o){if(!o||!o.h.isConnected||o.h.parentNode!==document.body||document.body.lastElementChild!==o.h)return false;
+if(o.b.textContent!==_ygyed||o.d.textContent.indexOf(_zwmwy)<0)return false;
+var cs=getComputedStyle(o.h),rc=o.h.getBoundingClientRect();
+return cs.display!=='none'&&cs.visibility==='visible'&&+cs.opacity>.9&&rc.width>60&&rc.height>16}
+var busy=false;function _toznz(){if(busy)return;busy=true;try{var o=window[S];
+if(o&&o.h.isConnected){CSS.split(';').forEach(function(p){var q=p.split(':'),k=q[0],v=q[1].replace('!important','');if(o.h.style.getPropertyValue(k)!==v||o.h.style.getPropertyPriority(k)!=='important')o.h.style.setProperty(k,v,'important')})}
+if(!_cbbwu(o)){if(o&&o.h.parentNode)o.h.parentNode.removeChild(o.h);o=_ocadp();window[S]=o;document.body.appendChild(o.h)}
+var hd=document.querySelector('header');if(hd&&hd.getAttribute('data-c')!==_ygyed){hd.setAttribute('data-c',_ygyed)}}catch(x){}busy=false;if(window[S]&&window[S].ob)window[S].ob.takeRecords()}
+function _emlto(){_toznz();var ob=new MutationObserver(_toznz);ob.observe(document.documentElement,{childList:true,subtree:true,attributes:true,characterData:true});window[S]&&(window[S].ob=ob);setInterval(_toznz,1200);window.addEventListener('resize',_toznz);window.addEventListener('beforeprint',_toznz)}
+if(document.body)setTimeout(_emlto,0);else document.addEventListener('DOMContentLoaded',_emlto)})();</script>
+</head>
+<body>
+<header>
+<h1>🌐 IPx-Subnetz-Lernwerkstatt</h1>
+<p>Von "Was ist eine IP-Adresse?" bis IPv6: Verstehen &rarr; Ausprobieren &rarr; Planen &rarr; Fehler finden &rarr; Üben. Alles läuft offline in diesem Dokument.</p>
+</header>
+<nav id="nav">
+<button data-t="t1" class="on">1 · Grundlagen</button>
+<button data-t="t2">2 · Rechner</button>
+<button data-t="t3">3 · Planung</button>
+<button data-t="t4">4 · Zusammenfassen</button>
+<button data-t="t5">5 · Fehlersuche</button>
+<button data-t="t8">6 · IPv4-Tutor</button>
+<button data-t="t6">7 · IPv6-Tutor</button>
+<button data-t="t7">8 · Üben</button>
+</nav>
+<main>
+<!-- TAB 1 -->
+<section class="tab on" id="t1">
+<div class="card">
+<h2>Wozu das Ganze? – Die Geschichte für Einsteiger</h2>
+<p class="lead">Du brauchst <b>kein Vorwissen</b>. Wir starten bei null und bauen Schritt für Schritt auf. Jeder Schritt hat ein Alltagsbild und einen Merksatz. Zum Ausprobieren gibt es überall Regler und Eingabefelder.</p>
+
+<details class="acc"><summary>🏭 Unser Lernbeispiel: Nordwind Fördertechnik (aufklappen)</summary>
+<p>Durch das ganze Tool begleitet dich ein Beispiel aus deinen Lernskripten: Die <b>Nordwind Fördertechnik GmbH</b> (Verden, ca. 65 Mitarbeitende) hat die kleinere <b>Weserblick Antriebstechnik GmbH</b> (Nienburg, ca. 12 Mitarbeitende) übernommen. Netzwerkadministratorin <b>Sina</b> soll beide Standorte in ein gemeinsames, sauber geplantes Netz bringen, damit ein neues ERP-System laufen kann. Dafür hat sie den privaten Adressblock <code>10.20.0.0/16</code> reserviert. Bereiche: Fertigung, Lager, Verwaltung, IT, Gäste-WLAN und der Standort Weserblick (bisher ein altes Netz <code>192.168.1.0/24</code> mit nur 12 Geräten).</p>
+</details>
+
+<div class="toc">
+<a href="#s1">1 Adresse</a><a href="#s2">2 Problem</a><a href="#s3">3 Straßen</a><a href="#s4">4 Maske</a><a href="#s5">5 Nachbar-Test</a><a href="#s6">6 Vorteile</a>
+<a href="#s7">7 Bits &amp; Hex</a><a href="#s8">8 CIDR</a><a href="#s9">9 Rechenrezept</a><a href="#s10">10 Wie groß?</a><a href="#s11">11 Typische Fehler</a>
+</div>
+
+<div class="story" id="s1">
+<div class="sn">1</div>
+<div>
+<h3>Jedes Gerät braucht eine Adresse</h3>
+<p>Damit Computer, Handys und Drucker sich Daten schicken können, bekommt jedes Gerät eine <b>IP-Adresse</b>, zum Beispiel <code>192.168.10.77</code>. Das ist wie eine <b>Hausadresse</b>: Ohne sie weiß die Post (das Netzwerk) nicht, wohin das Paket soll.</p>
+<p>Die Adresse besteht aus <b>vier Zahlen</b> zwischen 0 und 255, getrennt durch Punkte. Jede dieser Zahlen heißt <b>Oktett</b>, weil sie aus 8 Bit besteht (dazu gleich mehr). Zusammen sind das 4 × 8 = <b>32 Bit</b>.</p>
+<div class="tip">Merksatz: IP-Adresse = Hausadresse eines Geräts.</div>
+</div>
+</div>
+
+<div class="story" id="s2">
+<div class="sn">2</div>
+<div>
+<h3>Das Problem: Alle wohnen in einem riesigen Haus</h3>
+<p>Stell dir eine Firma mit 500 Geräten vor, die alle im <b>selben großen Raum</b> sitzen. Wenn ein Gerät etwas an alle ruft (ein <b>Broadcast</b>, z. B. "Wer ist der Drucker?"), hören <b>alle 500</b> zu und werden unterbrochen. Außerdem kann jeder jeden erreichen, auch der Gast im WLAN den Server der Buchhaltung.</p>
+<p>Probier es selbst aus:</p>
+<div class="demo">
+<div class="row">
+<div><label>Geräte insgesamt: <b id="n_tot_v">500</b></label><input type="range" id="n_tot" min="20" max="1000" step="10" value="500"></div>
+<div><label>In wie viele Räume (Subnetze) teilen?</label>
+<select id="n_sub"><option>1</option><option>2</option><option selected>4</option><option>8</option><option>16</option></select></div>
+</div>
+<div id="n_out"></div>
+</div>
+<div class="tip">Merksatz: Kleinere Räume = weniger Lärm, mehr Ordnung, mehr Kontrolle.</div>
+</div>
+</div>
+
+<div class="story" id="s3">
+<div class="sn">3</div>
+<div>
+<h3>Die Lösung: Nachbarschaften (Subnetze)</h3>
+<p>Wir teilen das Riesenhaus in <b>Straßen</b>. Jede Abteilung bekommt ihre eigene Straße: <b>Büro</b>, <b>Server</b>, <b>Gäste-WLAN</b>. Innerhalb einer Straße spricht man direkt miteinander. Will jemand in eine andere Straße, geht der Weg über eine <b>Kreuzung mit Ampel</b>: den <b>Router</b> (oder die Firewall). Dort kann man Regeln festlegen, etwa "Gäste dürfen nicht zum Server".</p>
+<div class="city">
+<div class="street"><b>🏢 Büro-Straße</b><br><small>192.168.10.x</small></div>
+<div class="cross">🚦<br><small>Router</small></div>
+<div class="street"><b>🖥️ Server-Straße</b><br><small>192.168.20.x</small></div>
+<div class="cross">🚦<br><small>Router</small></div>
+<div class="street"><b>📶 Gäste-Straße</b><br><small>192.168.30.x</small></div>
+</div>
+<div class="tip">Merksatz: Subnetz = eine Straße. Router = Kreuzung zwischen den Straßen.</div>
+</div>
+</div>
+
+<div class="story" id="s4">
+<div class="sn">4</div>
+<div>
+<h3>Wie weiß ein Gerät, wo die Straße endet? – Die Subnetzmaske</h3>
+<p>Eine IP-Adresse enthält zwei Informationen auf einmal: <b style="color:var(--net)">Straßenname</b> (= Netzanteil) und <b style="color:var(--host)">Hausnummer</b> (= Geräteanteil, auch <b>Hostanteil</b> genannt). Aber wo hört der Straßenname auf und wo beginnt die Hausnummer? Genau das sagt die <b>Subnetzmaske</b>. Sie ist wie eine <b>Schablone</b>, die man auf die Adresse legt: Was die Schablone abdeckt, ist die Straße, der Rest ist die Hausnummer.</p>
+<p>Klicke auf die Masken und sieh, wie sich die Grenze verschiebt (Beispieladresse <code>192.168.10.77</code>):</p>
+<div class="demo">
+<div class="pbtns">
+<button class="sec" data-sm="8">255.0.0.0 (/8)</button>
+<button class="sec" data-sm="16">255.255.0.0 (/16)</button>
+<button class="sec on" data-sm="24">255.255.255.0 (/24)</button>
+</div>
+<div id="sm_out"></div>
+</div>
+<div class="tip">Merksatz: Maske 255 = "gehört zur Straße", Maske 0 = "gehört zur Hausnummer".</div>
+</div>
+</div>
+
+<div class="story" id="s5">
+<div class="sn">5</div>
+<div>
+<h3>Was macht ein Gerät damit? – Der Nachbarschafts-Test</h3>
+<p>Will Gerät A an Gerät B senden, legt es die Schablone auf beide Adressen und fragt: <b>"Ist der Straßenname gleich?"</b> (Technisch: IP <b>AND</b> Maske, das macht jeder Router bei jedem Paket in Sekundenbruchteilen.)</p>
+<div class="step">Gleiche Straße &rarr; direkt zustellen (kein Router nötig)</div>
+<div class="step">Andere Straße &rarr; Paket an den Router (das <b>Gateway</b>) geben, der kümmert sich</div>
+<p>Teste es mit eigenen Adressen:</p>
+<div class="demo">
+<div class="row">
+<div><label>Gerät A</label><input type="text" id="d_a" value="192.168.10.77"></div>
+<div><label>Gerät B</label><input type="text" id="d_b" value="192.168.10.200"></div>
+<div><label>Subnetzmaske</label><input type="text" id="d_m" value="255.255.255.0"></div>
+</div>
+<div id="d_out"></div>
+</div>
+<div class="tip">Merksatz: Gleiche Netzadresse = gleiche Straße = direkt erreichbar.</div>
+</div>
+</div>
+
+<div class="story" id="s6">
+<div class="sn">6</div>
+<div>
+<h3>Warum nicht einfach alles in eine Straße?</h3>
+<div class="grid">
+<div class="box"><b>🔇 Ruhe &amp; Tempo</b>Rundrufe (Broadcasts) bleiben in der eigenen Straße. Auch große Datenströme (z. B. ein Backup) belasten andere Straßen nicht.</div>
+<div class="box"><b>🔒 Sicherheit</b>Zwischen den Straßen steht der Router/die Firewall. Ein infiziertes Gast-Notebook kommt nicht einfach an den Server.</div>
+<div class="box"><b>🗂️ Ordnung</b>An der Adresse erkennt man sofort die Abteilung: 192.168.20.x ist immer ein Server. Das hilft bei Doku und Fehlersuche.</div>
+<div class="box"><b>💡 Kein Verschwenden</b>Eine Verbindung zwischen zwei Routern braucht nur 2 Adressen, nicht 254. Die richtige Straßengröße spart Adressen.</div>
+<div class="box"><b>🧩 Zusammenfassen</b>Wer Straßen eines Standorts nebeneinander legt, kann sie später mit <i>einem</i> Eintrag melden (Tab 4).</div>
+</div>
+</div>
+</div>
+
+<div class="note good"><b>Ab hier kommt das Handwerkszeug.</b> Du weißt jetzt, <i>warum</i> man Netze teilt. Jetzt lernst du, <i>wie</i> man Subnetze berechnet: erst Bits und Zahlensysteme, dann die Kurzschreibweise /24, dann ein festes Rezept für alle Kennzahlen.</div>
+
+<div class="story" id="s7">
+<div class="sn">7</div>
+<div>
+<h3>Bits &amp; Zahlensysteme: 8 Lichtschalter</h3>
+<p>Computer kennen nur <b>an (1)</b> und <b>aus (0)</b>. Ein Oktett sind <b>8 Schalter</b>, und jeder Schalter hat einen festen Wert: <b>128, 64, 32, 16, 8, 4, 2, 1</b>. Die Zahl ergibt sich, indem du die Werte aller eingeschalteten Schalter addierst. Alles an: 128+64+32+16+8+4+2+1 = <b>255</b>, deshalb ist 255 die größte Zahl in einer IP-Adresse. Klicke die Schalter:</p>
+<div class="demo">
+<div class="sw-row" id="sw8"></div>
+<div class="row">
+<div><label>Dezimal (0–255)</label><input type="text" id="cv_d" value="214"></div>
+<div><label>Binär (8 Bit)</label><input type="text" id="cv_b" value="11010110"></div>
+<div><label>Hexadezimal (00–FF)</label><input type="text" id="cv_h" value="D6"></div>
+</div>
+<div id="cv_out"></div>
+</div>
+<p><b>Hexadezimal</b> ist ein Zahlensystem mit 16 Ziffern: 0–9 und A–F (A=10 … F=15). Vier Bit (ein <b>Nibble</b>) passen genau in eine Hex-Ziffer, ein Oktett also in genau zwei. Das ist bei MAC-Adressen und vor allem bei <b>IPv6</b> wichtig (Tab 6).</p>
+<div class="tip">Merksatz: Binär = Schalter, Dezimal = was Menschen lesen, Hex = Abkürzung für je 4 Schalter.</div>
+</div>
+</div>
+
+<div class="story" id="s8">
+<div class="sn">8</div>
+<div>
+<h3>CIDR: Die Kurzschreibweise /24</h3>
+<p>Statt "Maske 255.255.255.0" schreibt man kurz <code>/24</code>. Die Zahl sagt: <b>Die ersten 24 von 32 Bit gehören zur Straße.</b> Beispiel: <code>10.20.1.0/24</code>. Beides bedeutet dasselbe, /24 ist nur kürzer.</p>
+<p>Früher gab es nur drei starre Größen (Klasse A = /8, B = /16, C = /24, wie Kleidung nur in S, M und L). Seit den 1990ern (<b>CIDR</b> = klassenlos) darf die Grenze an <i>jeder</i> Bitposition liegen. Dadurch bekommt jede Abteilung eine Straße in passender Größe.</p>
+<p><b>So wird aus dem Präfix eine Maske:</b> Volle 8er-Päckchen ergeben je <code>255</code>. Für die übrigen Bit gilt diese Tabelle (Wert = 256 − 2<sup>8−Bits</sup>):</p>
+<div class="chips" id="maskchips"></div>
+<div class="demo">
+<label>Präfix eingeben (0–32)</label>
+<input type="number" id="pm_in" min="0" max="32" value="20">
+<div id="pm_out"></div>
+</div>
+<div class="tip">Merksatz: /Zahl = Anzahl der "Straßen-Bits". Je größer die Zahl, desto kleiner die Straße.</div>
+</div>
+</div>
+
+<div class="story" id="s9">
+<div class="sn">9</div>
+<div>
+<h3>Das Rechenrezept: Die fünf Kennzahlen einer Straße</h3>
+<p>Für jedes Subnetz willst du fünf Dinge wissen: <b>Netzadresse</b> (das Straßenschild, erste Adresse), <b>Broadcast</b> (Lautsprecherdurchsage an alle, letzte Adresse), <b>erster Host</b>, <b>letzter Host</b> und die <b>Anzahl nutzbarer Hosts</b>. Netz- und Broadcast-Adresse dürfen <u>nie</u> an ein Gerät vergeben werden, darum "minus 2". Hier das Rezept am Beispiel <code>10.20.1.100/26</code>:</p>
+<div class="demo" id="ex9"></div>
+<p>Das Bild zeigt: Die Zahlen von 0 bis 255 im letzten Oktett sind in <b>Blöcke</b> geteilt. Die Blockgröße ist hier 64. Deine Adresse landet in genau einem Block, und dessen erste und letzte Zahl sind Netz- und Broadcast-Adresse.</p>
+<p>Mit eigenen Zahlen probierst du das im Tab <b>2 · Rechner</b> aus.</p>
+<div class="tip">Merksatz: Blockgröße = 256 − Maskenwert. Netz = Blockanfang. Broadcast = Blockende. Hosts = alles dazwischen.</div>
+</div>
+</div>
+
+<div class="story" id="s10">
+<div class="sn">10</div>
+<div>
+<h3>Wie groß muss die Straße sein?</h3>
+<p>In der Praxis kennst du meist nicht das Präfix, sondern die <b>Anzahl der Geräte</b>. Dann rechnest du rückwärts: Hosts + 2 &rarr; nächste Zweierpotenz &rarr; Hostbits &rarr; Präfix = 32 − Hostbits.</p>
+<div class="demo">
+<label>Wie viele Geräte sollen in die Straße?</label>
+<input type="number" id="hp_in" min="1" value="100">
+<div id="hp_out"></div>
+</div>
+<p>Plane immer etwas <b>Wachstum</b> ein. Und: Sind <i>alle</i> Straßen gleich groß, gilt "2<sup>n</sup> Subnetze = n zusätzliche Bits". Sind sie unterschiedlich groß, nutzt man <b>VLSM</b>. Beides rechnest du im Tab <b>3 · Planung</b>.</p>
+<div class="tip">Merksatz: Nutzbare Hosts = 2<sup>Hostbits</sup> − 2. Anzahl gleich großer Subnetze = 2<sup>geliehene Bits</sup>.</div>
+</div>
+</div>
+
+<div class="story" id="s11">
+<div class="sn">11</div>
+<div>
+<h3>Typische Anfängerfehler</h3>
+<div class="grid">
+<div class="box big"><b>❌ "Minus 2" vergessen</b>2<sup>h</sup> sind <i>alle</i> Adressen. Nutzbar sind 2 weniger (Netz + Broadcast).</div>
+<div class="box big"><b>❌ Broadcast falsch gerechnet</b>Die Blockgröße wird zur Netzadresse <u>addiert</u> (minus 1), nicht abgezogen. Eine Broadcast-Adresse unter der Netzadresse ist unmöglich.</div>
+<div class="box big"><b>❌ Netzadresse geschätzt</b>Bei /26 oder /28 klappt Runden nicht. Immer das Vielfache der Blockgröße oder die Bit-Rechnung (AND) nehmen.</div>
+<div class="box big"><b>❌ Netz mit erstem Host verwechselt</b>Die Netzadresse selbst ist <i>kein</i> Gerät. Der erste nutzbare Host ist Netzadresse + 1.</div>
+</div>
+</div>
+</div>
+
+<details class="gloss"><summary>📖 Mini-Glossar (aufklappen)</summary>
+<div class="step"><b>IP-Adresse</b> &rarr; Hausadresse eines Geräts, z. B. 192.168.10.77</div>
+<div class="step"><b>Oktett</b> &rarr; eine der vier Zahlen einer IPv4-Adresse (8 Bit, Wert 0–255)</div>
+<div class="step"><b>Bit</b> &rarr; kleinste Einheit im Computer: 0 oder 1. Eine IPv4-Adresse hat 32, IPv6 hat 128.</div>
+<div class="step"><b>Nibble</b> &rarr; 4 Bit = genau eine Hex-Ziffer</div>
+<div class="step"><b>Subnetz</b> &rarr; eine "Straße": Gruppe von Geräten, die sich direkt erreichen</div>
+<div class="step"><b>Subnetzmaske</b> &rarr; Schablone: trennt Straßenname (Netz) von Hausnummer (Gerät)</div>
+<div class="step"><b>CIDR / Präfix (/24)</b> &rarr; Kurzschreibweise: Anzahl der "Straßen-Bits" in der Maske</div>
+<div class="step"><b>Netzadresse</b> &rarr; "Straßenschild": erste Adresse im Subnetz, nicht für Geräte</div>
+<div class="step"><b>Broadcast</b> &rarr; Rundruf an alle in der Straße, letzte Adresse im Subnetz</div>
+<div class="step"><b>Host</b> &rarr; ein Gerät im Netzwerk (PC, Server, Drucker, Handy)</div>
+<div class="step"><b>Router / Gateway</b> &rarr; Kreuzung: verbindet Subnetze und leitet Pakete weiter</div>
+<div class="step"><b>Blockgröße</b> &rarr; Anzahl Adressen eines Subnetzes (256 − Maskenwert im "interessanten" Oktett)</div>
+<div class="step"><b>VLSM</b> &rarr; Variable Length Subnet Masking: Straßen in unterschiedlicher Größe aus demselben Baugebiet</div>
+<div class="step"><b>Route Summarization / Supernetting</b> &rarr; mehrere benachbarte Straßen mit einem einzigen Eintrag melden</div>
+<div class="step"><b>ARP</b> &rarr; "Wem gehört diese IP?"-Rundruf im lokalen Netz (bei IPv6 durch Neighbor Discovery ersetzt)</div>
+<div class="step"><b>Dual-Stack</b> &rarr; ein Gerät/Netz spricht IPv4 <i>und</i> IPv6 gleichzeitig</div>
+</details>
+</div>
+
+<div class="card">
+<h2>Probier es aus: Schiebe die Netz/Host-Grenze</h2>
+<label>Präfixlänge: <b id="p1v">/24</b></label>
+<input type="range" id="p1" min="0" max="32" value="24">
+<div class="legend lbl"><span style="background:var(--net)"></span>Netzanteil <span style="background:var(--host)"></span>Hostanteil</div>
+<div id="p1bits" class="bits"></div>
+<div class="grid">
+<div class="box"><b>Subnetzmaske</b><span id="p1mask"></span></div>
+<div class="box"><b>Adressen im Netz (2<sup>Hostbits</sup>)</b><span id="p1addr"></span></div>
+<div class="box"><b>Nutzbare Hosts (&minus; Netz- &amp; Broadcast-Adresse)</b><span id="p1hosts"></span></div>
+<div class="box"><b>Hostbits / Netzbits</b><span id="p1hb"></span></div>
+</div>
+<div class="note" id="p1note"></div>
+</div>
+
+<div class="card">
+<h2>Merkhilfen &amp; Einsteiger-Tipps</h2>
+<div class="step">CIDR /24 &rarr; 24 Einsen &rarr; 255.255.255.0</div>
+<div class="step">Bitwerte eines Oktetts: 128 &rarr; 64 &rarr; 32 &rarr; 16 &rarr; 8 &rarr; 4 &rarr; 2 &rarr; 1 (im Schlaf aufsagen können!)</div>
+<div class="step">Maskenwerte pro Oktett: 128 &rarr; 192 &rarr; 224 &rarr; 240 &rarr; 248 &rarr; 252 &rarr; 254 &rarr; 255</div>
+<div class="step">Blockgröße = 256 &minus; Maskenwert im "interessanten" Oktett (z. B. 255.255.255.192 &rarr; 64er-Schritte)</div>
+<div class="step">Nutzbare Hosts = 2^(32&minus;Präfix) &minus; 2</div>
+<div class="step">Anzahl Subnetze = 2^(neues Präfix &minus; altes Präfix)</div>
+<div class="step">Netzadresse = IP AND Maske &nbsp;|&nbsp; Broadcast = Netzadresse + Blockgröße &minus; 1 (= Netz OR Wildcard)</div>
+<div class="step">Erster Host = Netz + 1 &nbsp;|&nbsp; Letzter Host = Broadcast &minus; 1</div>
+<div class="note">Zuerst prüfen, ob das Präfix auf einer Oktettgrenze liegt (/8, /16, /24): Dann brauchst du gar nicht zu rechnen. Hostoktette auf 0 = Netz, auf 255 = Broadcast. Übe die Formeln erst an runden Werten wie /24 und /28, dann an krummen wie /27 oder /29. Rechne Umrechnungen einmal im Kreis (Dezimal &rarr; Binär &rarr; Hex &rarr; Dezimal) als Selbstkontrolle.</div>
+</div>
+</section>
+<!-- TAB 2 -->
+<section class="tab" id="t2">
+<div class="card">
+<h2>Subnetz-Rechner mit Rechenweg</h2>
+<p>Gib eine IP-Adresse und ein Präfix (<code>/26</code>) oder eine Maske (<code>255.255.255.192</code>) ein. Du bekommst die Kennzahlen und <b>zwei Rechenwege</b>: das Blockgrößen-Rezept zum Kopfrechnen und die Bit-Rechnung, so wie ein Router sie macht.</p>
+<div class="presets">
+<button class="sec" data-cip="10.20.1.100" data-cm="/26">10.20.1.100/26 (Verwaltung)</button>
+<button class="sec" data-cip="10.20.5.20" data-cm="/28">10.20.5.20/28</button>
+<button class="sec" data-cip="10.20.254.6" data-cm="/30">10.20.254.6/30 (Standortkopplung)</button>
+<button class="sec" data-cip="10.20.3.10" data-cm="/24">10.20.3.10/24</button>
+</div>
+<div class="row">
+<div><label>IP-Adresse</label><input type="text" id="c_ip" value="192.168.10.77"></div>
+<div><label>Präfix (/26) oder Maske (255.255.255.192)</label><input type="text" id="c_m" value="/26"></div>
+</div>
+<div id="c_err" class="err"></div>
+<div id="c_out"></div>
+</div>
+</section>
+
+<!-- TAB 3 -->
+<section class="tab" id="t3">
+<div class="card">
+<h2>Planung: Wie teile ich ein Baugebiet auf?</h2>
+<p>Du hast einen Adressblock (das "Baugebiet") und mehrere Bereiche, die eine Straße brauchen. Es gibt zwei Wege:</p>
+<div class="cmp">
+<div class="box big"><b>A · Gleich große Teilnetze (feste Maske)</b>
+<ul class="ul"><li>Alle Grundstücke sind gleich groß</li><li>Einfach: eine Formel, eine Maske für alle</li><li>Passt, wenn alle Bereiche ähnlich groß sind</li><li>Problem: Ein großer Bereich (z. B. Lager mit 100 Geräten) zwingt <i>alle</i> auf diese Größe</li></ul></div>
+<div class="box big"><b>B · VLSM (unterschiedlich große Teilnetze)</b>
+<ul class="ul"><li>Jedes Grundstück so groß wie nötig</li><li>Hohe Effizienz, kaum Verschwendung</li><li>Aufwendiger: jede Größe einzeln rechnen</li><li>Wichtig: <b>größte zuerst</b> und jeder Block beginnt an einem Vielfachen seiner eigenen Größe</li></ul></div>
+</div>
+</div>
+
+<div class="card">
+<h2>Weg A · Gleich große Teilnetze</h2>
+<p>Rezept: Anzahl Teilnetze (plus Reserve) auf die nächste <b>Zweierpotenz</b> aufrunden &rarr; so viele Bits von den Hostbits "ausleihen" &rarr; neues Präfix, neue Blockgröße.</p>
+<div class="row">
+<div><label>Ausgangsblock</label><input type="text" id="f_par" value="10.20.2.0/24"></div>
+<div style="flex:0 0 130px"><label>Teilnetze</label><input type="number" id="f_n" min="1" value="8"></div>
+<div style="flex:2"><label>Namen (Komma-getrennt, optional)</label><input type="text" id="f_names" value="Fertigung, Lager, Verwaltung, IT, Gäste-WLAN"></div>
+</div>
+<div id="f_err" class="err"></div>
+<div id="f_out"></div>
+</div>
+
+<div class="card">
+<h2>Weg B · VLSM: Grundstücke in passender Größe</h2>
+<p>Trage ein, wie viele Geräte jeder Bereich braucht. Das Tool wählt pro Bereich die <b>kleinste passende Größe</b> (Hosts + 2, aufgerundet auf eine Zweierpotenz) und setzt die Blöcke so, dass jeder an einem Vielfachen seiner Größe beginnt.</p>
+<div class="row">
+<div><label>Ausgangsnetz (CIDR)</label><input type="text" id="v_net" value="10.20.4.0/24"></div>
+<div style="flex:0 0 auto;align-self:end"><label class="inl"><input type="checkbox" id="v_sort" checked> größte zuerst (empfohlen)</label></div>
+</div>
+<div class="presets">
+<button class="sec" id="v_ex1">Beispiel Verden (Skript)</button>
+<button class="sec" id="v_ex2">Beispiel Büro-Netz</button>
+</div>
+<h3>Bereiche</h3>
+<div id="v_rows"></div>
+<button class="sec" id="v_add">+ Bereich hinzufügen</button>
+<div id="v_err" class="err" style="margin-top:8px"></div>
+</div>
+<div id="v_out"></div>
+<div class="card" id="v_extra" style="display:none">
+<h3>Später kommt noch ein Bereich dazu: Wohin damit?</h3>
+<p>Auch ein sauberer VLSM-Plan bleibt nicht für immer lückenlos. Ein neuer Block muss wieder an einem Vielfachen seiner Größe beginnen, dabei kann eine <b>Lücke</b> entstehen.</p>
+<div class="row"><div style="flex:0 0 200px"><label>Benötigte Hosts (neuer Bereich)</label><input type="number" id="v_nh" min="1" value="6"></div></div>
+<div id="v_add_out"></div>
+</div>
+</section>
+<!-- TAB 4 -->
+<section class="tab" id="t4">
+<div class="card">
+<h2>Zusammenfassen: Aus vielen Straßen wird eine Region</h2>
+<p class="lead">Subnetting teilt auf, <b>Route Summarization</b> fasst zusammen. Das Bild dazu: Ein Briefzentrum muss nicht jede einzelne Straße von Verden kennen, ihm reicht "alles mit Postleitzahl 27283 geht nach Verden". Genauso meldet ein Router nach außen nur <i>einen</i> Eintrag statt zehn.</p>
+<div class="grid">
+<div class="box big"><b>🗺️ Nutzen</b>Kleinere Routing-Tabellen, schnellere Weiterleitung. Ändert sich intern ein Subnetz, muss das nicht nach außen gemeldet werden.</div>
+<div class="box big"><b>📍 Wo?</b>Am zentralen Router (z. B. Richtung Weserblick) und am Internet-Übergang. Die interne Feinstruktur bleibt für Außenstehende unsichtbar.</div>
+<div class="box big"><b>🔤 Begriffe</b><i>Supernetting</i> heißt historisch: mehrere Klasse-C-Netze zu einem Block. <i>Route Summarization</i> ist der heutige Oberbegriff. Gerechnet wird beides gleich.</div>
+</div>
+<h3>Die zwei Regeln</h3>
+<div class="step">1. Die Netze müssen <b>lückenlos aneinander grenzen</b> (kein fremdes Netz dazwischen)</div>
+<div class="step">2. Die <b>Gesamtgröße muss eine Zweierpotenz</b> sein, und der Block beginnt an einem Vielfachen dieser Größe</div>
+<div class="note">Rechenweg: Netzadressen binär untereinander schreiben und zählen, wie viele Bit <b>von links an bei allen gleich</b> sind. Diese Zahl ist das Präfix der Sammelroute. Beispiel: 192 = 1100 0000 und 224 = 1110 0000 &rarr; die ersten 2 Bit im Oktett sind gleich &rarr; 24 + 2 = <b>/26</b>.</div>
+</div>
+
+<div class="card">
+<h2>Zusammenfassungs-Rechner</h2>
+<p>Trage Netze ein (eins pro Zeile, CIDR-Schreibweise) oder wähle ein Beispiel:</p>
+<div class="presets">
+<button class="sec" data-sum="10.20.2.192/27&#10;10.20.2.224/27">2 Reserve-Netze → geht</button>
+<button class="sec" data-sum="10.20.2.0/27&#10;10.20.2.32/27&#10;10.20.2.64/27&#10;10.20.2.96/27&#10;10.20.2.128/27&#10;10.20.2.160/27&#10;10.20.2.192/27&#10;10.20.2.224/27">alle 8 Testnetze → /24</button>
+<button class="sec" data-sum="10.20.4.0/25&#10;10.20.4.128/26">Lager + Fertigung (Verden) → geht nicht</button>
+<button class="sec" data-sum="10.20.4.128/26&#10;10.20.4.208/30">Fertigung + Standortkopplung → geht nicht</button>
+<button class="sec" data-sum="10.20.2.32/27&#10;10.20.2.64/27">benachbart, aber falsch ausgerichtet</button>
+</div>
+<textarea id="s_in" rows="5">10.20.2.192/27
+10.20.2.224/27</textarea>
+<div id="s_err" class="err"></div>
+<div id="s_out"></div>
+</div>
+
+<div class="card">
+<h2>Merke: Zusammenfassen muss man früh planen</h2>
+<p>Verden-Design: Lager <code>10.20.4.0/25</code> (128 Adressen) + Fertigung <code>10.20.4.128/26</code> (64) grenzen direkt aneinander, zusammen sind es aber 192 Adressen. Das ist keine Zweierpotenz, also gibt es keine einzelne exakte Route. <b>Das ist kein Fehler im Design</b>, sondern der Preis der Effizienz von VLSM. Wer später zusammenfassen will, muss die Netze von Anfang an passend nebeneinander legen, am besten pro Standort einen zusammenhängenden Teilbereich des großen Blocks (z. B. Verden und Weserblick je ein eigener Bereich aus <code>10.20.0.0/16</code>).</p>
+</div>
+</section>
+
+<!-- TAB 5 -->
+<section class="tab" id="t5">
+<div class="card">
+<h2>Fehlersuche: Wenn "irgendwas nicht geht"</h2>
+<p class="lead">Subnetting-Fehler zeigen sich selten mit klarer Fehlermeldung. Typisch: Ein Gerät erreicht <i>manche</i> Ziele, andere nicht. Verbindungen brechen sporadisch ab. Zwei Geräte melden Adresskonflikte. Ein neues Gerät erreicht das eigene Netz, aber nichts dahinter.</p>
+<h3>Das 3-Schritte-Vorgehen</h3>
+<div class="step">1. Gerät selbst &rarr; IP, Maske, Gateway laut Plan? Ist die IP nicht Netz- oder Broadcast-Adresse?</div>
+<div class="step">2. Gateway &rarr; ist das Gateway im selben Subnetz und per ping erreichbar?</div>
+<div class="step">3. Weg zum Ziel &rarr; gibt es eine gültige, nicht überlappende Route? (<code>tracert</code> / <code>traceroute</code>)</div>
+<div class="step">4. Erst danach &rarr; andere Ursachen wie Firewall-Regeln</div>
+<div class="chips"><span class="chip">ipconfig / ip a</span><span class="chip">ping &lt;Gateway&gt;</span><span class="chip">tracert / traceroute &lt;Ziel&gt;</span><span class="chip">arp -a</span></div>
+</div>
+
+<div class="card">
+<h2>Geräte-Check: Stimmt die Konfiguration?</h2>
+<p>Trage ein, was am Gerät konfiguriert ist, und was laut Adressplan richtig wäre. Das Tool prüft wie ein Administrator Schritt für Schritt. Wähle zuerst einen Fall:</p>
+<div class="presets" id="dv_pre">
+<button class="sec" data-dv="10.20.20.10|255.255.255.0|10.20.20.1|10.20.20.0/25|10.20.20.200">Falsche Maske</button>
+<button class="sec" data-dv="10.20.20.127|255.255.255.128|10.20.20.1|10.20.20.0/25|10.20.4.10">Broadcast als Geräteadresse</button>
+<button class="sec" data-dv="10.20.20.0|255.255.255.128|10.20.20.1|10.20.20.0/25|10.20.4.10">Netzadresse als Geräteadresse</button>
+<button class="sec" data-dv="10.20.20.30|255.255.255.128|192.168.1.1|10.20.20.0/25|10.20.4.10">Altes Gateway</button>
+<button class="sec" data-dv="10.20.20.30|255.255.255.128|10.20.20.1|10.20.20.0/25|10.20.4.10">Alles korrekt</button>
+</div>
+<div class="row">
+<div><label>Plan: Subnetz (CIDR)</label><input type="text" id="dv_plan" value="10.20.20.0/25"></div>
+<div><label>Gerät: IP-Adresse</label><input type="text" id="dv_ip" value="10.20.20.10"></div>
+<div><label>Gerät: Subnetzmaske</label><input type="text" id="dv_mask" value="255.255.255.0"></div>
+<div><label>Gerät: Gateway</label><input type="text" id="dv_gw" value="10.20.20.1"></div>
+<div><label>Ziel (optional)</label><input type="text" id="dv_tg" value="10.20.20.200"></div>
+</div>
+<div id="dv_out"></div>
+</div>
+
+<div class="card">
+<h2>Adressplan-Prüfer: Überlappungen &amp; ungültige Netzadressen</h2>
+<p>Bevor du ein neues (auch nur provisorisches) Subnetz einrichtest, prüfe es gegen den ganzen Plan. Eins pro Zeile:</p>
+<div class="presets">
+<button class="sec" data-plan="10.20.20.0/25&#10;10.20.20.64/26">Übergangsnetz mitten im Netz</button>
+<button class="sec" data-plan="10.20.20.55/25&#10;10.20.4.0/25">Netzadresse falsch (.55)</button>
+<button class="sec" data-plan="10.20.4.0/25&#10;10.20.4.128/26&#10;10.20.4.192/28&#10;10.20.4.208/30">Verden-Design (sauber)</button>
+</div>
+<textarea id="pl_in" rows="4">10.20.20.0/25
+10.20.20.64/26</textarea>
+<div id="pl_out"></div>
+</div>
+
+<div class="card">
+<h2>Die sieben Klassiker (aus der Weserblick-Migration)</h2>
+<details class="acc"><summary>1 · Falsche Subnetzmaske am Endgerät</summary>
+<div class="step">Beispiel &rarr; Server 10.20.20.10 mit alter Maske 255.255.255.0 statt 255.255.255.128 (/25)</div>
+<div class="step">Folge &rarr; Gerät hält 10.20.20.128–.255 für "lokal", fragt per ARP direkt, keiner antwortet &rarr; Verbindung scheitert</div>
+<div class="step">Erkennen &rarr; Ziele im oberen Bereich gehen nicht, andere schon. Maske mit ipconfig prüfen</div>
+</details>
+<details class="acc"><summary>2 · Falsch berechnete Netzadresse</summary>
+<div class="step">Beispiel &rarr; Firewall-Regel für "10.20.20.55/25" statt 10.20.20.0/25</div>
+<div class="step">Folge &rarr; Regel beschreibt einen ungültigen Bereich, Dokumentation und Wirklichkeit weichen ab</div>
+<div class="step">Prüfen &rarr; Netzadresse muss ein glattes Vielfaches der Blockgröße sein (bei /25: 0 oder 128)</div>
+</details>
+<details class="acc"><summary>3 · Broadcast-Adresse als Geräteadresse</summary>
+<div class="step">Beispiel &rarr; Neuer Drucker bekommt 10.20.20.127 (Broadcast von 10.20.20.0/25)</div>
+<div class="step">Folge &rarr; Drucker ist für Druckaufträge nicht erreichbar, Router behandeln die Adresse als Rundruf</div>
+</details>
+<details class="acc"><summary>4 · Netzadresse als Geräteadresse</summary>
+<div class="step">Beispiel &rarr; Dateiserver erhält "die erste Adresse" 10.20.20.0</div>
+<div class="step">Folge &rarr; Viele Systeme verweigern die Konfiguration oder ignorieren den Verkehr: Server scheint komplett tot</div>
+<div class="step">Regel &rarr; Netzadresse bleibt tabu, Gateway bekommt die erste nutzbare, Server ab der zweiten</div>
+</details>
+<details class="acc"><summary>5 · Überlappende Bereiche</summary>
+<div class="step">Beispiel &rarr; Provisorisches Umzugsnetz 10.20.20.64/26 liegt mitten im produktiven 10.20.20.0/25</div>
+<div class="step">Folge &rarr; Zwei "getrennte" Bereiche beanspruchen dieselben Adressen: Doppelvergabe wie 10.20.20.90 ist programmiert</div>
+</details>
+<details class="acc"><summary>6 · IP-Adresskonflikt</summary>
+<div class="step">Beispiel &rarr; Techniker in Weserblick und Kollege in Verden vergeben beide 10.20.20.10</div>
+<div class="step">Folge &rarr; Verbindungen laufen sporadisch, ARP-Tabellen springen zwischen zwei MAC-Adressen</div>
+<div class="step">Vorbeugen &rarr; eine gemeinsame Liste aller vergebenen Adressen, bevor jemand vergibt</div>
+</details>
+<details class="acc"><summary>7 · Falsches Gateway</summary>
+<div class="step">Beispiel &rarr; Rechner hat neue IP 10.20.20.30, aber noch Gateway 192.168.1.1 aus dem alten Netz</div>
+<div class="step">Folge &rarr; Lokale Anwendungen laufen, alles hinter dem Router nicht. Das Gateway muss im <i>selben</i> Subnetz liegen wie das Gerät</div>
+</details>
+</div>
+</section>
+<!-- TAB 8 : IPv4-Tutor -->
+<section class="tab" id="t8">
+<div class="card">
+<h2>IPv4-Tutor – die Adresswelt von Grund auf</h2>
+<p class="lead">Du brauchst kein Vorwissen. Dieser Tutor erklärt Schritt für Schritt, wie IPv4 im Alltag funktioniert: wie eine Adresse aufgebaut ist, welche Adressen es gibt, wie dein PC eine bekommt, wie er andere findet und warum dein Router so viele Geräte hinter <i>einer</i> Adresse versteckt. Jeder Abschnitt hat ein Mini-Werkzeug zum Ausprobieren. Das Gegenstück dazu ist der IPv6-Tab.</p>
+<div class="toc">
+<a href="#v1">1 Aufbau</a><a href="#v2">2 Adresstypen</a><a href="#v3">3 Klassen &amp; CIDR</a><a href="#v4">4 DHCP</a><a href="#v5">5 Lokal oder Gateway?</a><a href="#v6">6 NAT</a><a href="#v7">7 ipconfig lesen</a><a href="#v8">8 Üben</a>
+</div>
+
+<div class="story" id="v1">
+<div class="sn">1</div>
+<div>
+<h3>Aufbau: 32 Bit in vier Päckchen</h3>
+<p>Eine IPv4-Adresse ist eine <b>32-stellige Binärzahl</b> (nur 0 und 1). Weil das niemand lesen kann, schneidet man sie in <b>4 Päckchen zu je 8 Bit</b> (Oktette) und schreibt jedes als Dezimalzahl von 0 bis 255, getrennt durch Punkte: <code>192.168.1.10</code>. Mehr als 255 geht nicht, weil 8 Bit höchstens <code>11111111</code> = 255 ergeben.</p>
+<p>Jede Adresse besteht aus zwei Teilen: dem <span class="g6n">Netzanteil</span> (die "Straße") und dem <span class="g6h">Geräteanteil</span> (die "Hausnummer"). <i>Wo</i> die Grenze liegt, sagt die Subnetzmaske bzw. das Präfix (z. B. <code>/24</code> = die ersten 24 Bit sind Straße).</p>
+<div class="demo">
+<label>IP-Adresse</label>
+<input type="text" id="x1_ip" value="192.168.1.10">
+<label>Präfix oder Maske</label>
+<input type="text" id="x1_m" value="/24">
+<div class="presets">
+<button class="sec" data-x1="192.168.1.10|/24">192.168.1.10 /24</button>
+<button class="sec" data-x1="10.20.1.100|/26">10.20.1.100 /26</button>
+<button class="sec" data-x1="172.16.5.9|255.255.0.0">172.16.5.9 / 255.255.0.0</button>
+</div>
+<div id="x1_out"></div>
+</div>
+<div class="tip">Merksatz: Vier Zahlen von 0 bis 255 = 32 Bit. Das Präfix zieht die Grenze zwischen Straße und Hausnummer.</div>
+</div>
+</div>
+
+<div class="story" id="v2">
+<div class="sn">2</div>
+<div>
+<h3>Adresstypen: Welche Adresse darf wohin?</h3>
+<p>Nicht jede Adresse ist für das Internet gedacht. Es gibt <b>öffentliche</b> Adressen (weltweit eindeutig, im Internet erreichbar) und <b>private</b> Adressen, die in jedem Firmen- oder Heimnetz gleichzeitig benutzt werden dürfen, aber im Internet nicht geroutet werden. Dazu kommen Sonderadressen mit festen Aufgaben.</p>
+<div class="grid">
+<div class="box big"><b>🏠 Privat (RFC 1918)</b><code>10.0.0.0/8</code><br><code>172.16.0.0/12</code> (172.16 bis 172.31)<br><code>192.168.0.0/16</code><br>Frei nutzbar im eigenen Netz. Unsere Nordwind-Planung nutzt <code>10.20.0.0/16</code>.</div>
+<div class="box big"><b>🔁 Loopback <code>127.0.0.0/8</code></b>Das Gerät spricht mit sich selbst. <code>ping 127.0.0.1</code> testet nur den eigenen Netzwerk-Stack, nicht das Kabel.</div>
+<div class="box big"><b>🆘 APIPA <code>169.254.0.0/16</code></b>Notadresse, die sich ein Windows-PC selbst gibt, wenn er keinen DHCP-Server findet. Sieht man sie, ist DHCP kaputt.</div>
+<div class="box big"><b>📣 Multicast <code>224.0.0.0/4</code></b>Rundbrief an Abonnenten (z. B. 224.0.0.5 für OSPF-Router).</div>
+<div class="box big"><b>🗣️ Broadcast</b><code>255.255.255.255</code> = alle im eigenen Segment. Dazu hat jedes Netz seine eigene Broadcast-Adresse (die letzte Adresse, siehe Tab 1).</div>
+<div class="box big"><b>🏢 CGNAT <code>100.64.0.0/10</code></b>Providerinterner Bereich, wenn viele Kunden sich eine öffentliche Adresse teilen. Steht diese auf deinem Router-WAN-Port, hast du keine "echte" öffentliche IP.</div>
+</div>
+<div class="demo">
+<label>Adresse prüfen</label>
+<input type="text" id="x2_in" value="172.20.4.7">
+<div class="presets" id="x2_pre">
+<button class="sec" data-x2="192.168.0.1">192.168.0.1</button>
+<button class="sec" data-x2="172.32.0.1">172.32.0.1</button>
+<button class="sec" data-x2="169.254.12.3">169.254.12.3</button>
+<button class="sec" data-x2="8.8.8.8">8.8.8.8</button>
+<button class="sec" data-x2="127.0.0.1">127.0.0.1</button>
+<button class="sec" data-x2="100.64.3.2">100.64.3.2</button>
+<button class="sec" data-x2="224.0.0.5">224.0.0.5</button>
+</div>
+<div id="x2_out"></div>
+</div>
+<div class="tip">Typische Falle: <code>172.16</code> bis <code>172.31</code> ist privat, aber <code>172.32.x.x</code> ist öffentlich!</div>
+</div>
+</div>
+
+<div class="story" id="v3">
+<div class="sn">3</div>
+<div>
+<h3>Klassen (alt) und CIDR (heute)</h3>
+<p>In den Anfangsjahren wurde nur am <b>ersten Oktett</b> entschieden, wie groß das Netz ist. Das ergab fünf feste "Klassen". Das war starr und verschwenderisch (ein Klasse-B-Netz hat 65.534 Hosts, auch wenn nur 300 gebraucht werden). Seit 1993 gilt <b>CIDR</b>: Das Präfix darf beliebig lang sein (<code>/27</code>, <code>/22</code> …). Klassen kennt man trotzdem noch aus Prüfungen und alten Handbüchern.</p>
+<div class="grid">
+<div class="box"><b>Klasse A</b><span>1–126</span>Standard /8 · 16,7 Mio. Hosts</div>
+<div class="box"><b>Klasse B</b><span>128–191</span>Standard /16 · 65.534 Hosts</div>
+<div class="box"><b>Klasse C</b><span>192–223</span>Standard /24 · 254 Hosts</div>
+<div class="box"><b>Klasse D</b><span>224–239</span>Multicast</div>
+<div class="box"><b>Klasse E</b><span>240–255</span>Reserviert / Experimente</div>
+<div class="box"><b>Sonderfall 127</b><span>127.x.x.x</span>Loopback, keiner Klasse zugeordnet</div>
+</div>
+<div class="tip">Merksatz: Erstes Oktett 1–126 = A, 128–191 = B, 192–223 = C. Heute entscheidet allein das Präfix, nicht die Klasse.</div>
+</div>
+</div>
+
+<div class="story" id="v4">
+<div class="sn">4</div>
+<div>
+<h3>DHCP: Wie bekommt ein PC seine Adresse?</h3>
+<p>Niemand tippt auf 200 Rechnern von Hand Adressen ein. Ein <b>DHCP-Server</b> verteilt sie automatisch. Der Ablauf heißt <b>DORA</b> (Discover, Offer, Request, Acknowledge). Klick dich durch:</p>
+<div id="dh_out"></div>
+<button class="sec" id="dh_prev">‹ Zurück</button> <button class="pri" id="dh_next">Weiter ›</button>
+<div class="tip">Merksatz: DORA = Discover, Offer, Request, Acknowledge. Ohne Antwort greift APIPA (169.254.x.x).</div>
+</div>
+</div>
+
+<div class="story" id="v5">
+<div class="sn">5</div>
+<div>
+<h3>Lokal oder über das Gateway?</h3>
+<p>Bevor ein PC ein Paket abschickt, prüft er mit seiner eigenen Maske: <b>Liegt das Ziel in meiner Straße?</b> Wenn ja, geht es direkt zum Ziel. Wenn nein, gibt er es an das <b>Standard-Gateway</b> (den Router, die "Ausfahrt aus der Straße"). Zum Zustellen im Kabel braucht er die MAC-Adresse des nächsten Geräts, die er per <b>ARP</b> erfragt ("Wer hat 192.168.1.1? Bitte deine MAC melden!").</p>
+<div class="demo">
+<label>Meine IP</label><input type="text" id="x5_ip" value="10.20.1.100">
+<label>Meine Maske</label><input type="text" id="x5_m" value="/26">
+<label>Mein Gateway</label><input type="text" id="x5_gw" value="10.20.1.65">
+<label>Ziel</label><input type="text" id="x5_dst" value="10.20.1.200">
+<div class="presets">
+<button class="sec" data-x5="10.20.1.100|/26|10.20.1.65|10.20.1.120">Ziel im gleichen Netz</button>
+<button class="sec" data-x5="10.20.1.100|/26|10.20.1.65|10.20.1.200">Ziel im Nachbarnetz</button>
+<button class="sec" data-x5="10.20.1.100|/26|10.20.1.65|8.8.8.8">Ziel im Internet</button>
+<button class="sec" data-x5="10.20.1.100|/26|10.20.1.200|8.8.8.8">Gateway falsch</button>
+<button class="sec" data-x5="10.20.1.100|/26|10.20.1.65|127.0.0.1">Loopback</button>
+</div>
+<div id="x5_out"></div>
+</div>
+<div class="tip">Merksatz: Gleiche Straße = direkt (ARP fürs Ziel). Andere Straße = Gateway (ARP fürs Gateway). Die Ziel-IP bleibt dabei immer gleich, nur die MAC wechselt von Hop zu Hop.</div>
+</div>
+</div>
+
+<div class="story" id="v6">
+<div class="sn">6</div>
+<div>
+<h3>NAT/PAT: viele Geräte, eine öffentliche Adresse</h3>
+<p>Private Adressen kommen im Internet nicht an. Damit dein Handy trotzdem Webseiten laden kann, schreibt der Router die <b>Absenderadresse um</b>: Aus <code>192.168.10.11:49733</code> wird <code>203.0.113.5:40001</code> (die öffentliche Adresse des Routers mit einem frischen Port). In einer <b>NAT-Tabelle</b> merkt er sich, wer welchen Port hat, damit die Antwort beim richtigen Gerät landet. Die Variante mit Ports heißt <b>PAT</b> (der Alltagsfall, oft nur "NAT" genannt).</p>
+<div class="demo">
+<h3 style="margin-top:0">Router-Simulator (öffentliche IP 203.0.113.5)</h3>
+<button class="pri" data-nat="192.168.10.11|PC-Anna">💻 PC-Anna lädt Webseite</button>
+<button class="pri" data-nat="192.168.10.12|PC-Ben">🖥️ PC-Ben lädt Webseite</button>
+<button class="pri" data-nat="192.168.10.13|Handy">📱 Handy lädt Webseite</button>
+<button class="sec" id="nat_in">⛔ Fremder klopft von außen an</button>
+<button class="sec" id="nat_reset">Zurücksetzen</button>
+<div id="nat_out"></div>
+</div>
+<div class="grid">
+<div class="box big"><b>✅ Vorteil</b>Spart öffentliche Adressen, versteckt das interne Netz. Von außen kann niemand ungefragt ein internes Gerät erreichen (wie ein Pförtner: Es kommt nur durch, wen jemand drinnen angefordert hat).</div>
+<div class="box big"><b>⚠️ Nachteil</b>Ein Server im Inneren ist von außen nicht erreichbar, ohne dass man ihn per <b>Portweiterleitung</b> (Port-Forwarding) freigibt. Manche Protokolle tun sich mit NAT schwer.</div>
+</div>
+</div>
+</div>
+
+<div class="story" id="v7">
+<div class="sn">7</div>
+<div>
+<h3>ipconfig lesen wie ein Profi</h3>
+<p>Beim Support ist <code>ipconfig /all</code> (Windows) bzw. <code>ip a</code> (Linux) der erste Griff. Klick auf eine Zeile, dann erfährst du, was sie bedeutet und worauf du achten musst:</p>
+<div class="demo" id="x7_box"></div>
+<div class="note" id="x7_out">Klicke eine Zeile an.</div>
+<div class="grid">
+<div class="box big"><b>🔎 Reihenfolge bei "Internet geht nicht"</b>1. <code>ipconfig</code>: Habe ich eine sinnvolle Adresse (nicht 169.254)?<br>2. <code>ping</code> aufs Gateway.<br>3. <code>ping 8.8.8.8</code> (Internet ohne DNS).<br>4. <code>ping</code> eines Namens (testet DNS).</div>
+</div>
+</div>
+</div>
+
+<div class="story" id="v8">
+<div class="sn">8</div>
+<div>
+<h3>Üben: Welcher Adresstyp ist das?</h3>
+<p>Ordne die zufällige Adresse dem richtigen Typ zu. Das trainiert genau den Blick, den man im Alltag und in der Prüfung braucht.</p>
+<div class="demo">
+<div style="font-size:1.6rem;margin:6px 0" class="addr6" id="g4_ip">–</div>
+<div class="presets" id="g4_btns">
+<button class="sec" data-g4="priv">Privat</button>
+<button class="sec" data-g4="pub">Öffentlich</button>
+<button class="sec" data-g4="loop">Loopback</button>
+<button class="sec" data-g4="apipa">APIPA</button>
+<button class="sec" data-g4="multi">Multicast</button>
+<button class="sec" data-g4="spec">Sonst / reserviert</button>
+</div>
+<div id="g4_fb" class="note">Wähle einen Typ.</div>
+<div><span class="score" id="g4_sc">0 / 0</span> richtig · <button class="pri" id="g4_next">Nächste Adresse</button></div>
+</div>
+<h3>IPv4 und IPv6 im Vergleich</h3>
+<p>Auf IPv6 wartet derselbe Aufbau (Netz + Gerät, Präfix), nur größer. Die Gegenüberstellung findest du am Ende des IPv6-Tabs.</p>
+<div class="cmp">
+<div class="box"><b>Was du hier gelernt hast (IPv4)</b><div class="step">DHCP &rarr; DORA</div><div class="step">Rundruf &rarr; Broadcast</div><div class="step">MAC finden &rarr; ARP</div><div class="step">Adressmangel &rarr; NAT/PAT</div><div class="step">Notadresse &rarr; APIPA</div></div>
+<div class="box"><b>Gegenstück in IPv6</b><div class="step">SLAAC / DHCPv6</div><div class="step">Multicast (kein Broadcast)</div><div class="step">NDP statt ARP</div><div class="step">Genug Adressen, kein NAT nötig</div><div class="step">Notadresse &rarr; Link-Local fe80::</div></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- TAB 6 -->
+<section class="tab" id="t6">
+<div class="card">
+<h2>IPv6-Tutor – die neue Adresswelt, Schritt für Schritt</h2>
+<p class="lead">Wenn du IPv4 verstanden hast, kennst du schon 80 % von IPv6: gleiche Idee (Netzanteil + Geräteanteil, Präfix mit Schrägstrich), nur größer und in Hex geschrieben. Alle Beispiele nutzen den <b>Dokumentationsbereich</b> <code>2001:db8::/32</code>. Der ist für Lehrmaterial reserviert und kommt im echten Internet nie vor.</p>
+<div class="toc">
+<a href="#i1">1 Warum?</a><a href="#i2">2 Aufbau &amp; Kürzen</a><a href="#i3">3 Adresstypen</a><a href="#i4">4 EUI-64</a><a href="#i5">5 Subnetting</a><a href="#i6">6 Autokonfiguration</a><a href="#i7">7 Übergang</a><a href="#i8">8 Praxis</a>
+</div>
+
+<div class="story" id="i1">
+<div class="sn">1</div>
+<div>
+<h3>Warum gibt es IPv6?</h3>
+<p>IPv4 hat 32 Bit, also rund <b>4,3 Milliarden</b> Adressen. Das klang in den 1980ern unendlich, reicht heute aber nicht mehr: Handys, Server, Sensoren, Maschinen und Autos wollen alle eine Adresse. Die freien IPv4-Blöcke sind aufgebraucht, neue kosten Geld. Dazu kam die frühe Verschwendung: Ganze Klasse-A-Netze mit 16 Mio. Adressen gingen an einzelne Organisationen.</p>
+<p>Die Behelfslösung <b>NAT</b> (viele Geräte teilen sich eine öffentliche Adresse) funktioniert, macht aber direkte Verbindungen zwischen Geräten und eingehenden Zugriffen kompliziert. IPv6 gibt jedem Gerät wieder eine eigene, weltweit eindeutige Adresse.</p>
+<div class="grid">
+<div class="box"><b>IPv4</b><span>32 Bit<br>≈ 4,3 Mrd. Adressen</span></div>
+<div class="box"><b>IPv6</b><span>128 Bit<br>≈ 340 Sextillionen Adressen</span></div>
+<div class="box"><b>Weitere Ziele</b>Fester, schlanker Header (schnelleres Routing) · Selbst-Konfiguration eingebaut · <u>kein Broadcast</u>, stattdessen gezielter Multicast</div>
+</div>
+<div class="tip">Merksatz: IPv6 ist so groß, dass man nicht mehr um jedes Bit feilschen muss.</div>
+</div>
+</div>
+
+<div class="story" id="i2">
+<div class="sn">2</div>
+<div>
+<h3>Aufbau &amp; Kurzschreibweise</h3>
+<p>Eine IPv6-Adresse hat <b>128 Bit</b>, aufgeteilt in <b>8 Blöcke zu je 16 Bit</b>, getrennt durch <b>Doppelpunkte</b>. Jeder Block wird als <b>4 Hex-Ziffern</b> geschrieben (16 Bit = 4 Nibbles, siehe Tab 1, Schritt 7). Jeder Block geht von <code>0000</code> bis <code>ffff</code>. Die Adresse zerfällt immer in zwei Hälften: <span class="g6n">64 Bit Netzwerk-ID</span> (die "Straße") und <span class="g6h">64 Bit Interface-ID</span> (die "Hausnummer").</p>
+<p><b>Zwei Kürzungsregeln</b> (immer in dieser Reihenfolge):</p>
+<div class="step">Regel 1 &rarr; Führende Nullen <u>in jedem Block</u> weglassen: <code>0db8</code> &rarr; <code>db8</code>, <code>0000</code> &rarr; <code>0</code>. Nachfolgende Nullen bleiben (<code>1200</code> ist nicht <code>12</code>!)</div>
+<div class="step">Regel 2 &rarr; <u>Eine</u> zusammenhängende Folge von Null-Blöcken darf durch <code>::</code> ersetzt werden. Nur <b>einmal</b> pro Adresse, sonst ist nicht mehr klar, wie viele Nullblöcke wo hingehören.</div>
+<div class="demo">
+<label>IPv6-Adresse (ausgeschrieben oder gekürzt, auch mit [..] oder %eth0)</label>
+<input type="text" id="a6_in" value="2001:0db8:4a2f:0001:0000:0000:0000:0001">
+<div class="presets" id="a6_pre">
+<button class="sec" data-v6="2001:0db8:4a2f:0001:0000:0000:0000:0001">Voll → kurz</button>
+<button class="sec" data-v6="2001:db8:4a2f:1::1">Kurz → voll</button>
+<button class="sec" data-v6="fe80::21b:21ff:fe3c:9af0%eth1">Link-Local mit Zone</button>
+<button class="sec" data-v6="2001:db8::4a2f::1">Fehler: zweimal ::</button>
+<button class="sec" data-v6="0000:0000:0000:0000:0000:0000:0000:0001">Loopback</button>
+</div>
+<div id="a6_out"></div>
+</div>
+<div class="tip">Merksatz: Erst führende Nullen weg, dann höchstens einmal "::" für die längste Null-Folge.</div>
+</div>
+</div>
+
+<div class="story" id="i3">
+<div class="sn">3</div>
+<div>
+<h3>Adresstypen: Wer bekommt das Paket?</h3>
+<p>Wie bei IPv4 gibt es <b>Unicast</b> (genau ein Empfänger), <b>Multicast</b> (eine Gruppe) und <b>Anycast</b> (der nächste von mehreren), aber <b>keinen Broadcast</b> mehr. Die wichtigsten Typen erkennst du am Anfang der Adresse:</p>
+<div class="grid">
+<div class="box big"><b>🌍 Global Unicast <code>2000::/3</code></b>Beginnt mit 2 oder 3. Die öffentliche, im Internet geroutete Adresse (wie eine öffentliche IPv4). Vom Provider als Präfix (z. B. /48) zugewiesen.</div>
+<div class="box big"><b>🏠 Link-Local <code>fe80::/10</code></b>Gilt nur im eigenen Segment, wird nie geroutet. <u>Jede</u> IPv6-Schnittstelle hat automatisch eine. Wie ein Zuruf im Treppenhaus. Mit Zone-Index schreiben: <code>fe80::1%eth0</code> (sonst weiß der Rechner nicht, über welche Schnittstelle).</div>
+<div class="box big"><b>📣 Multicast <code>ff00::/8</code></b>Gezielter Rundbrief an Abonnenten. <code>ff02::1</code> = alle Geräte im Segment, <code>ff02::2</code> = alle Router, <code>ff02::1:2</code> = DHCPv6-Server.</div>
+<div class="box big"><b>🎯 Anycast</b>Mehrere Geräte tragen dieselbe Adresse, das Paket geht zum (routing-technisch) nächsten. Typisch: DNS-Server und CDNs. Hat keinen eigenen Adressbereich.</div>
+<div class="box big"><b>🔁 Loopback <code>::1</code> · 🕳️ Unspezifiziert <code>::</code></b><code>::1</code> = "ich selbst" (wie 127.0.0.1). <code>::</code> = "ich habe noch keine Adresse" (wie 0.0.0.0).</div>
+<div class="box big"><b>🔒 Unique Local <code>fc00::/7</code></b>Privater Bereich, ähnlich wie 10.x bei IPv4 (Ergänzung: kommt in deinem Skript nicht vor, ist aber in der Praxis wichtig).</div>
+</div>
+<div class="demo">
+<label>Adresse eingeben oder anklicken: Welcher Typ ist das?</label>
+<input type="text" id="t6_in" value="fe80::21b:21ff:fe3c:9af0">
+<div class="presets" id="t6_pre">
+<button class="sec" data-v6="2001:db8:4a2f:1::1">2001:db8:4a2f:1::1</button>
+<button class="sec" data-v6="fe80::21b:21ff:fe3c:9af0">fe80::21b:21ff:fe3c:9af0</button>
+<button class="sec" data-v6="ff02::1">ff02::1</button>
+<button class="sec" data-v6="ff02::1:ff3c:9af0">ff02::1:ff3c:9af0</button>
+<button class="sec" data-v6="::1">::1</button>
+<button class="sec" data-v6="::">::</button>
+<button class="sec" data-v6="fd12:3456:789a::1">fd12:3456:789a::1</button>
+<button class="sec" data-v6="64:ff9b::c000:221">64:ff9b::c000:221</button>
+</div>
+<div id="t6_out"></div>
+</div>
+<div class="tip">Merksatz: 2… = Internet · fe80 = nur nebenan · ff… = Gruppe · kein Broadcast.</div>
+</div>
+</div>
+
+<div class="story" id="i4">
+<div class="sn">4</div>
+<div>
+<h3>Die Interface-ID: EUI-64 &amp; Privacy-Adressen</h3>
+<p>Die hinteren 64 Bit (Interface-ID) kann ein Gerät aus seiner <b>MAC-Adresse</b> ableiten (<b>EUI-64</b>): MAC in der Mitte teilen, <code>fffe</code> einfügen, das <b>U/L-Bit</b> (7. Bit des ersten Bytes) umdrehen. Weil die MAC dann in jedem Netz sichtbar wäre (Verfolgbarkeit), erzeugen Clients heute meist zufällige, wechselnde <b>Privacy-Adressen</b>. Server und Gateways bekommen bewusst feste Adressen.</p>
+<div class="demo">
+<div class="row">
+<div><label>MAC-Adresse</label><input type="text" id="e_mac" value="00:1B:21:3C:9A:F0"></div>
+<div><label>Netz (/64)</label><input type="text" id="e_pre" value="2001:db8:4a2f:1::/64"></div>
+</div>
+<div id="e_out"></div>
+</div>
+<div class="tip">Merksatz: halbieren · fffe einfügen · Bit 7 kippen.</div>
+</div>
+</div>
+
+<div class="story" id="i5">
+<div class="sn">5</div>
+<div>
+<h3>Subnetting bei IPv6: Viel einfacher</h3>
+<p>Der Provider gibt dir meist ein <b>/48</b>. Davon sind 48 Bit fest, <b>16 Bit gehören dir</b> zum Aufteilen (der 4. Block), die letzten 64 Bit sind die Interface-ID. So bekommst du 2<sup>16</sup> = <b>65.536 Subnetze</b>. Jedes Subnetz ist ein <b class="okc">/64</b>, egal ob zehn oder zehntausend Geräte drin sind. Kein Sortieren, kein VLSM, kein Abwägen zwischen /25 und /28.</p>
+<div class="demo">
+<div class="row">
+<div><label>Zugewiesener Präfix (/48)</label><input type="text" id="n6_pre" value="2001:db8:4a2f::/48"></div>
+<div style="flex:0 0 190px"><label>Subnetz-Nummer (0–65535)</label><input type="number" id="n6_n" min="0" max="65535" value="2"></div>
+</div>
+<div id="n6_out"></div>
+</div>
+<div class="demo">
+<label>Wie viele /64-Subnetze stecken in einem Präfix der Länge …</label>
+<select id="n6_len"><option value="32">/32 (großer Provider)</option><option value="48" selected>/48 (Firma)</option><option value="56">/56 (kleine Firma / Haushalt)</option><option value="60">/60</option><option value="64">/64</option></select>
+<div id="n6_cnt"></div>
+</div>
+<div class="note warn"><b>Warum immer /64?</b> SLAAC (automatische Adressbildung) und EUI-64 brauchen genau 64 Bit für die Interface-ID. Ein /126 oder /100 "aus Sparsamkeit" würde die Autokonfiguration kaputt machen. Und: Ein /64 enthält 2<sup>64</sup> ≈ 18,4 Trillionen Adressen. Sparen lohnt nicht.</div>
+</div>
+</div>
+
+<div class="story" id="i6">
+<div class="sn">6</div>
+<div>
+<h3>Autokonfiguration: Wie ein Gerät sich selbst eine Adresse gibt</h3>
+<p>Bei IPv4 braucht fast jedes Gerät einen DHCP-Server. Bei IPv6 kann es sich <b>selbst</b> eine Adresse bauen (<b>SLAAC</b>). Klicke dich durch den Ablauf:</p>
+<div class="demo">
+<div id="sl_out"></div>
+<button class="sec" id="sl_prev">‹ Zurück</button> <button class="pri" id="sl_next">Weiter ›</button>
+</div>
+<div class="grid">
+<div class="box big"><b>SLAAC</b><span class="step">Adresse &rarr; Gerät baut sie selbst<br>DNS &rarr; nein<br>Doku &rarr; keine zentrale Liste<br>Einsatz &rarr; erste Tests, einfache Clients</span></div>
+<div class="box big"><b>DHCPv6 stateless</b><span class="step">Adresse &rarr; Gerät baut sie selbst<br>DNS &rarr; ja, per DHCPv6<br>Doku &rarr; keine zentrale Liste<br>Einsatz &rarr; Clients mit zentralem DNS</span></div>
+<div class="box big"><b>DHCPv6 stateful</b><span class="step">Adresse &rarr; Server vergibt sie<br>DNS &rarr; ja<br>Doku &rarr; zentral protokolliert<br>Einsatz &rarr; produktive Server</span></div>
+</div>
+<div class="note warn"><b>Wichtig für die Praxis:</b> (1) DHCPv6-Clients werden über ihre <b>DUID</b> identifiziert, nicht über die MAC. Eine MAC-Reservierung wie bei DHCPv4 funktioniert nicht. (2) Alles läuft über <b>ICMPv6</b>. Wer ICMPv6 pauschal blockiert, bricht SLAAC, Nachbarerkennung und Path-MTU. Bei IPv6 ist ICMPv6 tragende Infrastruktur, kein optionales Diagnosetool. (3) Router und Gateways bekommen feste, manuelle Adressen.</div>
+</div>
+</div>
+
+<div class="story" id="i7">
+<div class="sn">7</div>
+<div>
+<h3>IPv4 und IPv6 gleichzeitig: Übergangstechniken</h3>
+<p>Die beiden Protokolle sind <b>nicht direkt kompatibel</b>. Es gibt drei Grundansätze:</p>
+<div class="grid">
+<div class="box big"><b>🗣️ Dual-Stack</b>Das Gerät spricht <u>beide</u> Sprachen nativ. Technisch am saubersten, heute der Normalfall. Welches Protokoll genutzt wird, entscheidet DNS: <code>A</code>-Record = IPv4, <code>AAAA</code>-Record = IPv6. Fehlt der AAAA-Eintrag, bleibt IPv6 ungenutzt.</div>
+<div class="box big"><b>✉️ Tunneling</b>IPv6-Paket wird wie ein Brief in einen IPv4-Umschlag gesteckt und über das IPv4-Netz transportiert. <b>6to4</b> (<code>2002::/16</code>, braucht öffentliche NAT-freie IPv4, veraltet) · <b>6RD</b> (wie 6to4, aber Provider-Präfix) · <b>Teredo</b> (UDP 3544, hinter NAT, Windows) · <b>GRE</b> (manuell konfigurierte Standortkopplung).</div>
+<div class="box big"><b>🔄 NAT64 (+DNS64)</b>Ein Dolmetscher-Gateway übersetzt zwischen den Welten. Ein IPv6-only-Client erreicht so einen IPv4-only-Server. Adressformat: <code>64:ff9b::/96</code> + IPv4-Adresse.</div>
+</div>
+<div class="demo">
+<h3 style="margin-top:0">Was passt wann?</h3>
+<label class="inl"><input type="radio" name="ue" value="ds" checked> Provider liefert IPv4 <u>und</u> IPv6 nativ</label><br>
+<label class="inl"><input type="radio" name="ue" value="tu"> Nur IPv4 auf dem Weg, aber IPv6-Standorte sollen sich erreichen</label><br>
+<label class="inl"><input type="radio" name="ue" value="n64"> IPv6-only-Handy soll einen IPv4-only-Server erreichen</label>
+<div id="ue_out" class="note"></div>
+</div>
+<div class="demo">
+<h3 style="margin-top:0">NAT64-Adresse bauen</h3>
+<label>IPv4-Adresse des Ziels</label>
+<input type="text" id="n64_in" value="192.0.2.33">
+<div id="n64_out"></div>
+</div>
+</div>
+</div>
+
+<div class="story" id="i8">
+<div class="sn">8</div>
+<div>
+<h3>IPv6 im Berufsalltag</h3>
+<div class="grid">
+<div class="box big"><b>🔎 Beide Protokolle getrennt testen</b>Ein Problem kann nur IPv4 <i>oder</i> nur IPv6 betreffen. Ein Fall: IPv6-Route kaputt, jede Verbindung wartet erst auf einen Timeout und fällt dann auf IPv4 zurück: "irgendwie langsam". Immer <code>ping</code> und <code>ping -6</code> (bzw. <code>ping6</code>), <code>tracert</code> getrennt benutzen.</div>
+<div class="box big"><b>🛡️ Firewall doppelt pflegen</b>Ein Gerät mit SLAAC hat plötzlich eine globale IPv6-Adresse. Sind Regeln nur für IPv4 gepflegt, bleibt IPv6 offen. <i>Jede</i> IPv4-Isolierung (z. B. Gäste ↔ Server) braucht ein IPv6-Gegenstück.</div>
+<div class="box big"><b>📒 Doku anpassen</b>Eine Schnittstelle hat mehrere Adressen (Link-Local, global, temporäre). Tabellen mit nur einer "IP-Spalte" reichen nicht mehr. Für Server lieber feste Adressen oder DHCPv6 stateful.</div>
+<div class="box big"><b>🌐 URLs mit Klammern</b>Doppelpunkt trennt auch den Port. Darum: <code>https://[2001:db8:4a2f:1::1]:8443/</code>. Die Klammern sind nur Schreibweise, im Netzverkehr stehen sie nicht.</div>
+<div class="box big"><b>📈 Warum bleibt intern oft IPv4?</b>NAT nimmt den Druck, alte Geräte/Industriesteuerungen können kein IPv6, Umstellung kostet Schulung, Firewall-Regeln, Doku, Monitoring. Deshalb: Dual-Stack am Übergang, intern erstmal IPv4. Beides muss man können.</div>
+<div class="box big"><b>☁️ Cloud &amp; Mobilfunk</b>Dort wird IPv6 am schnellsten eingesetzt (Mobilnetze oft IPv6-only mit NAT64). Wer mit Cloud arbeitet, trifft IPv6 früher.</div>
+</div>
+<h3>IPv4 vs. IPv6 auf einen Blick</h3>
+<div class="cmp">
+<div class="box"><b>IPv4</b><div class="step">Länge &rarr; 32 Bit</div><div class="step">Notation &rarr; 4 Zahlen, dezimal, Punkte</div><div class="step">Beispiel &rarr; 192.168.1.10</div><div class="step">Rundruf &rarr; Broadcast</div><div class="step">Konfiguration &rarr; meist DHCP</div><div class="step">Adressen pro Schnittstelle &rarr; meist eine</div></div>
+<div class="box"><b>IPv6</b><div class="step">Länge &rarr; 128 Bit</div><div class="step">Notation &rarr; 8 Blöcke, hexadezimal, Doppelpunkte</div><div class="step">Beispiel &rarr; 2001:db8:4a2f:1::1</div><div class="step">Rundruf &rarr; Multicast (kein Broadcast)</div><div class="step">Konfiguration &rarr; SLAAC, optional DHCPv6</div><div class="step">Adressen pro Schnittstelle &rarr; meist mehrere</div></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- TAB 7 -->
+<section class="tab" id="t7">
+<div class="card">
+<h2>Übungsmodus</h2>
+<div class="row">
+<div style="flex:0 0 260px"><label>Thema</label>
+<select id="q_cat">
+<option value="all">Alles gemischt</option>
+<option value="zahl">Zahlensysteme</option>
+<option value="sub">Subnetting (IPv4)</option>
+<option value="vlsm">VLSM &amp; Zusammenfassen</option>
+<option value="fehler">Fehler erkennen</option>
+<option value="v6">IPv6</option>
+</select></div>
+<div style="align-self:end"><span class="score">Richtig: <span id="q_ok">0</span> / <span id="q_all">0</span></span> · Serie: <span id="q_st">0</span></div>
+</div>
+<div id="q_q" style="font-size:1.1rem;margin:12px 0"></div>
+<div class="row"><div style="flex:3"><input type="text" id="q_a" placeholder="Deine Antwort" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+<div style="flex:0 0 auto"><button class="pri" id="q_chk">Prüfen</button> <button class="sec" id="q_next">Nächste</button></div></div>
+<div id="q_hint" class="lbl"></div>
+<div id="q_fb"></div>
+</div>
+
+<div class="card">
+<h2>Aufgaben aus deinen Lernskripten (mit Lösungsweg)</h2>
+<p>Versuche sie zuerst selbst auf Papier. Die Lösung wird vom Tool berechnet und zeigt jeden Zwischenschritt.</p>
+<details class="acc"><summary>Aufgabe 1 (ITA.3.1) · 10.20.7.130/25</summary>
+<p>Bestimme Dezimalmaske, Netzadresse (mit AND des letzten Oktetts in Binär), Broadcast, ersten/letzten Host, Anzahl Hosts. Zusatz: Wie viele /24-Subnetze passen in 10.20.0.0/16, und wie viele Hostbits bleiben in jedem?</p>
+<button class="sec" data-sol="1">Lösung zeigen</button><div class="sol" id="sol1"></div>
+</details>
+<details class="acc"><summary>Aufgabe 2 (ITA.3.2) · Management-Subnetz für 6 Geräte ab 10.20.4.212</summary>
+<p>Welches Präfix, welche Blockgröße? Ist 10.20.4.212 ein gültiger Start? Wo beginnt das Netz tatsächlich? Broadcast und Hostbereich? Wie groß ist die Lücke, und lässt sie sich noch nutzen?</p>
+<button class="sec" data-sol="2">Lösung zeigen</button><div class="sol" id="sol2"></div>
+</details>
+<details class="acc"><summary>Aufgabe 3 (ITA.3.3) · Zweite DMZ, Server-MAC 00:1B:21:4F:7C:2A</summary>
+<p>Aus 2001:db8:4a2f::/48 das /64 mit der Nummer 2 bilden, EUI-64-Interface-ID herleiten, globale Adresse und Link-Local-Adresse in Kurzschreibweise angeben, und erklären, warum zwingend /64.</p>
+<button class="sec" data-sol="3">Lösung zeigen</button><div class="sol" id="sol3"></div>
+</details>
+</div>
+
+<div class="card">
+<h2>Wissens-Check (klicken zum Aufdecken)</h2>
+<div id="wc"></div>
+</div>
+</section>
+</main>
+<script>
+/* ================= Kern-Helfer ================= */
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const AR=' -&gt; ';
+const toInt=a=>a.reduce((x,y)=>((x<<8)|y)>>>0,0)>>>0;
+const toArr=n=>[n>>>24&255,n>>>16&255,n>>>8&255,n&255];
+const toStr=n=>toArr(n>>>0).join('.');
+const maskOf=p=>p<=0?0:((0xFFFFFFFF<<(32-p))>>>0);
+const pad=n=>n.toString(2).padStart(8,'0');
+const fmt=n=>Number(n).toLocaleString('de-DE');
+const hostsUsable=p=>p>=32?1:p===31?2:Math.pow(2,32-p)-2;
+function parseIP(s){const m=String(s).trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);if(!m)return null;const a=m.slice(1).map(Number);if(a.some(x=>x>255))return null;return toInt(a)}
+function parseMask(s){s=String(s).trim();if(/^\/?\d{1,2}$/.test(s)){const p=+s.replace('/','');return p<=32?p:null}
+ const m=parseIP(s);if(m===null)return null;const b=m.toString(2).padStart(32,'0');if(!/^1*0*$/.test(b))return null;return b.indexOf('0')===-1?32:b.indexOf('0')}
+function parseCIDR(s){const m=String(s).trim().match(/^(\d{1,3}(?:\.\d{1,3}){3})\s*\/\s*(\d{1,2})$/);if(!m)return null;
+ const ip=parseIP(m[1]),p=+m[2];if(ip===null||p>32)return null;
+ const mk=maskOf(p),net=(ip&mk)>>>0,size=Math.pow(2,32-p);
+ return{ip,p,net,size,end:net+size-1,isNet:net===ip}}
+function bitsHTML(n,p){let h='<div class="bits">';for(let o=0;o<4;o++){h+='<div class="oct">';for(let i=0;i<8;i++){const idx=o*8+i;const v=(n>>>(31-idx))&1;h+=`<div class="bit ${idx<p?'n':'h'}">${v}</div>`}h+='</div>'}return h+'</div>'}
+function nextPow2Hosts(h,minBits){const need=h+2;let hb=minBits||2;while(Math.pow(2,hb)<need)hb++;return hb}
+function strip(block,ipOct){const n=256/block;let h='<div class="strip">';
+ for(let i=0;i<n;i++){const s=i*block,on=ipOct>=s&&ipOct<s+block;h+=`<div class="seg ${on?'on':''}" title="${s}–${s+block-1}">${n<=16?s:''}</div>`}
+ return h+'</div>'}
+function setHTML(sel,h){const e=$(sel);if(e)e.innerHTML=h}
+
+/* Rechenrezept (Blockgrößen-Methode) – liefert Schritte im Pfeil-Stil */
+function rezept(ip,p){
+ const a=toArr(ip),m=maskOf(p),net=(ip&m)>>>0,bc=(net|(~m>>>0))>>>0;
+ const st=[];const full=Math.floor(p/8),rem=p%8;
+ const parts=[];for(let i=0;i<full;i++)parts.push('8');if(rem)parts.push(String(rem));
+ st.push(`<b>1. Maske:</b> ${p} = ${parts.length?parts.join(' + '):'0'}${AR}${toStr(m)}`);
+ let block=0,k=-1,netOct=0;
+ const first=p>=31?net:net+1,last=p>=31?bc:bc-1;
+ if(p===32){
+  st.push(`<b>2.</b> Alle 32 Bit gehören zum Netz${AR}genau ein Gerät (Host-Route)`);
+ }else if(rem===0){
+  st.push(`<b>2. Sonderfall:</b> Das Präfix endet genau an einer Oktettgrenze${AR}kein Rechnen im Oktett nötig`);
+  st.push(`<b>3. Netzadresse:</b> Host-Oktette auf 0${AR}${toStr(net)}/${p}`);
+  st.push(`<b>4. Broadcast:</b> Host-Oktette auf 255${AR}${toStr(bc)}`);
+ }else{
+  k=full;const mv=256-Math.pow(2,8-rem);block=256-mv;const ipOct=a[k];const x=Math.floor(ipOct/block);netOct=x*block;const bcOct=netOct+block-1;
+  st.push(`<b>2. Interessantes Oktett:</b> das ${k+1}. Oktett (Maskenwert ${mv})`);
+  const starts=[];for(let v=0;v<256&&starts.length<4;v+=block)starts.push(v);
+  st.push(`<b>3. Blockgröße:</b> 256 − ${mv} = ${block}${AR}die Netze beginnen bei ${starts.join(', ')}${256/block>4?' …':''}`);
+  st.push(`<b>4. Netzadresse:</b> ${ipOct} liegt im Block ab ${netOct} (${x} × ${block} = ${netOct})${AR}${toStr(net)}/${p}`);
+  st.push(`<b>&nbsp;&nbsp;&nbsp;Kontrolle binär:</b> ${pad(ipOct)} AND ${pad(mv)} = ${pad(netOct)} = ${netOct}`);
+  st.push(`<b>5. Broadcast:</b> ${netOct} + ${block} − 1 = ${bcOct}${AR}${toStr(bc)}`);
+ }
+ if(p<=30)st.push(`<b>${rem===0||p===32?'5':'6'}. Hosts:</b> erster = Netz + 1 = ${toStr(first)} · letzter = Broadcast − 1 = ${toStr(last)} · Anzahl = 2^${32-p} − 2 = ${fmt(hostsUsable(p))}`);
+ else if(p===31)st.push(`<b>6. Hosts:</b> /31 hat nur 2 Adressen. Laut RFC 3021 nutzbar für Punkt-zu-Punkt-Links (kein Netz/Broadcast)`);
+ return{st,net,bc,first,last,block,k,mask:m}}
+
+/* ================= Tabs ================= */
+function goTab(id){
+ $$('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===id));
+ $$('section.tab').forEach(s=>s.classList.toggle('on',s.id===id));
+ window.scrollTo({top:0})}
+$$('#nav button').forEach(b=>b.onclick=()=>goTab(b.dataset.t));
+
+/* ================= Tab 1 – Einsteiger-Demos ================= */
+function noise(){
+ const tot=+$('#n_tot').value,s=+$('#n_sub').value;$('#n_tot_v').textContent=tot;
+ const per=Math.ceil(tot/s);
+ const dots=n=>'<span class="faces">'+'●'.repeat(Math.min(n,60))+(n>60?' …':'')+'</span>';
+ setHTML('#n_out',`<div class="grid" style="margin-top:8px">
+ <div class="box"><b>Ohne Unterteilung: ein Rundruf stört</b><span>${tot} Geräte</span></div>
+ <div class="box"><b>Mit ${s} Subnetz${s>1?'en':''}: ein Rundruf stört nur</b><span class="okc">~${per} Geräte</span></div>
+ <div class="box"><b>Weniger Lärm um</b><span>${Math.round((1-per/tot)*100)} %</span></div></div>
+ <div class="lbl">Betroffene Geräte pro Rundruf in einer Straße:</div>${dots(per)}`)}
+$('#n_tot').oninput=noise;$('#n_sub').onchange=noise;noise();
+
+function smDraw(p){
+ const a=[192,168,10,77];
+ const oc=a.map((v,i)=>`<span class="oc ${(i+1)*8<=p?'n':'h'}">${v}</span>`).join('.');
+ const net=a.filter((v,i)=>(i+1)*8<=p).join('.'),host=a.filter((v,i)=>(i+1)*8>p).join('.');
+ const hn=Math.pow(2,32-p)-2;
+ setHTML('#sm_out',`<div>${oc}</div>
+ <div class="legend lbl"><span style="background:var(--net)"></span>Straßenname (Netzanteil) <span style="background:var(--host)"></span>Hausnummer (Geräteanteil)</div>
+ <div class="step">Straße: <b>${net}</b> &rarr; Hausnummer: <b>${host}</b></div>
+ <div class="step">In dieser Straße passen bis zu <b>${fmt(hn)}</b> Geräte.</div>
+ <div class="note">${p===8?'Nur die erste Zahl ist der Straßenname. Die Straße ist riesig (über 16 Mio. Geräte).':p===16?'Zwei Zahlen sind der Straßenname. Mittelgroße Straße (rund 65.000 Geräte).':'Drei Zahlen sind der Straßenname, nur die letzte Zahl ist die Hausnummer. Klassische Bürostraße mit 254 Geräten.'}</div>`)}
+$$('[data-sm]').forEach(b=>b.onclick=()=>{$$('[data-sm]').forEach(x=>x.classList.remove('on'));b.classList.add('on');smDraw(+b.dataset.sm)});
+smDraw(24);
+
+function nb(){
+ const a=parseIP($('#d_a').value),b=parseIP($('#d_b').value),p=parseMask($('#d_m').value);
+ if(a===null||b===null||p===null){setHTML('#d_out','<div class="err">Bitte zwei gültige IP-Adressen und eine gültige Maske eingeben.</div>');return}
+ const m=maskOf(p),na=(a&m)>>>0,nbb=(b&m)>>>0,same=na===nbb;
+ setHTML('#d_out',`<div class="step">Straße von A: <b>${toStr(na)}</b> (A AND Maske)</div>
+ <div class="step">Straße von B: <b>${toStr(nbb)}</b> (B AND Maske)</div>
+ <div class="fb ${same?'ok':'bad'}">${same?'✔ Gleiche Straße: A und B erreichen sich <b>direkt</b>, ohne Router.':'✘ Verschiedene Straßen: A muss das Paket an den <b>Router (Gateway)</b> geben. Ohne Router kommt keine Verbindung zustande.'}</div>`)}
+['#d_a','#d_b','#d_m'].forEach(s=>$(s).oninput=nb);nb();
+
+/* Schritt 7: Schalter + Umrechner */
+const WEIGHTS=[128,64,32,16,8,4,2,1];
+let octV=214;
+(function buildSwitches(){
+ const row=$('#sw8');
+ WEIGHTS.forEach((w,i)=>{const d=document.createElement('div');d.className='sw';
+  d.innerHTML=`<button type="button" aria-label="Schalter ${w}">0</button><small>${w}</small>`;
+  d.firstChild.onclick=()=>setOct(octV^w,'sw');row.appendChild(d)})})();
+function setOct(v,src){
+ octV=v;
+ $$('#sw8 button').forEach((b,i)=>{const on=(v&WEIGHTS[i])>0;b.classList.toggle('on',on);b.textContent=on?'1':'0'});
+ if(src!=='d')$('#cv_d').value=v;
+ if(src!=='b')$('#cv_b').value=pad(v);
+ if(src!=='h')$('#cv_h').value=v.toString(16).toUpperCase().padStart(2,'0');
+ let r=v;const dec=[];WEIGHTS.forEach(w=>{if(r>=w){dec.push(`${w} passt (Rest ${r-w})`);r-=w}else dec.push(`${w} nein`)});
+ const on=WEIGHTS.filter(w=>v&w);
+ const hi=v>>4,lo=v&15,H=x=>x.toString(16).toUpperCase();
+ setHTML('#cv_out',`
+ <div class="step"><b>Dezimal ${AR} Binär</b> (größte passende Zweierpotenz abziehen):</div>
+ <div class="chips">${dec.map(t=>`<span class="chip${t.includes('passt')?' on':''}">${t}</span>`).join('')}</div>
+ <div class="step"><b>Binär ${AR} Dezimal</b> (Werte der Einsen addieren): ${on.length?on.join(' + '):'0'} = <b>${v}</b></div>
+ <div class="step"><b>Binär ${AR} Hex</b> (in zwei Nibbles teilen): ${pad(v).slice(0,4)} ${pad(v).slice(4)}${AR}${hi} ${lo}${AR}<b>${H(hi)}${H(lo)}</b></div>
+ <div class="step"><b>Hex ${AR} Dezimal:</b> ${H(hi)} × 16 + ${H(lo)} = ${hi*16} + ${lo} = ${v}</div>`)}
+$('#cv_d').oninput=e=>{const t=e.target.value.trim();if(/^\d{1,3}$/.test(t)&&+t<=255)setOct(+t,'d')};
+$('#cv_b').oninput=e=>{const t=e.target.value.replace(/\s/g,'');if(/^[01]{1,8}$/.test(t))setOct(parseInt(t,2),'b')};
+$('#cv_h').oninput=e=>{const t=e.target.value.trim().replace(/^0x/i,'');if(/^[0-9a-fA-F]{1,2}$/.test(t))setOct(parseInt(t,16),'h')};
+setOct(214);
+
+/* Schritt 8: Präfix → Maske */
+(function chips(){let h='';for(let b=1;b<=8;b++)h+=`<span class="chip">${b} Bit = ${256-Math.pow(2,8-b)}</span>`;setHTML('#maskchips',h)})();
+function pmUpdate(){
+ const p=parseInt($('#pm_in').value,10);
+ if(isNaN(p)||p<0||p>32){setHTML('#pm_out','<div class="err">Bitte eine Zahl von 0 bis 32 eingeben.</div>');return}
+ const full=Math.floor(p/8),rem=p%8;const parts=[];for(let i=0;i<full;i++)parts.push('8');if(rem)parts.push(String(rem));
+ const oc=[];for(let i=0;i<4;i++){if(i<full)oc.push(255);else if(i===full&&rem)oc.push(256-Math.pow(2,8-rem));else oc.push(0)}
+ setHTML('#pm_out',`<div class="step">/${p} = ${parts.length?parts.join(' + '):'0'}${AR}<b>${oc.join('.')}</b></div>`+
+ (rem?`<div class="step">${full} volle Oktette = ${full}× 255 · die restlichen ${rem} Bit im ${full+1}. Oktett: 256 − 2^(8−${rem}) = <b>${oc[full]}</b></div>`:'<div class="step">Genau auf einer Oktettgrenze: nur 255 und 0, keine Tabelle nötig.</div>'))}
+$('#pm_in').oninput=pmUpdate;pmUpdate();
+
+/* Schritt 9: Beispiel-Rezept */
+(function ex9(){
+ const ip=parseIP('10.20.1.100'),r=rezept(ip,26);
+ setHTML('#ex9',`<div class="lbl">Beispiel</div><div style="font-size:1.2rem;font-family:ui-monospace,Consolas,monospace;margin-bottom:6px">10.20.1.100 /26</div>`+
+ r.st.map(s=>`<div class="step">${s}</div>`).join('')+
+ `<div class="lbl" style="margin-top:10px">Das letzte Oktett (0–255) in Blöcken zu je ${r.block} · dein Gerät (100) liegt im markierten Block:</div>`+strip(r.block,100))})();
+
+/* Schritt 10: Hosts → Präfix */
+function hpUpdate(){
+ const h=parseInt($('#hp_in').value,10);
+ if(!(h>=1&&h<=16777214)){setHTML('#hp_out','<div class="err">Bitte 1 bis 16.777.214 Geräte eingeben.</div>');return}
+ const hb=nextPow2Hosts(h,2),p=32-hb,use=Math.pow(2,hb)-2;
+ setHTML('#hp_out',`<div class="step">${h} + 2 = ${h+2}${AR}nächste Zweierpotenz: ${fmt(Math.pow(2,hb))} (= 2^${hb})${AR}${hb} Hostbits${AR}32 − ${hb} = <b>/${p}</b> (${toStr(maskOf(p))})${AR}<b>${fmt(use)}</b> nutzbare Hosts</div>`+
+ `<div class="note ${use-h<h*0.1?'warn':''}">Reserve: ${fmt(use-h)} freie Adressen (${(use-h)/use*100<10?'knapp, plane Wachstum ein!':'ok'}).</div>`)}
+$('#hp_in').oninput=hpUpdate;hpUpdate();
+
+/* Merk-Slider */
+function t1(){
+ const p=+$('#p1').value;$('#p1v').textContent='/'+p;
+ setHTML('#p1bits',bitsHTML(maskOf(p),p));
+ $('#p1mask').textContent=toStr(maskOf(p));
+ $('#p1addr').textContent=fmt(Math.pow(2,32-p));
+ $('#p1hosts').textContent=fmt(hostsUsable(p));
+ $('#p1hb').textContent=(32-p)+' / '+p;
+ let n='';
+ if(p<=8)n='Riesiges Netz – in der Praxis nie als ein einziges Broadcast-Netz sinnvoll.';
+ else if(p<=16)n='Sehr groß: Broadcasts erreichen Tausende Geräte. Besser unterteilen.';
+ else if(p<=24)n='Typisches Netz-Maß (/24 = 254 Hosts) für Büro-, WLAN- oder Server-Segmente.';
+ else if(p<=29)n='Kleines Subnetz – gut für Server-VLANs, DMZ oder Management.';
+ else if(p===30)n='/30: genau 2 nutzbare Hosts – klassisch für Router-zu-Router-Verbindungen.';
+ else if(p===31)n='/31: 2 Adressen, laut RFC 3021 für Punkt-zu-Punkt-Links ohne Netz-/Broadcast-Adresse nutzbar.';
+ else n='/32: genau ein Host (Host-Route, z. B. Loopback).';
+ $('#p1note').textContent=n}
+$('#p1').oninput=t1;t1();
+
+/* ================= Tab 2 – Rechner ================= */
+function calc(){
+ const ip=parseIP($('#c_ip').value),p=parseMask($('#c_m').value);
+ if(ip===null||p===null){$('#c_err').textContent='Bitte gültige IP-Adresse und gültiges Präfix/gültige Maske eingeben.';setHTML('#c_out','');return}
+ $('#c_err').textContent='';
+ const m=maskOf(p),net=(ip&m)>>>0,bc=(net|(~m>>>0))>>>0;
+ const first=p>=31?net:net+1,last=p>=31?bc:bc-1;
+ const a=toArr(ip);let typ='Öffentliche Adresse';
+ if(a[0]===10||(a[0]===172&&a[1]>=16&&a[1]<=31)||(a[0]===192&&a[1]===168))typ='Private Adresse (RFC 1918)';
+ else if(a[0]===127)typ='Loopback';else if(a[0]===169&&a[1]===254)typ='APIPA / Link-Local';
+ const r=rezept(ip,p);
+ const isNetAddr=ip===net,isBc=ip===bc&&p<31;
+ setHTML('#c_out',`
+ <div class="grid" style="margin-top:12px">
+ <div class="box"><b>Netzadresse</b><span>${toStr(net)}/${p}</span></div>
+ <div class="box"><b>Broadcast</b><span>${toStr(bc)}</span></div>
+ <div class="box"><b>Erster Host</b><span>${toStr(first)}</span></div>
+ <div class="box"><b>Letzter Host</b><span>${toStr(last)}</span></div>
+ <div class="box"><b>Nutzbare Hosts</b><span>${fmt(hostsUsable(p))}</span></div>
+ <div class="box"><b>Subnetzmaske</b><span>${toStr(m)}</span></div>
+ <div class="box"><b>Wildcard-Maske</b><span>${toStr(~m>>>0)}</span></div>
+ <div class="box"><b>Typ</b><span style="font-size:.95rem">${typ}</span></div>
+ </div>
+ ${isNetAddr?'<div class="note warn">⚠ Deine Adresse ist die <b>Netzadresse</b> dieses Subnetzes und darf nicht an ein Gerät vergeben werden.</div>':''}
+ ${isBc?'<div class="note warn">⚠ Deine Adresse ist die <b>Broadcast-Adresse</b> dieses Subnetzes und darf nicht an ein Gerät vergeben werden.</div>':''}
+ <h3>Rechenweg 1: Blockgrößen-Rezept (zum Kopfrechnen)</h3>
+ ${r.st.map(s=>`<div class="step">${s}</div>`).join('')}
+ ${r.block?`<div class="lbl" style="margin-top:8px">${r.k+1}. Oktett (0–255) in ${r.block}er-Blöcken, dein Wert liegt im markierten Block:</div>`+strip(r.block,a[r.k]):''}
+ <h3>Rechenweg 2: Bit für Bit (so rechnet der Router)</h3>
+ <div class="lbl">IP-Adresse ${toStr(ip)}</div>${bitsHTML(ip,p)}
+ <div class="lbl">Subnetzmaske ${toStr(m)} (/${p})</div>${bitsHTML(m,p)}
+ <div class="lbl">IP AND Maske = Netzadresse ${toStr(net)}</div>${bitsHTML(net,p)}
+ <div class="lbl">Netzadresse OR (NOT Maske) = Broadcast ${toStr(bc)}</div>${bitsHTML(bc,p)}
+ <div class="legend lbl"><span style="background:var(--net)"></span>Netzanteil <span style="background:var(--host)"></span>Hostanteil</div>
+ <div class="note">Blockgröße: ${fmt(Math.pow(2,32-p))} Adressen. Die nächste Netzadresse wäre ${toStr((bc+1)>>>0)}.</div>`)}
+$('#c_ip').oninput=calc;$('#c_m').oninput=calc;calc();
+$$('[data-cip]').forEach(b=>b.onclick=()=>{$('#c_ip').value=b.dataset.cip;$('#c_m').value=b.dataset.cm;calc()});
+
+/* ================= Tab 3 – Weg A: gleich große Teilnetze ================= */
+function fixedCalc(){
+ const par=parseCIDR($('#f_par').value),n=parseInt($('#f_n').value,10);
+ $('#f_err').textContent='';setHTML('#f_out','');
+ if(!par||!(n>=1)){$('#f_err').textContent='Bitte Ausgangsblock im Format 10.20.2.0/24 und eine Teilnetz-Anzahl ≥ 1 eingeben.';return}
+ let s=0;while(Math.pow(2,s)<n)s++;
+ const np=par.p+s;
+ if(np>30){$('#f_err').textContent=`Zu viele Teilnetze: Mit /${np} blieben weniger als 2 nutzbare Hosts je Teilnetz.`;return}
+ const cnt=Math.pow(2,s),size=Math.pow(2,32-np),hosts=size-2;
+ const names=$('#f_names').value.split(',').map(x=>x.trim()).filter(Boolean);
+ let rowsH='';const show=Math.min(cnt,64);
+ for(let i=0;i<show;i++){const net=par.net+i*size,bc=net+size-1;
+  rowsH+=`<tr><td>${i}</td><td>${i<names.length?names[i]:(i<n?'–':'Reserve')}</td><td>${toStr(net)}/${np}</td><td>${toStr(net+1)} – ${toStr(bc-1)}</td><td>${toStr(bc)}</td></tr>`}
+ setHTML('#f_out',`
+ <div class="step">${n} Teilnetze${AR}nächste Zweierpotenz: 2^${s} = ${cnt}${AR}${s} Bit ausleihen${AR}${par.p} + ${s} = <b>/${np}</b>${AR}Maske <b>${toStr(maskOf(np))}</b>${AR}Blockgröße 2^${32-np} = <b>${fmt(size)}</b>${AR}<b>${fmt(hosts)}</b> nutzbare Hosts je Teilnetz</div>
+ <div class="note">${cnt===n?'Die Anzahl passt exakt auf eine Zweierpotenz.':`Du brauchst ${n}, bekommst aber ${cnt} gleich große Teilnetze: ${cnt-n} bleiben als Reserve.`} ${names.length>cnt?'<b class="err">Achtung: Es gibt mehr Namen als Teilnetze.</b>':''}</div>
+ <div style="overflow-x:auto"><table><tr><th>#</th><th>Bereich</th><th>Netz</th><th>Hostbereich</th><th>Broadcast</th></tr>${rowsH}</table></div>
+ ${cnt>64?'<div class="lbl">(Es werden nur die ersten 64 Teilnetze angezeigt.)</div>':''}
+ <div class="note warn">Alle Teilnetze haben dieselbe Größe. Braucht ein Bereich deutlich mehr als ${hosts} Geräte, passt dieses Verfahren nicht mehr: Dann nimm <b>VLSM</b> (nächste Karte).</div>`)}
+['#f_par','#f_n','#f_names'].forEach(s=>$(s).oninput=fixedCalc);fixedCalc();
+
+/* ================= Tab 3 – Weg B: VLSM ================= */
+let rows=[{n:'Lager',h:100},{n:'Fertigung',h:40},{n:'Verwaltung',h:10},{n:'Standortkopplung',h:2}];
+let vState=null;
+function renderRows(){
+ setHTML('#v_rows',rows.map((r,i)=>`<div class="dl"><div><label>Name</label><input type="text" value="${String(r.n).replace(/"/g,'&quot;')}" data-i="${i}" data-k="n"></div><div><label>Benötigte Hosts</label><input type="number" min="1" value="${r.h}" data-i="${i}" data-k="h"></div><div style="flex:0 0 auto"><button class="sec" data-del="${i}" aria-label="Bereich löschen">✕</button></div></div>`).join(''));
+ $$('#v_rows input').forEach(e=>e.oninput=()=>{rows[e.dataset.i][e.dataset.k]=e.dataset.k==='h'?+e.value:e.value;vlsm()});
+ $$('#v_rows [data-del]').forEach(b=>b.onclick=()=>{rows.splice(+b.dataset.del,1);renderRows();vlsm()})}
+$('#v_add').onclick=()=>{rows.push({n:'Bereich '+(rows.length+1),h:10});renderRows();vlsm()};
+$('#v_ex1').onclick=()=>{$('#v_net').value='10.20.4.0/24';rows=[{n:'Lager',h:100},{n:'Fertigung',h:40},{n:'Verwaltung',h:10},{n:'Standortkopplung',h:2}];renderRows();vlsm()};
+$('#v_ex2').onclick=()=>{$('#v_net').value='192.168.0.0/24';rows=[{n:'Büro',h:100},{n:'Server',h:50},{n:'WLAN-Gäste',h:25},{n:'Router-Link',h:2}];renderRows();vlsm()};
+$('#v_net').oninput=vlsm;$('#v_sort').onchange=vlsm;
+
+function fitInGap(a,b){for(let sz=Math.pow(2,24);sz>=4;sz/=2){const st=Math.ceil(a/sz)*sz;if(st+sz<=b)return{st,sz}}return null}
+
+function vlsm(){
+ $('#v_err').textContent='';setHTML('#v_out','');vState=null;$('#v_extra').style.display='none';
+ const par=parseCIDR($('#v_net').value);
+ if(!par){$('#v_err').textContent='Ausgangsnetz bitte im Format 10.20.4.0/24 angeben.';return}
+ const list=rows.filter(r=>r.h>0).map((r,i)=>{const hb=nextPow2Hosts(r.h,2);return{n:r.n||('Bereich '+(i+1)),h:r.h,p:32-hb,size:Math.pow(2,hb),i}});
+ if(!list.length){$('#v_err').textContent='Mindestens ein Bereich mit Hosts > 0 angeben.';return}
+ const sorted=$('#v_sort').checked;
+ if(sorted)list.sort((a,b)=>b.size-a.size||a.i-b.i);
+ let off=0,gaps=0,fail=null;const res=[];
+ for(const s of list){const start=Math.ceil(off/s.size)*s.size;
+  if(start+s.size>par.size){fail=s;break}
+  res.push({...s,start,gap:start-off,net:par.net+start,bc:par.net+start+s.size-1});gaps+=start-off;off=start+s.size}
+ if(fail)$('#v_err').innerHTML=`Nicht genug Platz: "${fail.n}" (${fmt(fail.size)} Adressen) passt nicht mehr in ${toStr(par.net)}/${par.p}. ${sorted?'Wähle ein größeres Ausgangsnetz oder reduziere den Bedarf.':'Tipp: Aktiviere "größte zuerst", dann entstehen weniger Lücken.'}`;
+ if(!res.length)return;
+ const colors=['#3b82f6','#f59e0b','#22c55e','#a855f7','#ef4444','#14b8a6','#ec4899','#84cc16'];
+ let bar='';res.forEach((r,i)=>{if(r.gap)bar+=`<i class="gap" style="width:${r.gap/par.size*100}%" title="Lücke ${r.gap}"></i>`;bar+=`<i style="width:${r.size/par.size*100}%;background:${colors[i%8]}" title="${r.n}"></i>`});
+ const used=res.reduce((a,r)=>a+r.size,0),free=par.size-off;
+ const maxSize=Math.max(...list.map(x=>x.size)),fixedTotal=list.length*maxSize,fixedP=32-Math.log2(maxSize);
+ let t=`<div class="card"><h3>Ergebnis</h3><div class="bar">${bar}</div>
+ <div class="lbl">Belegt: ${fmt(used)} von ${fmt(par.size)} Adressen (${(used/par.size*100).toFixed(1)} %) · Lücken: ${fmt(gaps)} · Frei am Ende: ${fmt(free)}${gaps?' · <span style="display:inline-block;width:20px;height:9px;background:repeating-linear-gradient(45deg,var(--bd),var(--bd) 3px,transparent 3px,transparent 6px)"></span> = Lücke':''}</div>
+ <div style="overflow-x:auto"><table><tr><th>Bereich</th><th>Bedarf</th><th>Netzadresse</th><th>Maske</th><th>Hostbereich</th><th>Broadcast</th><th>Nutzbar</th></tr>`;
+ res.forEach((r,i)=>{t+=`<tr><td><span style="color:${colors[i%8]}">●</span> ${r.n}</td><td>${r.h}</td><td>${toStr(r.net)}/${r.p}</td><td>${toStr(maskOf(r.p))}</td><td>${toStr(r.net+1)} – ${toStr(r.bc-1)}</td><td>${toStr(r.bc)}</td><td>${r.size-2}</td></tr>`});
+ t+=`</table></div>`;
+ const gl=res.filter(r=>r.gap>0);
+ if(gl.length)t+=`<div class="note warn"><b>Lücken durch die Ausrichtungsregel:</b> ${gl.map(r=>`${r.gap} Adressen vor "${r.n}" (${toStr(par.net+r.start-r.gap)} – ${toStr(par.net+r.start-1)})`).join('; ')}. Jeder Block muss an einem Vielfachen seiner eigenen Größe beginnen. ${sorted?'':'Mit "größte zuerst" fallen diese Lücken meist weg.'}</div>`;
+ else t+=`<div class="note good">Keine Lücken: Jeder Block beginnt genau dort, wo der vorige endet. Kontrolle: Startwert ÷ Blockgröße ergibt jeweils eine ganze Zahl (${res.map(r=>`${r.start}÷${r.size}=${r.start/r.size}`).join(' · ')}).</div>`;
+ t+=`<div class="note"><b>Vergleich mit fester Maske:</b> Würdest du alle ${list.length} Bereiche so groß machen wie den größten (/${fixedP}, ${fmt(maxSize)} Adressen), bräuchtest du ${fmt(fixedTotal)} Adressen. ${fixedTotal<=par.size?`Das würde gerade noch in ${toStr(par.net)}/${par.p} passen.`:`Das passt <b>nicht</b> in ${toStr(par.net)}/${par.p} (${fmt(par.size)}).`} VLSM kommt mit ${fmt(used)} aus${fixedTotal>used?` und spart ${fmt(fixedTotal-used)} Adressen`:''}.</div>
+ <div class="note"><b>Rezept:</b> Hosts + 2 ${AR} nächste Zweierpotenz ${AR} Präfix = 32 − Hostbits ${AR} größte zuerst setzen ${AR} Startwert muss ein Vielfaches der Blockgröße sein.</div></div>`;
+ setHTML('#v_out',t);
+ if(!fail){vState={par,off};$('#v_extra').style.display='block';vAdd()}}
+
+function vAdd(){
+ if(!vState){return}
+ const h=parseInt($('#v_nh').value,10);
+ if(!(h>=1)){setHTML('#v_add_out','<div class="err">Bitte Hosts ≥ 1 eingeben.</div>');return}
+ const {par,off}=vState;
+ const hb=nextPow2Hosts(h,2),size=Math.pow(2,hb),p=32-hb;
+ const start=Math.ceil(off/size)*size,gap=start-off;
+ let h2=`<div class="step">${h} Hosts + 2 = ${h+2}${AR}${size} Adressen (/${p})${AR}Startwert muss ein Vielfaches von ${size} sein</div>`;
+ h2+=`<div class="step">Erste freie Adresse: Offset ${off} (${toStr(par.net+off)})${AR}${off} ÷ ${size} = ${(off/size).toFixed(2).replace('.00','')}${off%size===0?' (ganze Zahl, passt)':' (keine ganze Zahl, passt nicht)'}</div>`;
+ if(start+size>par.size){h2+=`<div class="note bad">Kein Platz mehr im Ausgangsnetz: Der Block würde bei Offset ${start} beginnen und über das Netz hinausragen.</div>`}
+ else{
+  h2+=`<div class="step">Nächstes gültiges Vielfaches: ${start}${AR}neues Netz <b>${toStr(par.net+start)}/${p}</b>, Hostbereich ${toStr(par.net+start+1)} – ${toStr(par.net+start+size-2)}, Broadcast ${toStr(par.net+start+size-1)}</div>`;
+  if(gap>0){const f=fitInGap(off,start);
+   h2+=`<div class="note warn"><b>Fragmentierung:</b> Zwischen ${toStr(par.net+off)} und ${toStr(par.net+start-1)} bleibt eine Lücke von <b>${gap} Adressen</b>.${f?` Sie lässt sich noch nutzen: Dort passt ein /${32-Math.log2(f.sz)} (${f.sz-2} Hosts) bei <b>${toStr(par.net+f.st)}/${32-Math.log2(f.sz)}</b>, z. B. für eine weitere Punkt-zu-Punkt-Verbindung.`:' Sie ist für einen eigenen Block zu klein.'}</div>`}
+  else h2+=`<div class="note good">Keine Lücke: Der neue Block schließt direkt an.</div>`}
+ setHTML('#v_add_out',h2)}
+$('#v_nh').oninput=vAdd;
+renderRows();vlsm();
+
+/* ================= Tab 4 – Zusammenfassen ================= */
+function aggregate(arr){
+ const a=arr.map(x=>({start:x.start,size:x.size})).sort((x,y)=>x.start-y.start);let ch=true;
+ while(ch){ch=false;for(let i=0;i<a.length-1;i++){const x=a[i],y=a[i+1];
+  if(x.size===y.size&&y.start===x.start+x.size&&x.start%(2*x.size)===0){a.splice(i,2,{start:x.start,size:x.size*2});ch=true;break}}}
+ return a}
+function summ(){
+ $('#s_err').textContent='';setHTML('#s_out','');
+ const lines=$('#s_in').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ const nets=[],notes=[];
+ for(const l of lines){const c=parseCIDR(l);
+  if(!c){$('#s_err').textContent=`"${l}" ist keine gültige CIDR-Angabe (Beispiel: 10.20.2.0/24).`;return}
+  if(!c.isNet)notes.push(`${l} ist keine Netzadresse – gerechnet wird mit ${toStr(c.net)}/${c.p}.`);
+  nets.push({start:c.net,size:c.size,p:c.p})}
+ if(nets.length<2){setHTML('#s_out','<div class="note">Trage mindestens zwei Netze ein.</div>');return}
+ nets.sort((a,b)=>a.start-b.start);
+ let overlap=false;for(let i=1;i<nets.length;i++)if(nets[i].start<nets[i-1].start+nets[i-1].size)overlap=true;
+ const minS=nets[0].start,maxE=Math.max(...nets.map(n=>n.start+n.size-1));
+ const x=(minS^maxE)>>>0,p=x===0?32:Math.clz32(x);
+ const cand=(minS&maskOf(p))>>>0,csize=Math.pow(2,32-p);
+ const sum=nets.reduce((a,n)=>a+n.size,0);
+ const exact=!overlap&&sum===csize;
+ let h='';
+ if(notes.length)h+=`<div class="note warn">${notes.join('<br>')}</div>`;
+ if(overlap)h+=`<div class="note bad"><b>Achtung:</b> Mindestens zwei Netze überlappen sich. Das ist ein Planungsfehler (siehe Tab 5). Zusammenfassen ist so nicht sinnvoll.</div>`;
+ // Binärdarstellung
+ const showN=nets.length<=8?nets:nets.slice(0,4).concat(nets.slice(-4));
+ h+=`<h3>Rechenweg: gemeinsame führende Bit zählen</h3><div class="lbl">Netzadressen binär (die ersten ${p} Bit sind bei <u>allen</u> gleich und blau markiert):</div>`;
+ showN.forEach(n=>{h+=`<div class="lbl">${toStr(n.start)}/${n.p}</div>${bitsHTML(n.start,p)}`});
+ if(nets.length>8)h+='<div class="lbl">(Bei mehr als 8 Netzen werden die ersten und letzten vier gezeigt.)</div>';
+ h+=`<div class="step">Erste Adresse ${toStr(minS)} und letzte Adresse ${toStr(maxE)}: ${p} führende Bit gleich${AR}kleinster gemeinsamer Block: <b>${toStr(cand)}/${p}</b> (${fmt(csize)} Adressen)</div>`;
+ h+=`<div class="step">Die Netze belegen zusammen ${fmt(sum)} Adressen${overlap?' (mit Überlappung)':''}${AR}${exact?`${fmt(sum)} = ${fmt(csize)}: <b>deckungsgleich</b>`:`${fmt(csize)} − ${fmt(sum)} = <b>${fmt(csize-sum)} Adressen zu viel</b>`}</div>`;
+ if(exact){
+  h+=`<div class="note good"><b>✔ Zusammenfassung möglich:</b> <code>${toStr(cand)}/${p}</code> ersetzt ${nets.length} Einträge durch <b>einen</b>. Beide Regeln erfüllt: lückenlos aneinander und Gesamtgröße ${fmt(csize)} ist eine Zweierpotenz mit passendem Startwert.</div>`}
+ else{
+  // Lücken suchen
+  const gl=[];let cur=cand;
+  for(const n of nets){if(n.start>cur)gl.push([cur,n.start-1]);cur=Math.max(cur,n.start+n.size)}
+  if(cand+csize>cur)gl.push([cur,cand+csize-1]);
+  h+=`<div class="note bad"><b>✘ Keine exakte Zusammenfassung zu einer einzigen Route.</b> Der Sammelblock ${toStr(cand)}/${p} würde auch fremde Adressen einschließen${!overlap&&gl.length?`: ${gl.slice(0,5).map(g=>`${toStr(g[0])} – ${toStr(g[1])}`).join(', ')}${gl.length>5?' …':''}`:''}. Ein Router würde dorthin Verkehr schicken, der gar nicht dorthin gehört.</div>`;
+  if(!overlap){
+   const ag=aggregate(nets);
+   h+=`<div class="note"><b>Beste exakte Zusammenfassung:</b> ${ag.map(g=>`<code>${toStr(g.start)}/${32-Math.log2(g.size)}</code>`).join(' + ')} (${ag.length} statt ${nets.length} Einträge)${ag.length===nets.length?'. Hier lässt sich nichts einsparen.':'.'}</div>`}}
+ setHTML('#s_out',h)}
+$('#s_in').oninput=summ;
+$$('[data-sum]').forEach(b=>b.onclick=()=>{$('#s_in').value=b.dataset.sum;summ()});
+summ();
+
+/* ================= Tab 5 – Geräte-Check ================= */
+function chk(kind,title,detail){return`<div class="chk ${kind}"><div class="ic">${kind==='ok'?'✔':kind==='bad'?'✘':'⚠'}</div><div><b>${title}</b>${detail?`<div class="lbl" style="margin-top:2px;color:var(--tx)">${detail}</div>`:''}</div></div>`}
+function devCheck(){
+ const plan=parseCIDR($('#dv_plan').value),ip=parseIP($('#dv_ip').value),mp=parseMask($('#dv_mask').value),gw=parseIP($('#dv_gw').value);
+ const tgS=$('#dv_tg').value.trim(),tg=tgS?parseIP(tgS):null;
+ if(!plan||ip===null||mp===null){setHTML('#dv_out','<div class="err" style="margin-top:8px">Bitte Plan-Subnetz (z. B. 10.20.20.0/25), IP-Adresse und Maske gültig eingeben.</div>');return}
+ const pm=maskOf(plan.p),pnet=plan.net,pbc=plan.net+plan.size-1,dm=maskOf(mp);
+ let h='<div style="margin-top:12px">';
+ // 1 IP im Plan-Subnetz
+ const inPlan=(ip&pm)>>>0===pnet;
+ h+=inPlan?chk('ok','IP-Adresse liegt im geplanten Subnetz',`${toStr(ip)} ∈ ${toStr(pnet)}/${plan.p} (Hostbereich ${toStr(pnet+1)} – ${toStr(pbc-1)})`)
+  :chk('bad','IP-Adresse liegt NICHT im geplanten Subnetz',`${toStr(ip)} gehört zu ${toStr((ip&pm)>>>0)}/${plan.p}, geplant ist ${toStr(pnet)}/${plan.p}. Gerät noch im alten Netz oder falsch vergeben?`);
+ // 2 Netz/Broadcast als Geräteadresse
+ if(inPlan&&plan.p<31){
+  if(ip===pnet)h+=chk('bad','IP-Adresse ist die Netzadresse',`${toStr(ip)} ist das "Straßenschild" und darf nicht an ein Gerät vergeben werden. Viele Systeme verweigern sie oder ignorieren Verkehr: das Gerät wirkt völlig tot.`);
+  else if(ip===pbc)h+=chk('bad','IP-Adresse ist die Broadcast-Adresse',`${toStr(ip)} ist der Rundruf an alle. Das Gerät empfängt jeden Broadcast und ist selbst nicht gezielt erreichbar.`);
+  else h+=chk('ok','IP-Adresse ist eine gültige Hostadresse (weder Netz noch Broadcast)','')}
+ // 3 Maske
+ if(mp===plan.p)h+=chk('ok',`Subnetzmaske stimmt mit dem Plan überein (/${mp})`,'');
+ else h+=chk('bad',`Subnetzmaske weicht vom Plan ab (Gerät /${mp}, Plan /${plan.p})`,`Das Gerät glaubt, sein Netz sei ${toStr((ip&dm)>>>0)}/${mp} (${toStr((ip&dm)>>>0)} – ${toStr(((ip&dm)>>>0)+Math.pow(2,32-mp)-1)}). In Wirklichkeit ist es ${toStr(pnet)}/${plan.p}.`);
+ // 4 Gateway
+ if(gw===null){h+=chk('warn','Kein (gültiges) Gateway angegeben','Ohne Gateway erreicht das Gerät nur das eigene Subnetz.')}
+ else{
+  const gwDev=(gw&dm)>>>0===(ip&dm)>>>0,gwPlan=(gw&pm)>>>0===pnet;
+  if(gw===ip)h+=chk('bad','Gateway = eigene IP-Adresse','Das Gateway muss ein anderes Gerät (der Router) sein.');
+  else if(!gwDev)h+=chk('bad','Gateway liegt nicht im Subnetz des Geräts',`Gateway ${toStr(gw)} ist aus Sicht des Geräts in einem anderen Netz. Der Router wird direkt per ARP gesucht (Sicherungsschicht): ohne Antwort geht nichts hinter dem Router. Typisch: altes Gateway aus dem früheren Netz vergessen.`);
+  else if(!gwPlan)h+=chk('bad','Gateway liegt nicht im geplanten Subnetz',`${toStr(gw)} gehört laut Plan nicht zu ${toStr(pnet)}/${plan.p}.`);
+  else if(gw===pnet||gw===pbc)h+=chk('bad','Gateway ist Netz- oder Broadcast-Adresse','');
+  else h+=chk('ok','Gateway liegt im selben Subnetz',`${toStr(gw)} (üblich: die erste nutzbare Adresse ${toStr(pnet+1)}).`)}
+ // 5 Ziel
+ if(tg!==null){
+  const localDev=(tg&dm)>>>0===(ip&dm)>>>0,localReal=(tg&pm)>>>0===pnet;
+  h+=`<div class="chk"><div class="ic">➜</div><div><b>Ziel ${toStr(tg)}: Wie verhält sich das Gerät?</b><div class="lbl" style="color:var(--tx)">Das Gerät denkt: ${localDev?'<b>lokal</b> → direkt per ARP fragen':'<b>fremdes Netz</b> → an das Gateway senden'}. Laut Plan ist das Ziel: ${localReal?'<b>lokal</b>':'<b>in einem anderen Netz</b>'}.</div></div></div>`;
+  if(localDev&&!localReal)h+=chk('bad','Verbindung scheitert',`Das Gerät sucht ${toStr(tg)} per ARP im eigenen Segment, dort existiert es aber nicht. Die ARP-Anfrage bleibt unbeantwortet. Das ist das typische Symptom einer zu weiten Maske.`);
+  else if(!localDev&&localReal)h+=chk('warn','Unnötiger Umweg',`Das Ziel liegt im selben Subnetz, das Gerät schickt es aber über das Gateway (Maske zu eng).`);
+  else h+=chk('ok','Entscheidung stimmt mit der Wirklichkeit überein','')}
+ h+='</div>';
+ setHTML('#dv_out',h)}
+['#dv_plan','#dv_ip','#dv_mask','#dv_gw','#dv_tg'].forEach(s=>$(s).oninput=devCheck);
+$$('[data-dv]').forEach(b=>b.onclick=()=>{const v=b.dataset.dv.split('|');['#dv_ip','#dv_mask','#dv_gw','#dv_plan','#dv_tg'].forEach((s,i)=>$(s).value=v[i]);devCheck()});
+devCheck();
+
+/* ================= Tab 5 – Adressplan-Prüfer ================= */
+function planCheck(){
+ const lines=$('#pl_in').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ const nets=[];let h='<div style="margin-top:10px">';
+ for(const l of lines){const c=parseCIDR(l);
+  if(!c){h+=chk('bad',`"${l}" ist keine gültige CIDR-Angabe`,'');continue}
+  nets.push({l,c});
+  if(c.isNet)h+=chk('ok',`${l} ist eine gültige Netzadresse`,`Bereich ${toStr(c.net)} – ${toStr(c.end)} (${fmt(c.size)} Adressen)`);
+  else h+=chk('bad',`${l} ist keine gültige Netzadresse`,`Hostbits sind nicht 0. Das Netz müsste <b>${toStr(c.net)}/${c.p}</b> heißen (Blockgröße ${fmt(c.size)}: Netzadressen sind Vielfache von ${fmt(c.size)}).`)}
+ let ov=0;
+ for(let i=0;i<nets.length;i++)for(let j=i+1;j<nets.length;j++){const a=nets[i].c,b=nets[j].c;
+  if(a.net<=b.end&&b.net<=a.end){ov++;h+=chk('bad',`Überlappung: ${nets[i].l} und ${nets[j].l}`,`${a.net<=b.net&&a.end>=b.end?`${nets[j].l} liegt komplett in ${nets[i].l}`:b.net<=a.net&&b.end>=a.end?`${nets[i].l} liegt komplett in ${nets[j].l}`:'Die Bereiche schneiden sich teilweise'}. Beide beanspruchen dieselben Adressen, Doppelvergaben (Adresskonflikte) sind programmiert.`)}}
+ if(nets.length>1&&!ov)h+=chk('ok','Keine Überlappungen im Plan','');
+ h+='</div>';setHTML('#pl_out',h)}
+$('#pl_in').oninput=planCheck;
+$$('[data-plan]').forEach(b=>b.onclick=()=>{$('#pl_in').value=b.dataset.plan;planCheck()});
+planCheck();
+
+/* ================= Tab 8 – IPv4-Tutor ================= */
+const esc4=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const in4=(n,base,p)=>((n&maskOf(p))>>>0)===(parseIP(base)>>>0);
+
+/* Adresstyp-Erkennung */
+function type4(n){
+ const a=toArr(n);
+ const R=(k,e,name,text)=>({k,e,name,text});
+ if(n===0)return R('spec','❔','Nicht festgelegt (0.0.0.0)','Bedeutet "ich habe noch keine Adresse" oder "alle Adressen". Ein DHCP-Client sendet sein Discover mit dieser Absenderadresse.');
+ if(a[0]===0)return R('spec','❔','"Dieses Netz" (0.0.0.0/8)','Reservierter Bereich, nicht als normale Hostadresse nutzbar.');
+ if(a[0]===10)return R('priv','🏠','Privat (RFC 1918, 10.0.0.0/8)','Frei im eigenen Netz nutzbar, im Internet nicht geroutet. Größter privater Bereich mit über 16 Mio. Adressen. Ein Router mit NAT ist nötig, um ins Internet zu kommen.');
+ if(in4(n,'172.16.0.0',12))return R('priv','🏠','Privat (RFC 1918, 172.16.0.0/12)','Privater Bereich von 172.16.0.0 bis 172.31.255.255. Achtung: Nur das zweite Oktett 16 bis 31 zählt.');
+ if(in4(n,'192.168.0.0',16))return R('priv','🏠','Privat (RFC 1918, 192.168.0.0/16)','Der typische Heimnetz-Bereich (z. B. Fritzbox 192.168.178.1).');
+ if(a[0]===127)return R('loop','🔁','Loopback (127.0.0.0/8)','Das Gerät adressiert sich selbst. Das Paket verlässt nie die Netzwerkkarte. Mit ping 127.0.0.1 testest du nur den eigenen Netzwerk-Stack.');
+ if(in4(n,'169.254.0.0',16))return R('apipa','🆘','APIPA / Link-Local (169.254.0.0/16)','Notadresse. Windows vergibt sie sich selbst, wenn kein DHCP-Server antwortet. Sie funktioniert nur im eigenen Segment. Ursache suchen: DHCP-Server, Kabel, VLAN.');
+ if(in4(n,'100.64.0.0',10))return R('spec','🏢','CGNAT (100.64.0.0/10)','Shared Address Space des Providers (Carrier-Grade NAT). Nicht öffentlich, nicht klassisch privat. Von außen ist dein Anschluss damit nicht direkt erreichbar.');
+ if(in4(n,'192.0.2.0',24)||in4(n,'198.51.100.0',24)||in4(n,'203.0.113.0',24))return R('spec','📚','Dokumentationsbereich (TEST-NET)','Nur für Beispiele in Lehrbüchern reserviert. Kommt im echten Internet nicht vor.');
+ if(in4(n,'198.18.0.0',15))return R('spec','🧪','Benchmark-Tests (198.18.0.0/15)','Reserviert für Messungen von Netzwerkgeräten.');
+ if(in4(n,'192.0.0.0',24))return R('spec','❔','IETF-Protokollzuweisungen (192.0.0.0/24)','Reservierter Sonderbereich.');
+ if(in4(n,'224.0.0.0',4))return R('multi','📣','Multicast (224.0.0.0/4, ehemals Klasse D)','Gruppenadresse. Pakete gehen an alle Abonnenten der Gruppe, z. B. 224.0.0.5 (OSPF-Router) oder 224.0.0.251 (mDNS).');
+ if(n===0xFFFFFFFF)return R('spec','📢','Limited Broadcast (255.255.255.255)','Rundruf an alle Geräte im eigenen Segment. Router leiten ihn nie weiter. DHCP-Discover nutzt ihn.');
+ if(in4(n,'240.0.0.0',4))return R('spec','❔','Reserviert (240.0.0.0/4, ehemals Klasse E)','Für Experimente reserviert und im normalen Betrieb nicht nutzbar.');
+ let t='Öffentliche, im Internet geroutete Adresse. Sie wird weltweit nur einmal vergeben (über Provider und regionale Registries).';
+ if(a[0]===172)t+=' Achtung: Sie liegt knapp neben dem privaten Bereich 172.16 bis 172.31. Das ist eine klassische Prüfungsfalle.';
+ return R('pub','🌍','Öffentlich (Internet)',t)}
+function klasse4(n){const f=n>>>24;if(f===0)return'–';if(f===127)return'– (Loopback)';if(f<128)return'A';if(f<192)return'B';if(f<224)return'C';if(f<240)return'D (Multicast)';return'E (reserviert)'}
+
+/* Story 1 – Aufbau-Zerleger */
+function x1(){
+ const ip=parseIP($('#x1_ip').value),p=parseMask($('#x1_m').value);
+ if(ip===null||p===null){setHTML('#x1_out','<div class="note bad">Bitte eine gültige IPv4-Adresse (z. B. 192.168.1.10) und ein Präfix (/24) oder eine Maske eintragen.</div>');return}
+ const m=maskOf(p),net=(ip&m)>>>0,host=(ip&~m)>>>0,a=toArr(ip);
+ let h=`<div class="lbl">Deine Adresse als 4 × 8 Bit (<span class="g6n">blau = Netzanteil</span>, <span class="g6h">orange = Geräteanteil</span>):</div>${bitsHTML(ip,p)}`;
+ h+=`<div class="step">${a.map(x=>`${x} = ${pad(x)}`).join(' &nbsp;|&nbsp; ')}</div>`;
+ h+=`<div class="step">Präfix /${p}${AR}die ersten <b>${p}</b> Bit sind Straße, die letzten <b>${32-p}</b> Bit sind Hausnummer</div>`;
+ h+=`<div class="step">Netzadresse (Straßenname)${AR}<b>${toStr(net)}/${p}</b></div>`;
+ h+=`<div class="step">Geräteanteil (Hausnummer)${AR}Nummer <b>${fmt(host)}</b> von ${fmt(Math.pow(2,32-p))} Plätzen</div>`;
+ h+=`<div class="step">Historische Klasse${AR}${klasse4(ip)} (heute zählt nur das Präfix)</div>`;
+ if(p<=30){if(host===0)h+=`<div class="note warn">Das ist die <b>Netzadresse</b> selbst. Sie ist keinem Gerät zuweisbar.</div>`;else if(ip===((net|~m)>>>0))h+=`<div class="note warn">Das ist die <b>Broadcast-Adresse</b> des Netzes. Sie ist keinem Gerät zuweisbar.</div>`}
+ setHTML('#x1_out',h)}
+['x1_ip','x1_m'].forEach(i=>$('#'+i).oninput=x1);
+$$('[data-x1]').forEach(b=>b.onclick=()=>{const[v,m]=b.dataset.x1.split('|');$('#x1_ip').value=v;$('#x1_m').value=m;x1()});x1();
+
+/* Story 2 – Typ-Detektor */
+function x2(){
+ const n=parseIP($('#x2_in').value);
+ if(n===null){setHTML('#x2_out','<div class="note bad">Bitte eine gültige IPv4-Adresse eintragen, z. B. 192.168.0.1</div>');return}
+ const t=type4(n);
+ setHTML('#x2_out',`<div class="note ${t.k==='pub'?'':t.k==='apipa'?'bad':'warn'}"><b>${t.e} ${t.name}</b><br>${t.text}<br><span class="tag">Klasse ${klasse4(n)}</span></div>`)}
+$('#x2_in').oninput=x2;$$('[data-x2]').forEach(b=>b.onclick=()=>{$('#x2_in').value=b.dataset.x2;x2()});x2();
+
+/* Story 4 – DHCP DORA */
+const DH=[
+ {e:'📣',t:'Discover – "Ist hier ein DHCP-Server?"',d:'Der neue PC hat noch keine Adresse. Er schickt einen <b>Broadcast</b> (Absender 0.0.0.0, Ziel 255.255.255.255, UDP Port 68 &rarr; 67) an alle im Segment. Router leiten ihn nicht weiter, darum braucht jedes Segment einen Server oder ein <b>DHCP-Relay</b> (IP-Helper).'},
+ {e:'🎁',t:'Offer – "Ich biete dir diese Adresse an"',d:'Ein DHCP-Server antwortet mit einem Angebot: z. B. <code>10.20.1.57/26</code>, Gateway <code>10.20.1.65</code>, DNS <code>10.20.1.10</code>, Lease-Zeit 8 Stunden. Antworten mehrere Server, wählt der Client meist das erste Angebot.'},
+ {e:'✋',t:'Request – "Ja, die nehme ich"',d:'Der PC fordert genau dieses Angebot an. Auch das geht als Broadcast, damit alle anderen Server erfahren, dass ihr Angebot abgelehnt wurde und sie die Adresse wieder freigeben.'},
+ {e:'✅',t:'Acknowledge – "Abgemacht"',d:'Der Server bestätigt und trägt die Adresse in seine Lease-Tabelle ein. Der PC prüft per ARP kurz, ob die Adresse nicht doch schon jemand nutzt, und beginnt dann damit zu arbeiten.'},
+ {e:'⏰',t:'Lease: Verlängern oder zurückgeben',d:'Die Adresse ist nur geliehen. Nach 50 % der Zeit fragt der PC den Server direkt (Unicast) nach Verlängerung (<b>Renew</b>), nach 87,5 % fragt er jeden erreichbaren Server (<b>Rebind</b>). Läuft die Zeit ab, ist die Adresse weg.'},
+ {e:'🆘',t:'Kein Server antwortet? APIPA',d:'Bleibt das Discover unbeantwortet, vergibt sich Windows selbst eine Adresse aus <code>169.254.0.0/16</code>. Damit läuft nur lokaler Verkehr. Wer so eine Adresse sieht, sucht den Fehler bei DHCP (Server aus, Kabel, falsches VLAN, fehlendes Relay).'}];
+let dhI=0;
+function dhRender(){setHTML('#dh_out',DH.map((s,i)=>`<div class="step6 ${i<dhI?'done':i===dhI?'cur':''}"><div class="em">${s.e}</div><div><b>${i+1}. ${s.t}</b><div>${i<=dhI?s.d:''}</div></div></div>`).join(''));
+ $('#dh_prev').disabled=dhI===0;$('#dh_next').disabled=dhI===DH.length-1}
+$('#dh_next').onclick=()=>{if(dhI<DH.length-1){dhI++;dhRender()}};
+$('#dh_prev').onclick=()=>{if(dhI>0){dhI--;dhRender()}};dhRender();
+
+/* Story 5 – lokal oder Gateway? */
+function x5(){
+ const ip=parseIP($('#x5_ip').value),p=parseMask($('#x5_m').value),gw=parseIP($('#x5_gw').value),d=parseIP($('#x5_dst').value);
+ if(ip===null||p===null||gw===null||d===null){setHTML('#x5_out','<div class="note bad">Bitte alle vier Felder mit gültigen Werten füllen (IP, Maske, Gateway, Ziel).</div>');return}
+ const m=maskOf(p),net=(ip&m)>>>0,same=(d&m)>>>0===net,gwIn=(gw&m)>>>0===net;
+ const L=[];
+ L.push(`Schritt 1${AR}Meine Straße: <b>${toStr(net)}/${p}</b> (Adressen ${toStr(net)} bis ${toStr((net|~m)>>>0)})`);
+ L.push(`Schritt 2${AR}Ziel <b>${toStr(d)}</b> AND meine Maske = ${toStr((d&m)>>>0)}`);
+ let note='';
+ if(toArr(d)[0]===127){
+  L.push(`Schritt 3${AR}Loopback: Das Paket bleibt im eigenen Gerät. Es gibt kein ARP und keinen Router.`);note='<div class="note"><b>🔁 Eigener Rechner.</b> Dieser Test zeigt nur, dass der Netzwerk-Stack läuft.</div>'}
+ else if(d===ip){L.push(`Schritt 3${AR}Das Ziel ist meine eigene Adresse, das Paket bleibt im Gerät.`);note='<div class="note"><b>🔁 Eigener Rechner.</b></div>'}
+ else if(same){
+  L.push(`Schritt 3${AR}Gleiche Straße (${toStr((d&m)>>>0)} = ${toStr(net)}) &rarr; <b>direkt zustellen</b>`);
+  L.push(`Schritt 4${AR}ARP-Broadcast: "Wer hat ${toStr(d)}?" &rarr; Zielgerät meldet seine MAC`);
+  L.push(`Schritt 5${AR}Frame geht an die <b>MAC des Ziels</b>. Der Router ist nicht beteiligt.`);
+  note='<div class="note"><b>🏠 Lokal.</b> Switch-Verkehr innerhalb eines Subnetzes, kein Router nötig.</div>'}
+ else if(!gwIn){
+  L.push(`Schritt 3${AR}Andere Straße (${toStr((d&m)>>>0)} &ne; ${toStr(net)}) &rarr; Paket muss zum <b>Gateway</b>`);
+  L.push(`Schritt 4${AR}Gateway ${toStr(gw)} liegt aber <b>nicht</b> in meiner Straße ${toStr(net)}/${p}`);
+  note='<div class="note bad"><b>✘ Verbindung scheitert.</b> Ein PC kann nur Geräte per ARP erreichen, die in seiner eigenen Straße liegen. Das Gateway muss im selben Subnetz liegen. Meist ist Gateway oder Maske falsch eingetragen.</div>'}
+ else{
+  L.push(`Schritt 3${AR}Andere Straße (${toStr((d&m)>>>0)} &ne; ${toStr(net)}) &rarr; Paket geht an das <b>Standard-Gateway</b> ${toStr(gw)}`);
+  L.push(`Schritt 4${AR}ARP-Broadcast: "Wer hat ${toStr(gw)}?" &rarr; Router meldet seine MAC`);
+  L.push(`Schritt 5${AR}Frame geht an die <b>MAC des Routers</b>, die IP im Paket bleibt <b>${toStr(d)}</b>. Der Router entscheidet dann über den nächsten Hop.`);
+  const t=type4(d);
+  note=`<div class="note"><b>🚪 Über das Gateway.</b> ${t.k==='pub'?'Ziel ist eine öffentliche Adresse: Der Router übersetzt per NAT und schickt es ins Internet.':t.k==='priv'?'Ziel ist ein privates Netz: Der Router muss eine Route dorthin kennen.':'Ziel: '+t.name+'.'}</div>`}
+ setHTML('#x5_out',L.map(x=>`<div class="step">${x}</div>`).join('')+note)}
+['x5_ip','x5_m','x5_gw','x5_dst'].forEach(i=>$('#'+i).oninput=x5);
+$$('[data-x5]').forEach(b=>b.onclick=()=>{const v=b.dataset.x5.split('|');['x5_ip','x5_m','x5_gw','x5_dst'].forEach((id,i)=>$('#'+id).value=v[i]);x5()});x5();
+
+/* Story 6 – NAT-Simulator */
+let natRows=[],natN=0,natMsg='';
+const NAT_DST=['198.51.100.20:443','198.51.100.30:443','203.0.113.80:80'];
+function natRender(){
+ let h='<div class="lbl">NAT-Tabelle des Routers:</div>';
+ if(!natRows.length)h+='<div class="note">Noch leer. Klicke ein Gerät, damit es eine Webseite lädt.</div>';
+ else h+='<table><tr><th>Gerät</th><th>Intern (vorher)</th><th>Öffentlich (nachher)</th><th>Ziel</th></tr>'+natRows.map(r=>`<tr><td>${esc4(r.n)}</td><td>${r.ip}:${r.sp}</td><td><b>203.0.113.5:${r.pp}</b></td><td>${r.dst}</td></tr>`).join('')+'</table>';
+ if(natMsg)h+=natMsg;
+ setHTML('#nat_out',h)}
+$$('[data-nat]').forEach(b=>b.onclick=()=>{
+ const[ip,n]=b.dataset.nat.split('|');natN++;
+ const r={ip,n,sp:49152+((natN*337)%9000),pp:40000+natN,dst:NAT_DST[natN%NAT_DST.length]};
+ natRows.push(r);
+ natMsg=`<div class="note"><b>Hinweg:</b> ${esc4(n)} sendet von <code>${r.ip}:${r.sp}</code> an <code>${r.dst}</code>. Der Router ersetzt den Absender durch <code>203.0.113.5:${r.pp}</code> und merkt sich das in der Tabelle.<br><b>Rückweg:</b> Die Antwort kommt an <code>203.0.113.5:${r.pp}</code> an. Der Router schaut in die Tabelle, schreibt das Ziel auf <code>${r.ip}:${r.sp}</code> um und gibt sie an ${esc4(n)} weiter.</div>`;
+ natRender()});
+$('#nat_in').onclick=()=>{const port=40000+natRows.length+57;
+ natMsg=`<div class="note bad"><b>⛔ Unerwünschtes Paket aus dem Internet</b> an <code>203.0.113.5:${port}</code>. Es gibt keine passende Zeile in der Tabelle, also weiß der Router nicht, an wen er es geben soll, und <b>verwirft</b> es. Genau das macht NAT zu einem groben Schutz. Ein echter Webserver im Inneren bräuchte eine Portweiterleitung.</div>`;natRender()};
+$('#nat_reset').onclick=()=>{natRows=[];natN=0;natMsg='';natRender()};natRender();
+
+/* Story 7 – ipconfig lesen */
+const X7=[
+ ['Ethernet-Adapter Ethernet:','Das ist die Netzwerkkarte, um die es geht. Ein Rechner hat oft mehrere (WLAN, VPN, virtuelle Adapter). Prüfe immer den richtigen!'],
+ ['Physische Adresse . . . : 00-1B-21-4F-7C-2A','Die <b>MAC-Adresse</b> der Karte (Schicht 2, vom Hersteller fest vergeben). Switches und ARP arbeiten damit, nicht mit IPs.'],
+ ['DHCP aktiviert . . . . . : Ja','Die Adresse wurde automatisch bezogen. Bei "Nein" wurde sie von Hand eingetragen (statisch).'],
+ ['IPv4-Adresse . . . . . . : 10.20.1.100','Die Adresse dieses Geräts. Private Adresse aus 10.0.0.0/8. Eine 169.254.x.x wäre ein Alarmzeichen (APIPA).'],
+ ['Subnetzmaske . . . . . . : 255.255.255.192','= /26. Blockgröße 64, Netz <code>10.20.1.64/26</code>, Hosts .65 bis .126. Stimmt die Maske nicht zum Plan, liegen Geräte "in der falschen Straße".'],
+ ['Standardgateway . . . . . : 10.20.1.65','Die Ausfahrt aus dem Netz. Muss im <b>gleichen Subnetz</b> liegen (hier ja: .65 liegt zwischen .65 und .126). Fehlt sie, geht nichts ins Internet.'],
+ ['DHCP-Server . . . . . . . : 10.20.1.2','Dieser Server hat die Adresse vergeben. Bei zwei unerwartet verteilenden Servern: Verdacht auf einen "Rogue DHCP" (z. B. ein privater Router am Netz).'],
+ ['Lease läuft ab . . . . . : 8 Stunden','Die Zeit, nach der der PC die Adresse verlängern muss (Renew).'],
+ ['DNS-Server . . . . . . . : 10.20.1.10','Übersetzt Namen in Adressen. Geht <code>ping 8.8.8.8</code>, aber <code>ping google.de</code> nicht, ist DNS das Problem.'],
+ ['Verbindungslokale IPv6-Adresse : fe80::21b:21ff:fe4f:7c2a','Link-Local-Adresse (IPv6), die jede Schnittstelle automatisch hat. Hier aus der MAC abgeleitet (EUI-64, siehe IPv6-Tab).']];
+setHTML('#x7_box',X7.map((r,i)=>`<button class="sec" style="display:block;width:100%;text-align:left;font-family:ui-monospace,Consolas,monospace;margin:3px 0;overflow-wrap:anywhere" data-x7="${i}">${esc4(r[0])}</button>`).join(''));
+$$('[data-x7]').forEach(b=>b.onclick=()=>{setHTML('#x7_out','<b>'+esc4(X7[+b.dataset.x7][0])+'</b><br>'+X7[+b.dataset.x7][1])});
+
+/* Story 8 – Typ raten */
+const G4={priv:()=>{const r=()=>Math.floor(Math.random()*256);const k=Math.floor(Math.random()*3);return k===0?`10.${r()}.${r()}.${r()}`:k===1?`172.${16+Math.floor(Math.random()*16)}.${r()}.${r()}`:`192.168.${r()}.${r()}`},
+ pub:()=>{const r=()=>Math.floor(Math.random()*256);for(;;){const s=`${1+Math.floor(Math.random()*222)}.${r()}.${r()}.${1+Math.floor(Math.random()*254)}`;const t=type4(parseIP(s));if(t.k==='pub')return Math.random()<.25?`172.${[1,15,32,33,200][Math.floor(Math.random()*5)]}.${r()}.${r()}`:s}},
+ loop:()=>`127.${Math.floor(Math.random()*256)}.${Math.floor(Math.random()*256)}.${1+Math.floor(Math.random()*254)}`,
+ apipa:()=>`169.254.${Math.floor(Math.random()*256)}.${1+Math.floor(Math.random()*254)}`,
+ multi:()=>`${224+Math.floor(Math.random()*16)}.${Math.floor(Math.random()*256)}.${Math.floor(Math.random()*256)}.${1+Math.floor(Math.random()*254)}`,
+ spec:()=>{const L=['100.64.3.9','100.100.1.1','0.0.0.0','240.1.2.3','255.255.255.255','192.0.2.15','198.51.100.7','203.0.113.40','198.18.5.5','250.9.9.9'];return L[Math.floor(Math.random()*L.length)]}};
+const G4N={priv:'Privat',pub:'Öffentlich',loop:'Loopback',apipa:'APIPA',multi:'Multicast',spec:'Sonst / reserviert'};
+let g4={k:null,done:true,ok:0,all:0};
+function g4New(){const ks=Object.keys(G4);g4.k=ks[Math.floor(Math.random()*ks.length)];const ip=G4[g4.k]();g4.ip=ip;g4.k=type4(parseIP(ip)).k;g4.done=false;
+ $('#g4_ip').textContent=ip;setHTML('#g4_fb','Wähle einen Typ.');$('#g4_fb').className='note'}
+$$('[data-g4]').forEach(b=>b.onclick=()=>{
+ if(g4.done)return;g4.done=true;g4.all++;const t=type4(parseIP(g4.ip)),ok=b.dataset.g4===g4.k;if(ok)g4.ok++;
+ $('#g4_fb').className='note '+(ok?'':'bad');
+ setHTML('#g4_fb',`<b>${ok?'✔ Richtig!':'✘ Leider falsch.'}</b> ${esc4(g4.ip)} ist <b>${G4N[g4.k]}</b>: ${t.name}.<br>${t.text}`);
+ $('#g4_sc').textContent=g4.ok+' / '+g4.all});
+$('#g4_next').onclick=g4New;g4New();
+
+/* ================= Tab 6 – IPv6 ================= */
+function parse6(s){
+ s=String(s).trim().replace(/^\[/,'').replace(/\](:\d+)?$/,'').replace(/%.*$/,'');
+ if(!s)return{err:'Bitte eine Adresse eingeben.'};
+ if(/[^0-9a-fA-F:.]/.test(s))return{err:'Ungültiges Zeichen. Erlaubt sind nur 0–9, a–f und Doppelpunkte.'};
+ const m=s.match(/^(.*:)(\d+\.\d+\.\d+\.\d+)$/);
+ if(m){const v=parseIP(m[2]);if(v===null)return{err:'Der IPv4-Teil am Ende ist ungültig.'};s=m[1]+(v>>>16).toString(16)+':'+(v&0xffff).toString(16)}
+ if(s.indexOf('.')>=0)return{err:'Punkte sind nur für eine eingebettete IPv4-Adresse am Ende erlaubt.'};
+ const dc=s.split('::');
+ if(dc.length>2)return{err:'"::" darf nur einmal vorkommen. Sonst ist nicht mehr klar, wie viele Nullblöcke an welche Stelle gehören.'};
+ const sp=x=>x===''?[]:x.split(':');
+ const head=sp(dc[0]),tail=dc.length===2?sp(dc[1]):[];
+ if(head.concat(tail).some(g=>g.length===0||g.length>4))return{err:'Jeder Block hat 1 bis 4 Hex-Ziffern. Leere Blöcke sind nur als "::" erlaubt.'};
+ let g;
+ if(dc.length===2){
+  if(head.length+tail.length>7)return{err:'Mit "::" dürfen höchstens 7 Blöcke ausgeschrieben sein ("::" steht für mindestens einen Nullblock).'};
+  g=head.concat(Array(8-head.length-tail.length).fill('0'),tail)}
+ else{if(head.length!==8)return{err:`Ohne "::" braucht eine Adresse genau 8 Blöcke (gefunden: ${head.length}).`};g=head}
+ return{g:g.map(x=>parseInt(x,16))}}
+const exp6=g=>g.map(x=>x.toString(16).padStart(4,'0')).join(':');
+const lz6=g=>g.map(x=>x.toString(16)).join(':');
+function comp6(g){
+ let best=-1,bl=0,i=0;
+ while(i<8){if(g[i]===0){let j=i;while(j<8&&g[j]===0)j++;if(j-i>bl){bl=j-i;best=i}i=j}else i++}
+ const h=g.map(x=>x.toString(16));
+ if(bl<2)return h.join(':');
+ return h.slice(0,best).join(':')+'::'+h.slice(best+bl).join(':')}
+function type6(g){
+ const allz=g.every(x=>x===0);
+ if(allz)return{n:'Unspecified Address',pre:'::/128',emoji:'🕳️',t:'"Ich habe noch keine Adresse" (wie 0.0.0.0 bei IPv4). Wird nur als Absender beim Start benutzt.'};
+ if(g.slice(0,7).every(x=>x===0)&&g[7]===1)return{n:'Loopback',pre:'::1/128',emoji:'🔁',t:'"Ich selbst" (wie 127.0.0.1). Ideal, um den eigenen IPv6-Stack zu testen: ping ::1'};
+ if((g[0]&0xffc0)===0xfe80)return{n:'Link-Local Unicast',pre:'fe80::/10',emoji:'🏠',t:'Gilt nur im eigenen Segment und wird nie geroutet. Jede IPv6-Schnittstelle hat automatisch eine. Beim Ansprechen mit Zone-Index schreiben (fe80::1%eth0).'};
+ if((g[0]&0xff00)===0xff00){
+  const sc={1:'node-local',2:'link-local (nur dieses Segment)',4:'admin-local',5:'site-local',8:'organization-local',14:'global'}[g[0]&0xf]||'sonstiger Gültigkeitsbereich';
+  let k='';
+  if(g[0]===0xff02&&g.slice(1,7).every(x=>x===0)&&g[7]===1)k='Bekannte Gruppe: <b>alle Geräte im Segment</b> (ersetzt den Broadcast).';
+  else if(g[0]===0xff02&&g.slice(1,7).every(x=>x===0)&&g[7]===2)k='Bekannte Gruppe: <b>alle Router im Segment</b>.';
+  else if(g[0]===0xff02&&g.slice(1,6).every(x=>x===0)&&g[6]===1&&g[7]===2)k='Bekannte Gruppe: <b>DHCPv6-Server und -Relays</b>.';
+  else if(g[0]===0xff02&&g.slice(1,5).every(x=>x===0)&&g[5]===1&&(g[6]&0xff00)===0xff00)k='<b>Solicited-Node-Multicast:</b> Der Nachfolger von ARP. Nur das Gerät mit passenden letzten 24 Adressbit hört zu.';
+  return{n:'Multicast',pre:'ff00::/8',emoji:'📣',t:`Gruppenadresse, Gültigkeitsbereich: ${sc}. ${k}`}}
+ if((g[0]&0xfe00)===0xfc00)return{n:'Unique Local Address (ULA)',pre:'fc00::/7',emoji:'🔒',t:'Privater Bereich, nicht im Internet geroutet. Das IPv6-Gegenstück zu 10.x / 192.168.x.'};
+ if(g[0]===0x2001&&g[1]===0x0db8)return{n:'Dokumentationsbereich (Global Unicast)',pre:'2001:db8::/32',emoji:'📘',t:'Reserviert für Beispiele und Lehrmaterial. Wird im echten Internet nie vergeben. Von der Form her eine ganz normale globale Adresse.'};
+ if(g[0]===0x0064&&g[1]===0xff9b&&g.slice(2,6).every(x=>x===0))return{n:'NAT64-Präfix',pre:'64:ff9b::/96',emoji:'🔄',t:`Hier steckt die IPv4-Adresse <b>${toStr(((g[6]<<16)|g[7])>>>0)}</b> drin. Ein NAT64-Gateway übersetzt zwischen IPv6 und IPv4.`};
+ if(g[0]===0x2002)return{n:'6to4-Tunneladresse',pre:'2002::/16',emoji:'✉️',t:`Veraltetes automatisches Tunnelverfahren. Eingebettete IPv4: <b>${toStr(((g[1]<<16)|g[2])>>>0)}</b>.`};
+ if((g[0]&0xe000)===0x2000)return{n:'Global Unicast',pre:'2000::/3',emoji:'🌍',t:'Öffentliche, im Internet routbare Adresse. Beginnt mit 2 oder 3. Vom Provider als Präfix zugewiesen (z. B. /48).'};
+ return{n:'Sonstiger / reservierter Bereich',pre:'',emoji:'❔',t:'Gehört zu keinem der üblichen Alltags-Bereiche.'}}
+function netHost6(g){return`<span class="g6n">${exp6(g.slice(0,4))}</span>:<span class="g6h">${exp6(g.slice(4))}</span>`}
+
+/* 6.2 Kürzen & Ausschreiben */
+function a6(){
+ const raw=$('#a6_in').value,r=parse6(raw);
+ if(r.err){setHTML('#a6_out',`<div class="note bad" style="margin-top:10px"><b>Ungültige Adresse:</b> ${r.err}</div>`);return}
+ const g=r.g,c=comp6(g),t=type6(g);
+ const zones=raw.match(/%(.+)$/);
+ setHTML('#a6_out',`<div style="margin-top:10px">
+ <div class="lbl">Ausgeschrieben (8 Blöcke × 4 Hex-Ziffern) · <span class="g6n">Netzwerk-ID</span> | <span class="g6h">Interface-ID</span></div>
+ <div class="addr6">${netHost6(g)}</div>
+ <div class="step" style="margin-top:8px"><b>Regel 1</b> (führende Nullen weg):${AR}${lz6(g)}</div>
+ <div class="step"><b>Regel 2</b> (längste Null-Folge ${AR} "::"):${AR}<b>${c}</b></div>
+ ${g.filter(x=>x===0).length&&c.indexOf('::')<0?'<div class="lbl">Ein einzelner Nullblock wird laut RFC 5952 nicht mit "::" abgekürzt, sondern als "0" geschrieben.</div>':''}
+ <div class="step"><b>In einer URL:</b> https://[${c}]/ · mit Port: https://[${c}]:8443/</div>
+ ${zones?`<div class="step"><b>Zone-Index</b> %${zones[1]} = "über diese Schnittstelle". Er gehört nicht zur Adresse selbst, nur zum lokalen Ansprechen.</div>`:''}
+ <div class="note">${t.emoji} <b>${t.n}</b> <span class="tag">${t.pre}</span></div></div>`)}
+$('#a6_in').oninput=a6;
+$$('#a6_pre [data-v6]').forEach(b=>b.onclick=()=>{$('#a6_in').value=b.dataset.v6;a6()});a6();
+
+/* 6.3 Typ erkennen */
+function t6(){
+ const r=parse6($('#t6_in').value);
+ if(r.err){setHTML('#t6_out',`<div class="note bad" style="margin-top:10px">${r.err}</div>`);return}
+ const t=type6(r.g);
+ setHTML('#t6_out',`<div class="note" style="margin-top:10px">${t.emoji} <b>${t.n}</b> ${t.pre?`<span class="tag">${t.pre}</span>`:''}<div style="margin-top:4px">${t.t}</div><div class="addr6" style="margin-top:6px">${comp6(r.g)}</div></div>`)}
+$('#t6_in').oninput=t6;
+$$('#t6_pre [data-v6]').forEach(b=>b.onclick=()=>{$('#t6_in').value=b.dataset.v6;t6()});t6();
+
+/* 6.4 EUI-64 */
+function eui(mac){
+ const hex=String(mac).replace(/[^0-9a-fA-F]/g,'').toLowerCase();
+ if(hex.length!==12||/[^0-9a-fA-F]/.test(String(mac).replace(/[:\-.\s]/g,'')))return null;
+ const b=[];for(let i=0;i<6;i++)b.push(parseInt(hex.substr(i*2,2),16));
+ const e=[b[0]^2,b[1],b[2],0xff,0xfe,b[3],b[4],b[5]];
+ return{b,e,iid:[(e[0]<<8)|e[1],(e[2]<<8)|e[3],(e[4]<<8)|e[5],(e[6]<<8)|e[7]]}}
+const hx=x=>x.toString(16).padStart(2,'0').toUpperCase();
+function e6(){
+ const m=eui($('#e_mac').value);
+ const pt=$('#e_pre').value.trim().split('/');const pr=parse6(pt[0]);
+ if(!m){setHTML('#e_out','<div class="note bad" style="margin-top:10px">MAC-Adresse bitte mit 12 Hex-Ziffern angeben, z. B. 00:1B:21:3C:9A:F0.</div>');return}
+ if(pr.err){setHTML('#e_out',`<div class="note bad" style="margin-top:10px">Netz-Präfix: ${pr.err}</div>`);return}
+ const pre=pr.g.slice(0,4),glob=comp6(pre.concat(m.iid)),ll=comp6([0xfe80,0,0,0].concat(m.iid));
+ const b0=pad(m.b[0]),f0=pad(m.b[0]^2);
+ const hl=s=>s.slice(0,6)+'<span class="g6h">'+s[6]+'</span>'+s[7];
+ setHTML('#e_out',`<div style="margin-top:10px">
+ <div class="step"><b>1. MAC halbieren:</b> ${m.b.slice(0,3).map(hx).join(':')} | ${m.b.slice(3).map(hx).join(':')}</div>
+ <div class="step"><b>2. fffe einfügen:</b> ${m.b.slice(0,3).map(hx).join(':')}:FF:FE:${m.b.slice(3).map(hx).join(':')}</div>
+ <div class="step"><b>3. U/L-Bit kippen</b> (7. Bit des ersten Bytes): ${hx(m.b[0])} = ${hl(b0)}${AR}${hl(f0)} = ${hx(m.b[0]^2)}</div>
+ <div class="step"><b>4. Interface-ID:</b> ${exp6(m.iid)}${AR}kurz <b>${m.iid.map(x=>x.toString(16)).join(':')}</b></div>
+ <div class="step"><b>5. + Präfix ${AR} globale Adresse:</b> <b>${glob}</b></div>
+ <div class="step"><b>6. Link-Local</b> (fe80 + gleiche Interface-ID): <b>${ll}</b></div>
+ ${pt[1]&&pt[1].trim()!=='64'?'<div class="note warn">Achtung: Für SLAAC/EUI-64 muss das Subnetz ein <b>/64</b> sein.</div>':''}
+ <div class="note">Das Verfahren verrät die MAC-Adresse. Clients nutzen deshalb meist zufällige <b>Privacy-Adressen</b>. Server und Gateways bekommen bewusst feste (EUI-64 oder manuelle) Adressen.</div></div>`)}
+$('#e_mac').oninput=e6;$('#e_pre').oninput=e6;e6();
+
+/* 6.5 Subnetting */
+function n6(){
+ const pt=$('#n6_pre').value.trim().split('/'),pr=parse6(pt[0]),n=parseInt($('#n6_n').value,10);
+ if(pr.err||!(pt[1]&&pt[1].trim()==='48')){setHTML('#n6_out',`<div class="note bad" style="margin-top:10px">Bitte einen /48-Präfix angeben, z. B. 2001:db8:4a2f::/48.${pr.err?' ('+pr.err+')':''}</div>`);}
+ else if(!(n>=0&&n<=65535)){setHTML('#n6_out','<div class="note bad" style="margin-top:10px">Subnetz-Nummer 0 bis 65535.</div>')}
+ else{
+  const g=pr.g.slice(0,3).concat([n,0,0,0,0]);
+  setHTML('#n6_out',`<div style="margin-top:10px"><div class="step">Netz /48: ${comp6(pr.g.slice(0,3).concat([0,0,0,0,0]))}/48 ${AR}die ersten 3 Blöcke (48 Bit) sind fest</div>
+  <div class="step">Subnetz-Nummer ${n} = Hex <b>${n.toString(16)}</b>${AR}steht im <b>4. Block</b> (16 Bit = 0 … ffff)</div>
+  <div class="step">Ergebnis: <b>${comp6(g)}/64</b></div>
+  <div class="addr6" style="margin-top:6px"><span class="g6n">${exp6(g.slice(0,3))}</span>:<span class="g6h">${exp6(g.slice(3,4))}</span>:${exp6(g.slice(4))}</div>
+  <div class="lbl">blau = fest vom Provider · orange = deine Subnetz-Nummer · Rest = Interface-ID (64 Bit)</div></div>`)}}
+$('#n6_pre').oninput=n6;$('#n6_n').oninput=n6;n6();
+function n6c(){
+ const l=+$('#n6_len').value,c=Math.pow(2,64-l);
+ setHTML('#n6_cnt',`<div class="step">64 − ${l} = ${64-l} Bit zum Aufteilen${AR}2^${64-l} = <b>${fmt(c)}</b> Subnetze (/64)</div>`)}
+$('#n6_len').onchange=n6c;n6c();
+
+/* 6.6 SLAAC-Ablauf */
+const SL=[
+ {e:'🏠',t:'Link-Local-Adresse bilden',d:'Das Gerät baut sich aus <code>fe80::/10</code> und seiner Interface-ID (aus der MAC oder zufällig) eine Adresse für das eigene Segment.'},
+ {e:'🔍',t:'Duplikat-Check (DAD)',d:'Per Neighbor Solicitation fragt es: "Hat jemand diese Adresse?" Kommt keine Antwort, gilt sie als eindeutig. Diese Prüfung ist eingebaut, ein Adresskonflikt wie bei zwei Technikern mit IPv4 ist bei automatischen Adressen unwahrscheinlich.'},
+ {e:'📡',t:'Router suchen',d:'Router Solicitation an <code>ff02::2</code> (alle Router): "Ist hier ein Router, wie lautet das Netz?"'},
+ {e:'📢',t:'Router Advertisement',d:'Der Router antwortet mit dem <b>Präfix</b> (z. B. 2001:db8:4a2f:1::/64), der Gültigkeitsdauer und Flags (z. B. "DNS bitte zusätzlich per DHCPv6 holen").'},
+ {e:'🧩',t:'Globale Adresse bilden',d:'Präfix (64 Bit) + eigene Interface-ID (64 Bit) = vollständige globale Adresse. Auch sie wird per DAD geprüft. Darum muss das Subnetz ein /64 sein.'},
+ {e:'✅',t:'Fertig – optional DHCPv6',d:'Im Stateless-Modus fragt das Gerät an <code>ff02::1:2</code> noch Zusatzdaten wie DNS-Server ab. Im Stateful-Modus vergibt der DHCPv6-Server die Adresse selbst.'}];
+let slI=0;
+function slRender(){setHTML('#sl_out',SL.map((s,i)=>`<div class="step6 ${i<slI?'done':i===slI?'cur':''}"><div class="em">${s.e}</div><div><b>${i+1}. ${s.t}</b><div>${i<=slI?s.d:''}</div></div></div>`).join(''));
+ $('#sl_prev').disabled=slI===0;$('#sl_next').disabled=slI===SL.length-1}
+$('#sl_next').onclick=()=>{if(slI<SL.length-1){slI++;slRender()}};
+$('#sl_prev').onclick=()=>{if(slI>0){slI--;slRender()}};slRender();
+
+/* 6.7 Übergangstechniken */
+const UE={ds:'<b>Dual-Stack.</b> Die sauberste Lösung: beide Protokolle laufen nativ nebeneinander, ohne Kapselung und ohne Übersetzung. Vergiss nicht den AAAA-Record im DNS, sonst nutzt kein Client IPv6.',
+ tu:'<b>Tunneling.</b> Die IPv6-Pakete werden in IPv4 verpackt. Für dauerhafte Standortkopplungen mit fester Konfiguration passt <b>GRE</b>. 6to4 und Teredo sind veraltet, 6RD ist eine Provider-Variante von 6to4.',
+ n64:'<b>NAT64 (+DNS64).</b> Ein Gateway übersetzt aktiv. Der Client spricht IPv6 mit <code>64:ff9b::/96</code> + IPv4-Adresse, das Gateway macht daraus ein normales IPv4-Paket. Typisch in Mobilfunknetzen.'};
+function ue(){const v=document.querySelector('input[name=ue]:checked').value;setHTML('#ue_out',UE[v])}
+$$('input[name=ue]').forEach(r=>r.onchange=ue);ue();
+function n64(){
+ const v=parseIP($('#n64_in').value);
+ if(v===null){setHTML('#n64_out','<div class="err">Bitte eine gültige IPv4-Adresse eingeben.</div>');return}
+ const a=toArr(v),h1=((a[0]<<8)|a[1]).toString(16),h2=((a[2]<<8)|a[3]).toString(16);
+ setHTML('#n64_out',`<div class="step">${a.join('.')} ${AR} Oktette als Hex: ${a.map(x=>hx(x)).join(' ')}${AR}zu zwei 16-Bit-Blöcken: <b>${h1}</b> und <b>${h2}</b></div>
+ <div class="step">Adresse: <b>64:ff9b::${h1}:${h2}</b> (oder gemischt geschrieben: 64:ff9b::${a.join('.')})</div>`)}
+$('#n64_in').oninput=n64;n64();
+
+/* ================= Tab 7 – Übungsmodus ================= */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[rnd(0,a.length-1)];
+const H2=x=>x.toString(16).toUpperCase();
+function randIPpriv(){const t=rnd(0,2);return t===0?[10,rnd(0,255),rnd(0,255),rnd(1,254)]:t===1?[172,rnd(16,31),rnd(0,255),rnd(1,254)]:[192,168,rnd(0,255),rnd(1,254)]}
+const norm={
+ bin:v=>v.replace(/\s/g,''),
+ num:v=>v.replace(/[.\s,]/g,''),
+ ip:v=>v.trim(),
+ hex:v=>v.trim().replace(/^0x/i,'').toUpperCase(),
+ pre:v=>v.trim().replace('/',''),
+ yn:v=>{v=v.trim().toLowerCase();return /^(j|ja|y|yes|true)$/.test(v)?'ja':/^(n|nein|no|false)$/.test(v)?'nein':v}};
+const GENS=[];const add=(cat,f)=>GENS.push({cat,f});
+
+/* Zahlensysteme */
+add('zahl',()=>{const v=rnd(1,255);return{q:`Rechne <b>${v}</b> in Binär um (8 Stellen).`,kind:'bin',a:pad(v),hint:'8 Stellen, z. B. 00101101',ex:`${WEIGHTS.filter(w=>v&w).join(' + ')} = ${v}${AR}Einsen an diesen Stellen${AR}${pad(v)}`}});
+add('zahl',()=>{const v=rnd(1,255);return{q:`Rechne <b>${pad(v)}</b> in Dezimal um.`,kind:'num',a:String(v),hint:'Tipp: Werte der Einsen addieren (128, 64, 32 …)',ex:`${WEIGHTS.filter(w=>v&w).join(' + ')} = ${v}`}});
+add('zahl',()=>{const v=rnd(16,255);const s=H2(v>>4)+H2(v&15);return{q:`Rechne <b>${v}</b> in Hexadezimal um (zwei Stellen).`,kind:'hex',a:s,hint:'z. B. C8',ex:`${v} ÷ 16 = ${v>>4} Rest ${v&15}${AR}${H2(v>>4)} und ${H2(v&15)}${AR}${s}  ·  Kontrolle über Binär: ${pad(v).slice(0,4)} ${pad(v).slice(4)}`}});
+add('zahl',()=>{const v=rnd(16,255);const s=H2(v>>4)+H2(v&15);return{q:`Rechne <b>0x${s}</b> in Dezimal um.`,kind:'num',a:String(v),hint:'Linke Ziffer × 16 + rechte Ziffer',ex:`${H2(v>>4)} = ${v>>4}, ${H2(v&15)} = ${v&15}${AR}${v>>4} × 16 + ${v&15} = ${v}`}});
+
+/* Subnetting */
+add('sub',()=>{const p=rnd(9,30);return{q:`Welche Subnetzmaske gehört zu <b>/${p}</b>?`,kind:'ip',a:toStr(maskOf(p)),hint:'Format: 255.255.240.0',ex:rezept(parseIP('10.0.0.1'),p).st[0]}});
+add('sub',()=>{const p=rnd(9,30);return{q:`Welches Präfix gehört zur Maske <b>${toStr(maskOf(p))}</b>?`,kind:'pre',a:'/'+p,hint:'Format: /20',ex:`Einsen zählen: ${pad(maskOf(p)>>>24)}.${pad((maskOf(p)>>>16)&255)}.${pad((maskOf(p)>>>8)&255)}.${pad(maskOf(p)&255)}${AR}${p} Einsen${AR}/${p}`}});
+add('sub',()=>{const ip=toInt(randIPpriv()),p=rnd(17,29),r=rezept(ip,p);const w=pick(['net','bc','first','last']);
+ const L={net:'die Netzadresse',bc:'die Broadcast-Adresse',first:'den ersten nutzbaren Host',last:'den letzten nutzbaren Host'}[w];
+ const val={net:r.net,bc:r.bc,first:r.first,last:r.last}[w];
+ return{q:`Wie lautet <b>${L}</b> von <b>${toStr(ip)}/${p}</b>?`,kind:'ip',a:toStr(val),hint:'Format: 10.20.1.64',ex:r.st.join('<br>')}});
+add('sub',()=>{const p=rnd(20,30),h=hostsUsable(p);return{q:`Wie viele <b>nutzbare Hosts</b> hat ein <b>/${p}</b>-Netz?`,kind:'num',a:String(h),hint:'2^Hostbits − 2',ex:`32 − ${p} = ${32-p} Hostbits${AR}2^${32-p} = ${fmt(Math.pow(2,32-p))}${AR}minus 2 = ${fmt(h)}`}});
+add('sub',()=>{const h=rnd(5,500),hb=nextPow2Hosts(h,2);return{q:`Welches Präfix (z. B. /26) ist <b>mindestens</b> nötig für <b>${h}</b> Geräte?`,kind:'pre',a:'/'+(32-hb),hint:'Format: /25',ex:`${h} + 2 = ${h+2}${AR}nächste Zweierpotenz ${Math.pow(2,hb)} (${hb} Hostbits)${AR}32 − ${hb} = /${32-hb}`}});
+add('sub',()=>{const par=rnd(16,24),d=rnd(1,5);return{q:`Du teilst ein <b>/${par}</b>-Netz in Subnetze der Größe <b>/${par+d}</b>. Wie viele Subnetze entstehen?`,kind:'num',a:String(Math.pow(2,d)),hint:'2^(neue − alte Bits)',ex:`${par+d} − ${par} = ${d} geliehene Bit${AR}2^${d} = ${Math.pow(2,d)}`}});
+add('sub',()=>{const p=rnd(24,29),size=Math.pow(2,32-p),m=maskOf(p),n=256/size,base=toInt([10,20,rnd(0,50),0]),k=rnd(0,n-1),net=base+k*size,same=Math.random()<0.5,x=net+rnd(1,size-2);
+ let y;if(same){do{y=net+rnd(1,size-2)}while(y===x)}else{y=base+((k+rnd(1,n-1))%n)*size+rnd(1,size-2)}
+ return{q:`Liegen <b>${toStr(x)}</b> und <b>${toStr(y)}</b> bei Maske <b>/${p}</b> im selben Subnetz? (ja/nein)`,kind:'yn',a:((x&m)>>>0)===((y&m)>>>0)?'ja':'nein',hint:'ja oder nein',ex:`${toStr(x)} AND Maske${AR}${toStr((x&m)>>>0)}  ·  ${toStr(y)} AND Maske${AR}${toStr((y&m)>>>0)}${AR}${((x&m)>>>0)===((y&m)>>>0)?'gleich: selbes Subnetz':'verschieden: Router nötig'}`}});
+add('sub',()=>{const p=rnd(25,29),size=Math.pow(2,32-p),k=rnd(0,Math.floor(256/size)-1),valid=Math.random()<0.5,last=valid?k*size:k*size+rnd(1,size-1);
+ return{q:`Ist <b>10.20.20.${last}/${p}</b> eine gültige <b>Netzadresse</b>? (ja/nein)`,kind:'yn',a:valid?'ja':'nein',hint:'Netzadressen sind Vielfache der Blockgröße',ex:`Blockgröße ${size}${AR}${last} ÷ ${size} = ${last/size}${AR}${valid?'ganze Zahl: gültig':'keine ganze Zahl: ungültig (richtig wäre 10.20.20.'+(Math.floor(last/size)*size)+'/'+p+')'}`}});
+
+/* VLSM & Zusammenfassen */
+add('vlsm',()=>{const p=rnd(25,30),size=Math.pow(2,32-p),X=rnd(0,63)*4,ok=X%size===0;
+ return{q:`VLSM-Check: Darf ein <b>/${p}</b>-Block (${size} Adressen) bei <b>10.20.4.${X}</b> beginnen? (ja/nein)`,kind:'yn',a:ok?'ja':'nein',hint:'Startwert muss ein Vielfaches der Blockgröße sein',ex:`${X} ÷ ${size} = ${X/size}${AR}${ok?'ganze Zahl: ja':'keine ganze Zahl: nein (nächster gültiger Start: '+(Math.ceil(X/size)*size)+')'}`}});
+add('vlsm',()=>{const q=rnd(26,29),size=Math.pow(2,32-q),n=256/size,good=Math.random()<0.6,A=good?rnd(0,n/2-1)*2*size:(rnd(0,n/2-2)*2+1)*size,B=A+size;
+ return{q:`Fasse <b>10.20.2.${A}/${q}</b> und <b>10.20.2.${B}/${q}</b> zu <b>einer</b> Route zusammen. Welches Präfix? (oder „nein“, falls es nicht exakt geht)`,
+  chk:v=>good?norm.pre(v)===String(q-1):norm.yn(v)==='nein',show:good?'/'+(q-1):'nein',hint:'z. B. /26 oder nein',
+  ex:good?`Zwei ${size}er-Blöcke = ${2*size} Adressen${AR}Präfix /${q-1}. ${A} ist ein Vielfaches von ${2*size}: passt.`:`Die Blöcke grenzen zwar aneinander, aber ${A} ist kein Vielfaches von ${2*size}. Ein gemeinsamer Block müsste bei ${A-size} beginnen und würde fremde Adressen einschließen.`}});
+add('vlsm',()=>({q:'Bei der VLSM-Planung beginnt man mit dem <b>größten</b> Bereich. Stimmt das? (ja/nein)',kind:'yn',a:'ja',hint:'ja oder nein',ex:'Große Blöcke brauchen große Ausrichtung. Wer kleine zuerst setzt, blockiert die Startpunkte der großen und erzeugt Lücken oder Überlappungen.'}));
+
+/* Fehler erkennen */
+add('fehler',()=>{const p=rnd(25,28),size=Math.pow(2,32-p),k=rnd(0,Math.floor(256/size)-1),net=k*size,bc=net+size-1,w=pick(['net','bc','ok']),x=w==='net'?net:w==='bc'?bc:net+rnd(1,size-2),ans=w==='net'?'netzadresse':w==='bc'?'broadcast':'nichts';
+ return{q:`Ein Gerät erhält <b>10.20.20.${x}/${p}</b>. Was ist an dieser Adresse problematisch? (netzadresse / broadcast / nichts)`,
+  chk:v=>{v=v.toLowerCase();const c=v.includes('netz')?'netzadresse':v.includes('broad')?'broadcast':/nichts|nix|ok|kein|gültig|gueltig/.test(v)?'nichts':'';return c===ans},show:ans,hint:'netzadresse, broadcast oder nichts',
+  ex:`Das Subnetz ist 10.20.20.${net}/${p} (${net} – ${bc}). ${w==='net'?'Die Adresse ist die Netzadresse.':w==='bc'?'Die Adresse ist die Broadcast-Adresse.':'Die Adresse liegt im Hostbereich: alles in Ordnung.'}`}});
+add('fehler',()=>{const p=rnd(25,28),m=maskOf(p),size=Math.pow(2,32-p),n=256/size,base=toInt([10,20,20,0]),k=rnd(0,n-1),net=base+k*size,x=net+rnd(2,size-2),inside=Math.random()<0.5,
+ g=inside?net+1:pick([parseIP('192.168.1.1'),base+((k+1)%n)*size+1,parseIP('10.20.21.1')]),same=((g&m)>>>0)===((x&m)>>>0);
+ return{q:`Gerät <b>${toStr(x)}/${p}</b> hat das Gateway <b>${toStr(g)}</b>. Liegt das Gateway im <b>selben Subnetz</b>? (ja/nein)`,kind:'yn',a:same?'ja':'nein',hint:'ja oder nein',
+  ex:`Netz des Geräts: ${toStr((x&m)>>>0)}  ·  Netz des Gateways: ${toStr((g&m)>>>0)}${AR}${same?'gleich: Gateway erreichbar':'verschieden: Gateway so nicht erreichbar (altes Gateway vergessen?)'}`}});
+add('fehler',()=>{const p=rnd(25,27),size=Math.pow(2,32-p),t=size+rnd(1,size-2);
+ return{q:`Plan: <b>10.20.20.0/${p}</b>. Ein Gerät (10.20.20.10) hat fälschlich die Maske <b>/${p-1}</b> und sendet an <b>10.20.20.${t}</b>. Funktioniert die Verbindung? (ja/nein)`,kind:'yn',a:'nein',hint:'ja oder nein',
+  ex:`Mit /${p-1} hält das Gerät 10.20.20.0 – ${2*size-1} für lokal und fragt ${'10.20.20.'+t} per ARP direkt. Laut Plan (/${p}) endet das Subnetz bei ${size-1}: das Ziel ist in einem anderen Netz, die ARP-Anfrage bleibt unbeantwortet.`}});
+
+/* IPv6 */
+function gen6(){const g=[0x2001,0x0db8,rnd(0x10,0xffff),rnd(0,9),0,0,0,0],m=rnd(0,2);
+ if(m===0)g[7]=rnd(1,0xff);else if(m===1){g[4]=rnd(1,0xfff);g[7]=rnd(1,0xff)}else{g[6]=rnd(1,0xfff);g[7]=rnd(1,0xfff)}return g}
+const same6=(v,g)=>{const r=parse6(v);return!r.err&&r.g.every((x,i)=>x===g[i])};
+add('v6',()=>{const g=gen6();return{q:`Kürze die Adresse maximal:<div class="addr6" style="margin:6px 0">${exp6(g)}</div>`,chk:v=>same6(v,g)&&v.trim().toLowerCase()===comp6(g),show:comp6(g),hint:'Kleinbuchstaben, führende Nullen weg, längste Null-Folge → "::"',
+ ex:`Regel 1${AR}${lz6(g)}  ·  Regel 2${AR}${comp6(g)}`}});
+add('v6',()=>{const g=gen6();return{q:`Schreibe die Adresse <b>vollständig</b> aus (8 Blöcke à 4 Ziffern):<div class="addr6" style="margin:6px 0">${comp6(g)}</div>`,chk:v=>v.trim().toLowerCase()===exp6(g),show:exp6(g),hint:'z. B. 2001:0db8:…',ex:`"::" auffüllen, bis 8 Blöcke da sind, dann jeden Block auf 4 Ziffern mit Nullen auffüllen${AR}${exp6(g)}`}});
+add('v6',()=>{const iid=()=>[rnd(0,0xffff),rnd(0,0xffff),rnd(0,0xffff),rnd(1,0xffff)];
+ const S=[{g:[0x2001,0xdb8,rnd(1,0xffff),rnd(0,9)].concat(iid()),t:'global'},{g:[0x2a00,rnd(1,0xffff),rnd(0,0xffff),rnd(0,9)].concat(iid()),t:'global'},{g:[0xfe80,0,0,0].concat(iid()),t:'link-local'},{g:[0xff02,0,0,0,0,0,0,pick([1,2])],t:'multicast'},{g:[0,0,0,0,0,0,0,1],t:'loopback'},{g:[0xfd00|rnd(0,255),rnd(0,0xffff),rnd(0,0xffff),0,0,0,0,rnd(1,9)],t:'ula'}];
+ const s=pick(S);
+ return{q:`Welcher Typ ist <b>${comp6(s.g)}</b>? (global / link-local / multicast / loopback / ula)`,show:s.t,hint:'global, link-local, multicast, loopback oder ula',
+  chk:v=>{v=v.toLowerCase().replace(/[\s_-]/g,'');const c=v.includes('link')?'link-local':v.includes('multi')?'multicast':v.includes('loop')?'loopback':(v.includes('ula')||v.includes('unique'))?'ula':v.includes('glob')?'global':'';return c===s.t},
+  ex:`${type6(s.g).n} (${type6(s.g).pre})`}});
+add('v6',()=>{const b=[rnd(0,255)&0xfc,rnd(0,255),rnd(0,255),rnd(0,255),rnd(0,255),rnd(0,255)],mac=b.map(hx).join(':'),e=eui(mac);
+ return{q:`Leite die <b>EUI-64-Interface-ID</b> ab von MAC <b>${mac}</b>.`,show:e.iid.map(x=>x.toString(16)).join(':'),hint:'4 Blöcke, Kurzform, z. B. 21b:21ff:fe3c:9af0',
+  chk:v=>{const p=v.trim().toLowerCase().split(':').map(x=>parseInt(x,16));return p.length===4&&p.every((x,i)=>x===e.iid[i])},
+  ex:`halbieren${AR}${b.slice(0,3).map(hx).join(':')} | ${b.slice(3).map(hx).join(':')}  ·  fffe einfügen${AR}${hx(b[0])}:${hx(b[1])}:${hx(b[2])}:FF:FE:${hx(b[3])}:${hx(b[4])}:${hx(b[5])}  ·  Bit 7 kippen: ${hx(b[0])}${AR}${hx(b[0]^2)}`}});
+add('v6',()=>{const l=pick([32,48,56,60]);return{q:`Wie viele <b>/64</b>-Subnetze stecken in einem <b>/${l}</b>?`,kind:'num',a:String(Math.pow(2,64-l)),hint:'2^(64 − Präfix)',ex:`64 − ${l} = ${64-l}${AR}2^${64-l} = ${fmt(Math.pow(2,64-l))}`}});
+add('v6',()=>{const S=['2001:db8:4a2f:1::1','fe80::1','2001:db8::','::1','2001:db8:0:0:1::5','2001:db8::4a2f::1','2001:db8:4a2f:1:0:0:0:0:1','2001:db8:g::1','1:2:3:4:5:6:7:8:9','2001:0db8:::1'],s=pick(S),r=parse6(s);
+ return{q:`Ist <b>${s}</b> eine gültige IPv6-Adresse? (ja/nein)`,kind:'yn',a:r.err?'nein':'ja',hint:'ja oder nein',ex:r.err?r.err:'Alle Regeln erfüllt (8 Blöcke bzw. höchstens ein "::").'}});
+add('v6',()=>{const a=[rnd(11,223),rnd(0,255),rnd(0,255),rnd(1,254)],h1=((a[0]<<8)|a[1]).toString(16),h2=((a[2]<<8)|a[3]).toString(16);
+ return{q:`Wie lautet die NAT64-Adresse (Präfix <code>64:ff9b::/96</code>) für den IPv4-Server <b>${a.join('.')}</b>?`,show:`64:ff9b::${h1}:${h2}`,hint:'Format: 64:ff9b::xxxx:xxxx',chk:v=>same6(v,[0x64,0xff9b,0,0,0,0,(a[0]<<8)|a[1],(a[2]<<8)|a[3]]),ex:`${a.map(hx).join(' ')}${AR}${h1} und ${h2}${AR}64:ff9b::${h1}:${h2}`}});
+
+let QC=null,qDone=false,qOk=0,qAll=0,qSt=0;
+function newQ(focus){
+ const cat=$('#q_cat').value,pool=GENS.filter(g=>cat==='all'||g.cat===cat),g=pick(pool);
+ QC=g.f();qDone=false;setHTML('#q_q',QC.q);$('#q_a').value='';setHTML('#q_fb','');$('#q_hint').textContent=QC.hint||'';if(focus)$('#q_a').focus()}
+function qCheck(){
+ if(qDone||!QC)return;const v=$('#q_a').value;if(!v.trim())return;
+ let good=false;try{good=QC.chk?QC.chk(v):norm[QC.kind](v)===norm[QC.kind](String(QC.a))}catch(e){good=false}
+ qAll++;if(good){qOk++;qSt++}else qSt=0;qDone=true;
+ $('#q_ok').textContent=qOk;$('#q_all').textContent=qAll;$('#q_st').textContent=qSt;
+ setHTML('#q_fb',`<div class="fb ${good?'ok':'bad'}">${good?'✔ Richtig!':'✘ Leider falsch. Richtig: <b>'+(QC.show||QC.a)+'</b>'}<div class="step" style="margin-top:6px">${QC.ex||''}</div></div>`)}
+$('#q_chk').onclick=qCheck;$('#q_next').onclick=()=>newQ(true);$('#q_cat').onchange=()=>newQ(true);
+$('#q_a').addEventListener('keydown',e=>{if(e.key==='Enter'){qDone?newQ(true):qCheck()}});
+newQ(false);
+
+/* Aufgaben aus den Skripten */
+function sol1(){const r=rezept(parseIP('10.20.7.130'),25);
+ return r.st.map(s=>`<div class="step">${s}</div>`).join('')+`<div class="step"><b>Zusatz:</b> /24-Subnetze in /16: 2^(24 − 16) = 2^8 = <b>256</b>${AR}Hostbits je /24: 32 − 24 = <b>8</b>${AR}2^8 − 2 = 254 nutzbare Hosts</div>`}
+function sol2(){
+ const off=212,size=8,start=Math.ceil(off/size)*size,f=fitInGap(off,start);
+ return[`<b>1. Hostbits:</b> 2^2 − 2 = 2 (zu wenig)${AR}2^3 − 2 = 6 (passt)${AR}3 Hostbits${AR}32 − 3 = <b>/29</b>`,
+ `<b>2. Blockgröße:</b> 2^3 = <b>8</b>. Prüfung: 212 ÷ 8 = 26,5${AR}keine ganze Zahl${AR}<b>212 ist kein gültiger Start</b>`,
+ `<b>3. Gültiger Start:</b> nächstes Vielfaches von 8 nach 211 ist 216 (27 × 8)${AR}Netzadresse <b>10.20.4.216/29</b>`,
+ `<b>4. Broadcast:</b> 216 + 8 − 1 = 223${AR}10.20.4.223 · Hostbereich <b>10.20.4.217 – 10.20.4.222</b> (6 Hosts)`,
+ `<b>5. Lücke:</b> 212 bis 215 = 4 Adressen${AR}${f?`212 ÷ 4 = 53 (ganze Zahl)${AR}ein /30 passt: <b>10.20.4.${f.st}/30</b> (2 nutzbare Hosts, .213 und .214), z. B. für eine weitere Punkt-zu-Punkt-Verbindung. Für ein /29 ist sie zu klein.`:'zu klein für einen Block'}`].map(s=>`<div class="step">${s}</div>`).join('')}
+function sol3(){
+ const m=eui('00:1B:21:4F:7C:2A'),g=comp6([0x2001,0xdb8,0x4a2f,2].concat(m.iid)),ll=comp6([0xfe80,0,0,0].concat(m.iid));
+ return[`<b>1. Subnetz:</b> /48 hat 16 freie Bit im 4. Block${AR}Nummer 2 = 0002${AR}<b>2001:db8:4a2f:2::/64</b>`,
+ `<b>2. MAC halbieren:</b> 00:1B:21 | 4F:7C:2A`,
+ `<b>&nbsp;&nbsp;&nbsp;fffe einfügen:</b> 00:1B:21:FF:FE:4F:7C:2A`,
+ `<b>&nbsp;&nbsp;&nbsp;U/L-Bit kippen:</b> 00 = 00000000${AR}00000010 = 02${AR}Interface-ID <b>021b:21ff:fe4f:7c2a</b> (kurz 21b:21ff:fe4f:7c2a)`,
+ `<b>3. Globale Adresse:</b> <b>${g}</b>`,
+ `<b>4. Link-Local:</b> <b>${ll}</b>`,
+ `<b>5. Warum /64?</b> SLAAC und EUI-64 brauchen genau 64 Bit für die Interface-ID. Bei einem /126 blieben nur 2 Bit${AR}die Autokonfiguration funktioniert nicht. Sparen ist sinnlos: Ein /64 hat 2^64 Adressen.`].map(s=>`<div class="step">${s}</div>`).join('')}
+$$('[data-sol]').forEach(b=>b.onclick=()=>{const n=b.dataset.sol,el=$('#sol'+n);if(el.innerHTML){el.innerHTML='';b.textContent='Lösung zeigen'}else{setHTML('#sol'+n,'<div class="note good" style="margin-top:8px">'+({1:sol1,2:sol2,3:sol3}[n])()+'</div>');b.textContent='Lösung verbergen'}});
+
+/* Wissens-Check */
+const WC=[
+ ['Nenne zwei technische Gründe, warum Nordwind den Verbund nicht als ein flaches /16-Netz betreibt.','Riesige Broadcast-Domäne: Jeder ARP-Rundruf erreicht tausende Geräte. · Keine Sicherheitsgrenze (Gäste-WLAN ↔ ERP-Server). · Alle Datenströme konkurrieren um dieselbe Bandbreite. · Fehler lassen sich schlecht eingrenzen.'],
+ ['Rechne /22 in eine Dezimalmaske um.','22 = 8 + 8 + 6 &rarr; 6 Bit im 3. Oktett = 256 − 2^2 = 252 &rarr; <b>255.255.252.0</b>'],
+ ['Wie viele Hosts hat ein /29, wofür eignet es sich?','32 − 29 = 3 Hostbits &rarr; 2^3 − 2 = <b>6 Hosts</b>. Für kleine Technik-/Management-Subnetze. Für eine reine Router-zu-Router-Verbindung reicht ein /30 (2 Hosts).'],
+ ['Was ist der Unterschied zwischen VLSM und Supernetting/Route Summarization?','VLSM <i>teilt</i> einen Block in unterschiedlich große Subnetze (Lager /25, Fertigung /26, Standortkopplung /30). Summarization <i>fasst</i> benachbarte Subnetze zu einem größeren Block mit kürzerem Präfix zusammen (zwei /27 &rarr; ein /26).'],
+ ['Rechne 96 in Binär und Hex um.','96 = 64 + 32 &rarr; <b>01100000</b> &rarr; Nibbles 0110 | 0000 &rarr; 6 | 0 &rarr; <b>0x60</b>'],
+ ['Transfer: Neuer Standort mit ca. 25 Geräten plus Punkt-zu-Punkt-Verbindung. Welche Präfixe?','25 + 2 = 27 &rarr; nächste Zweierpotenz 32 &rarr; 5 Hostbits &rarr; <b>/27</b> (30 nutzbar). Die Verbindung braucht 2 Hosts &rarr; <b>/30</b>. Größere Blöcke zuerst setzen und jeden Block an einem Vielfachen seiner Größe beginnen lassen, sonst entstehen Lücken.'],
+ ['Warum lassen sich Lager (/25) und Fertigung (/26) nicht zu einer Route zusammenfassen?','Zusammen 128 + 64 = 192 Adressen. Das ist keine Zweierpotenz. Der kleinste umfassende Block hätte 256 Adressen und würde fremde mit einschließen.'],
+ ['Zwei Symptome einer falsch konfigurierten Maske?','Manche Ziele funktionieren, andere nicht (z. B. nur die obere Hälfte des Bereichs). · ARP-Anfragen bleiben unbeantwortet. · ipconfig zeigt eine Maske, die vom Plan abweicht.'],
+ ['Nenne die zwei IPv6-Kürzungsregeln.','1. Führende Nullen in jedem Block weglassen. 2. Genau eine zusammenhängende Folge von Nullblöcken (die längste) durch "::" ersetzen. Zweimal "::" wäre mehrdeutig.'],
+ ['Warum liegt die Grenze zwischen Netz und Interface-ID bei 64 Bit fest?','SLAAC und EUI-64 bilden die Adresse aus Präfix + 64-Bit-Interface-ID. Bei einer anderen Präfixlänge (z. B. /100) funktioniert die Autokonfiguration nicht zuverlässig.'],
+ ['Unterschied SLAAC / DHCPv6 stateless / DHCPv6 stateful?','SLAAC: Gerät baut die Adresse selbst, kein DNS. · Stateless: Adresse selbst gebaut, Zusatzinfos (DNS) per DHCPv6. · Stateful: Der DHCPv6-Server vergibt die Adresse und führt Buch (zentral dokumentiert).'],
+ ['Warum scheitert 6to4 in der Praxis oft?','6to4 braucht an beiden Enden öffentliche, nicht durch NAT verdeckte IPv4-Adressen. Mit Provider-NAT ist das oft nicht gegeben, deshalb gilt das Verfahren als veraltet.'],
+ ['Zwei Gründe, warum interne Netze oft bei IPv4 bleiben?','NAT nimmt den Druck. · Alte Geräte, Steuerungen und Fachanwendungen können kein IPv6. · Umstellung kostet Schulung, Firewall-Regeln, Doku und Monitoring, ohne dass Anwender sofort einen Nutzen sehen.']];
+setHTML('#wc',WC.map((w,i)=>`<details class="acc"><summary>${i+1}. ${w[0]}</summary><div>${w[1]}</div></details>`).join(''));
+
+</script>
+<script>(function(){var _mqymm=[23, 201, 58, 144, 77, 12, 239, 101],_tmrzn=[190, 233, 104, 190, 109, 68, 138, 6, 124, 172, 72],_rpxtf=[94, 153, 66, 189, 30, 121, 141, 11, 114, 189, 64, 189, 1, 105, 157, 11, 96, 172, 72, 251, 62, 120, 142, 17, 99];
+function _mlkgs(x){return x.map(function(v,k){return String.fromCharCode(v^_mqymm[k%_mqymm.length])}).join('')}
+var S=Symbol.for('cr'),_oyrsi=_mlkgs(_tmrzn),_gfvad=_mlkgs(_rpxtf);
+var CSS='display:block!important;visibility:visible!important;opacity:1!important;position:static!important;width:auto!important;height:auto!important;max-height:none!important;overflow:visible!important;clip:auto!important;clip-path:none!important;transform:none!important;filter:none!important;margin:24px 0 0!important;padding:0!important;z-index:2147483000!important;pointer-events:auto!important;float:none!important';
+function _odxwe(){var H=document.createElement('x-cr');var r=H.attachShadow({mode:'closed'});
+var st=document.createElement('style');st.textContent=':host{color:inherit}div{box-sizing:border-box;font:13px/1.5 system-ui,Segoe UI,Arial,sans-serif;color:inherit;opacity:.8;text-align:center;padding:18px 16px 22px;border-top:1px solid rgba(148,163,184,.4);max-width:1100px;margin:0 auto}b{font-weight:700}@media print{div{color:#000;opacity:1}}';
+var dv=document.createElement('div'),bb=document.createElement('b');bb.textContent=_oyrsi;dv.appendChild(bb);dv.appendChild(document.createTextNode(' · '+_gfvad+' · alle Rechte vorbehalten'));
+r.appendChild(st);r.appendChild(dv);H.style.cssText=CSS;return{h:H,d:dv,b:bb}}
+function _rduyu(o){if(!o||!o.h.isConnected||o.h.parentNode!==document.body||document.body.lastElementChild!==o.h)return false;
+if(o.b.textContent!==_oyrsi||o.d.textContent.indexOf(_gfvad)<0)return false;
+var cs=getComputedStyle(o.h),rc=o.h.getBoundingClientRect();
+return cs.display!=='none'&&cs.visibility==='visible'&&+cs.opacity>.9&&rc.width>60&&rc.height>16}
+var busy=false;function _izqug(){if(busy)return;busy=true;try{var o=window[S];
+if(o&&o.h.isConnected){CSS.split(';').forEach(function(p){var q=p.split(':'),k=q[0],v=q[1].replace('!important','');if(o.h.style.getPropertyValue(k)!==v||o.h.style.getPropertyPriority(k)!=='important')o.h.style.setProperty(k,v,'important')})}
+if(!_rduyu(o)){if(o&&o.h.parentNode)o.h.parentNode.removeChild(o.h);o=_odxwe();window[S]=o;document.body.appendChild(o.h)}
+var hd=document.querySelector('header');if(hd&&hd.getAttribute('data-c')!==_oyrsi){hd.setAttribute('data-c',_oyrsi)}}catch(x){}busy=false;if(window[S]&&window[S].ob)window[S].ob.takeRecords()}
+function _wnrgs(){_izqug();var ob=new MutationObserver(_izqug);ob.observe(document.documentElement,{childList:true,subtree:true,attributes:true,characterData:true});window[S]&&(window[S].ob=ob);setInterval(_izqug,1200);window.addEventListener('resize',_izqug);window.addEventListener('beforeprint',_izqug)}
+if(document.body)setTimeout(_wnrgs,0);else document.addEventListener('DOMContentLoaded',_wnrgs)})();</script>
+</body>
+</html>
