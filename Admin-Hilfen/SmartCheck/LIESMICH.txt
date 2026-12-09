@@ -1,0 +1,30 @@
+SmartCheck - Pixel vom PC aus aufraeumen
+=========================================
+
+Starten: Doppelklick auf start.bat
+  - Fehlt Python, wird es per winget installiert (danach start.bat nochmal starten).
+  - ADB (Android platform-tools) wird beim ersten Start automatisch von Google geladen.
+
+Einmalig am Handy:
+  1. Einstellungen > Ueber das Telefon > 7x auf "Build-Nummer" tippen.
+  2. Einstellungen > System > Entwickleroptionen > "USB-Debugging" an.
+
+Verbindung ueber das LAN-Dock:
+  "Debugging ueber WLAN" von Android funktioniert nur im WLAN, nicht ueber LAN.
+  Ueber LAN geht es so (Reiter "Verbindung"):
+  a) Handy kurz per USB-Kabel direkt an den PC, am Handy "USB-Debugging zulassen" (Haken "immer erlauben").
+  b) "Netzwerk-ADB einschalten" klicken -> die LAN-IP des Handys wird automatisch eingetragen.
+  c) Handy zurueck ins Dock, "Verbinden" klicken.
+  Nach jedem Neustart des Handys a) und b) wiederholen.
+
+Reiter:
+  Apps       - alle Apps mit Groesse und letzter Nutzung; deinstallieren, deaktivieren,
+               wiederherstellen, App-Daten loeschen. System-Apps werden nur fuer deinen
+               Nutzer entfernt und lassen sich wiederherstellen.
+  Speicher   - welche Ordner wie viel Platz brauchen, groesste Dateien; kopieren/loeschen.
+  Duplikate  - exakt gleiche Dateien (Pruefsumme) finden, Kopien loeschen; die aelteste bleibt.
+  Cache      - Cache aller Apps auf einmal leeren (ohne Root nur gemeinsam moeglich).
+  Backup     - Fotos/Dateien auf den PC sichern, nur neue Dateien werden kopiert.
+               Fuer grosse Mengen lieber per USB (deutlich schneller).
+
+Geloescht wird immer erst nach einer Rueckfrage.

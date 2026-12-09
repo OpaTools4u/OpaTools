@@ -1,0 +1,94 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WinProx.App.ViewModels"
+             x:Class="WinProx.App.Views.CreateGuestView"
+             x:DataType="vm:CreateGuestViewModel">
+  <ScrollViewer>
+    <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+      <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,0,0,10">
+        <TextBlock Classes="h1" Text="{Binding Header}"/>
+        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="80" VerticalAlignment="Center"/>
+      </StackPanel>
+
+      <Border Classes="card">
+        <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+          <TextBlock Classes="label" Text="Node"/>
+          <ComboBox Grid.Column="1" ItemsSource="{Binding Nodes}" SelectedItem="{Binding Node}" Width="220"/>
+          <TextBlock Grid.Row="1" Classes="label" Text="ID"/>
+          <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding Vmid}" Minimum="100" Maximum="999999999" FormatString="0" Width="220" HorizontalAlignment="Left"/>
+          <TextBlock Grid.Row="2" Classes="label" Text="Name / Hostname"/>
+          <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Name}"/>
+        </Grid>
+      </Border>
+
+      <!-- VM: Betriebssystem -->
+      <Border Classes="card" IsVisible="{Binding IsVm}">
+        <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+          <TextBlock Classes="label" Text="ISO-Image"/>
+          <ComboBox Grid.Column="1" ItemsSource="{Binding Isos}" SelectedItem="{Binding Iso}" HorizontalAlignment="Stretch" PlaceholderText="keine ISO (später einlegen)"/>
+          <TextBlock Grid.Row="1" Classes="label" Text="Gastbetriebssystem"/>
+          <ComboBox Grid.Row="1" Grid.Column="1" ItemsSource="{Binding OsTypes}" SelectedItem="{Binding OsType}" HorizontalAlignment="Stretch"/>
+          <CheckBox Grid.Row="2" Grid.Column="1" Content="UEFI (OVMF, q35) – für Windows 11 nötig" IsChecked="{Binding Uefi}"/>
+          <CheckBox Grid.Row="3" Grid.Column="1" Content="QEMU Guest Agent aktivieren" IsChecked="{Binding QemuAgent}"/>
+        </Grid>
+      </Border>
+      <TextBlock Classes="muted" Margin="4,0,0,10" IsVisible="{Binding IsVm}" TextWrapping="Wrap"
+                 Text="Keine passende ISO? Im Baum einen ISO-Storage (z. B. local) wählen → &quot;Von URL herunterladen&quot;. Der Server lädt sie direkt."/>
+
+      <!-- CT: Vorlage und Zugang -->
+      <Border Classes="card" IsVisible="{Binding IsContainer}">
+        <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+          <TextBlock Classes="label" Text="Vorlage"/>
+          <ComboBox Grid.Column="1" ItemsSource="{Binding CtTemplates}" SelectedItem="{Binding CtTemplate}" HorizontalAlignment="Stretch" PlaceholderText="keine Vorlage vorhanden"/>
+          <TextBlock Grid.Row="1" Classes="label" Text="root-Passwort"/>
+          <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Password}" PasswordChar="•"/>
+          <TextBlock Grid.Row="2" Classes="label" Text="SSH-Public-Key"/>
+          <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding SshPublicKey}" Watermark="optional: ssh-ed25519 AAAA…"/>
+          <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Spacing="16">
+            <CheckBox Content="Unprivilegiert" IsChecked="{Binding Unprivileged}"/>
+            <CheckBox Content="Nesting (für Docker/systemd)" IsChecked="{Binding Nesting}"/>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Ressourcen -->
+      <Border Classes="card">
+        <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+          <TextBlock Classes="label" Text="CPU-Kerne"/>
+          <NumericUpDown Grid.Column="1" Value="{Binding Cores}" Minimum="1" Maximum="512" FormatString="0" Width="220" HorizontalAlignment="Left"/>
+          <TextBlock Grid.Row="1" Classes="label" Text="RAM (MiB)"/>
+          <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding MemoryMb}" Minimum="64" Increment="512" FormatString="0" Width="220" HorizontalAlignment="Left"/>
+          <TextBlock Grid.Row="2" Classes="label" Text="Swap (MiB)" IsVisible="{Binding IsContainer}"/>
+          <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding SwapMb}" Minimum="0" Increment="256" FormatString="0" Width="220" HorizontalAlignment="Left" IsVisible="{Binding IsContainer}"/>
+          <TextBlock Grid.Row="3" Classes="label" Text="Disk-Storage"/>
+          <ComboBox Grid.Row="3" Grid.Column="1" ItemsSource="{Binding DiskStorages}" SelectedItem="{Binding DiskStorage}" Width="220"/>
+          <TextBlock Grid.Row="4" Classes="label" Text="Disk-Größe (GiB)"/>
+          <NumericUpDown Grid.Row="4" Grid.Column="1" Value="{Binding DiskGb}" Minimum="1" FormatString="0" Width="220" HorizontalAlignment="Left"/>
+        </Grid>
+      </Border>
+
+      <!-- Netzwerk -->
+      <Border Classes="card">
+        <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+          <TextBlock Classes="label" Text="Bridge"/>
+          <ComboBox Grid.Column="1" ItemsSource="{Binding Bridges}" SelectedItem="{Binding Bridge}" Width="220"/>
+          <TextBlock Grid.Row="1" Classes="label" Text="VLAN-Tag"/>
+          <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding VlanTag}" Minimum="0" Maximum="4094" FormatString="0" Width="220" HorizontalAlignment="Left"/>
+          <TextBlock Grid.Row="2" Classes="label" Text="IPv4/CIDR" IsVisible="{Binding IsContainer}"/>
+          <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding IpCidr}" Watermark="dhcp oder 192.168.1.50/24" IsVisible="{Binding IsContainer}"/>
+          <TextBlock Grid.Row="3" Classes="label" Text="Gateway" IsVisible="{Binding IsContainer}"/>
+          <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Gateway}" Watermark="nur bei statischer IP" IsVisible="{Binding IsContainer}"/>
+        </Grid>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="6">
+          <CheckBox Content="Beim Booten des Hosts starten" IsChecked="{Binding StartOnBoot}"/>
+          <CheckBox Content="Nach dem Erstellen starten" IsChecked="{Binding StartAfterCreate}"/>
+        </StackPanel>
+      </Border>
+
+      <Button Classes="accent" Content="Erstellen" Command="{Binding CreateCommand}" MinWidth="160" Margin="0,0,0,20"/>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

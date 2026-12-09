@@ -1,0 +1,99 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WinProx.App.ViewModels"
+             x:Class="WinProx.App.Views.LoginView"
+             x:DataType="vm:LoginViewModel">
+  <ScrollViewer>
+    <Border Classes="card" Width="640" Margin="0,30" HorizontalAlignment="Center" VerticalAlignment="Top" Padding="24">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="h1" Text="WinProx – Mit Proxmox VE verbinden"/>
+        <TextBlock Classes="muted" TextWrapping="Wrap"
+                   Text="Alle Aktionen laufen direkt auf dem Proxmox-Server über dessen API bzw. SSH. Downloads (ISOs, Vorlagen) lädt der Server selbst."/>
+
+        <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,8,0,0">
+          <ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}"
+                    PlaceholderText="Gespeicherte Verbindungen" HorizontalAlignment="Stretch"/>
+          <Button Grid.Column="1" Content="Neu" Command="{Binding NewProfileCommand}" Margin="6,0,0,0"/>
+          <Button Grid.Column="2" Content="Entfernen" Command="{Binding DeleteProfileCommand}" Margin="6,0,0,0"/>
+        </Grid>
+
+        <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+          <TextBlock Classes="label" Text="Name"/>
+          <TextBox Grid.Column="1" Text="{Binding ProfileName}" Watermark="z. B. Homelab"/>
+          <TextBlock Grid.Row="1" Classes="label" Text="Host / IP"/>
+          <Grid Grid.Row="1" Grid.Column="1" ColumnDefinitions="*,Auto,90">
+            <TextBox Text="{Binding Host}" Watermark="192.168.1.10 oder pve.local"/>
+            <TextBlock Grid.Column="1" Classes="label" Text="Port" Margin="10,0,6,0"/>
+            <NumericUpDown Grid.Column="2" Value="{Binding Port}" Minimum="1" Maximum="65535" FormatString="0" ShowButtonSpinner="False"/>
+          </Grid>
+          <TextBlock Grid.Row="2" Classes="label" Text="Benutzer"/>
+          <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="*,Auto,100">
+            <TextBox Text="{Binding User}"/>
+            <TextBlock Grid.Column="1" Classes="label" Text="@" Margin="8,0,6,0"/>
+            <ComboBox Grid.Column="2" ItemsSource="{Binding Realms}" SelectedItem="{Binding Realm}" HorizontalAlignment="Stretch"/>
+          </Grid>
+          <CheckBox Grid.Row="3" Grid.Column="1" Content="Mit API-Token anmelden statt Passwort" IsChecked="{Binding UseApiToken}"/>
+        </Grid>
+
+        <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto" RowSpacing="8" IsVisible="{Binding !UseApiToken}">
+          <TextBlock Classes="label" Text="Passwort"/>
+          <TextBox Grid.Column="1" Text="{Binding Password}" PasswordChar="•"/>
+          <TextBlock Grid.Row="1" Classes="label" Text="2FA-Code (TOTP)"/>
+          <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Otp}" Watermark="nur falls aktiviert"/>
+        </Grid>
+        <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto" RowSpacing="8" IsVisible="{Binding UseApiToken}">
+          <TextBlock Classes="label" Text="Token-ID"/>
+          <TextBox Grid.Column="1" Text="{Binding ApiTokenId}" Watermark="z. B. winprox (ohne user@realm!)"/>
+          <TextBlock Grid.Row="1" Classes="label" Text="Token-Secret"/>
+          <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding ApiTokenSecret}" PasswordChar="•"/>
+        </Grid>
+
+        <CheckBox Content="Selbstsigniertes Zertifikat akzeptieren (Fingerprint wird beim ersten Login gemerkt)" IsChecked="{Binding AcceptInvalidCertificate}"/>
+        <CheckBox Content="Passwort/Token verschlüsselt speichern (Windows-DPAPI)" IsChecked="{Binding SavePassword}" IsEnabled="{Binding CanSavePassword}"/>
+
+        <Expander Header="SSH für die Host-Verwaltung" HorizontalAlignment="Stretch">
+          <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+            <TextBlock Classes="label" Text="SSH-Benutzer"/>
+            <TextBox Grid.Column="1" Text="{Binding SshUser}"/>
+            <TextBlock Grid.Row="1" Classes="label" Text="SSH-Port"/>
+            <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding SshPort}" Minimum="1" Maximum="65535" FormatString="0" HorizontalAlignment="Left" Width="140"/>
+            <TextBlock Grid.Row="2" Classes="label" Text="Private-Key-Datei"/>
+            <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding SshKeyPath}" Watermark="optional, z. B. C:\Users\…\.ssh\id_ed25519"/>
+          </Grid>
+        </Expander>
+
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+          <Button Classes="accent" Content="Verbinden" IsDefault="True" Command="{Binding ConnectCommand}" MinWidth="140"/>
+          <Button Content="Gemerktes Zertifikat vergessen" Command="{Binding ForgetCertificateCommand}"/>
+          <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="80" VerticalAlignment="Center"/>
+        </StackPanel>
+        <SelectableTextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="IndianRed"/>
+        <Border Classes="card" Margin="0,8,0,0">
+          <StackPanel Spacing="8">
+            <TextBlock Text="Noch kein Proxmox-Server?" FontWeight="SemiBold"/>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <TextBlock Classes="muted" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"
+                         Text="Vollautomatisch als VM in Hyper-V – mit Nested Virtualization, damit darin echte VMs und Container mit Netz und Internet laufen."/>
+              <Button Grid.Column="1" Classes="accent" Content="🧪 Proxmox in Hyper-V installieren" Command="{Binding OpenLabSetupCommand}" Width="270" HorizontalContentAlignment="Center" Margin="0"/>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <TextBlock Classes="muted" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"
+                         Text="Auf einen vorhandenen Rechner oder eine VM mit Debian 13 – per SSH. Setzt auch abgebrochene Installationen fort."/>
+              <Button Grid.Column="1" Content="🐧 Proxmox auf vorhandenem Debian" Command="{Binding OpenExistingInstallCommand}" Width="270" HorizontalContentAlignment="Center" Margin="0"/>
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <TextBlock Classes="muted" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"
+                         Text="Geladene Linux-Images (Debian, Ubuntu, Proxmox-ISO) wiederverwenden und eigene Hyper-V-VMs daraus erstellen."/>
+              <Button Grid.Column="1" Content="📦 Linux-Images und Hyper-V-VMs" Command="{Binding OpenImageLibraryCommand}" Width="270" HorizontalContentAlignment="Center" Margin="0"/>
+            </Grid>
+          </StackPanel>
+        </Border>
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+          <Button Content="Hilfe" Command="{Binding ShowHelpCommand}" Margin="0"/>
+          <Button Content="Lizenzhinweis" Command="{Binding ShowLicenseCommand}" Margin="0"/>
+          <TextBlock Text="(c) R.Hecker" Classes="muted" VerticalAlignment="Center"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </ScrollViewer>
+</UserControl>

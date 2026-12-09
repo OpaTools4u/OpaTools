@@ -1,0 +1,90 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WinProx.App.ViewModels"
+             xmlns:v="using:WinProx.App.Views"
+             xmlns:m="using:WinProx.Core.Models"
+             x:Class="WinProx.App.Views.SessionView"
+             x:DataType="vm:SessionViewModel">
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:DatacenterViewModel"><v:DatacenterView/></DataTemplate>
+    <DataTemplate DataType="vm:NodeViewModel"><v:NodeView/></DataTemplate>
+    <DataTemplate DataType="vm:GuestViewModel"><v:GuestView/></DataTemplate>
+    <DataTemplate DataType="vm:StorageViewModel"><v:StorageView/></DataTemplate>
+    <DataTemplate DataType="vm:CreateGuestViewModel"><v:CreateGuestView/></DataTemplate>
+  </UserControl.DataTemplates>
+
+  <DockPanel>
+    <!-- Kopfzeile -->
+    <Border DockPanel.Dock="Top" Padding="10,6" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource CardBorderBrush}">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+          <TextBlock Text="WinProx" FontWeight="Bold" FontSize="16" VerticalAlignment="Center" Margin="0,0,12,0"/>
+          <Button Classes="accent" Content="➕ VM erstellen" Command="{Binding CreateVmCommand}" Margin="0"/>
+          <Button Content="➕ CT erstellen" Command="{Binding CreateContainerCommand}" Margin="0"/>
+          <Button Content="⟳ Aktualisieren" Command="{Binding RefreshCommand}" Margin="0"/>
+        </StackPanel>
+        <TextBlock Grid.Column="1" Text="{Binding Title}" HorizontalAlignment="Center" VerticalAlignment="Center" Classes="muted"/>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+          <Button Content="Lizenzhinweis" Command="{Binding ShowLicenseCommand}" Margin="0"/>
+          <Button Content="Hilfe" Command="{Binding ShowHelpCommand}" Margin="0"/>
+          <Button Content="Weboberfläche" Command="{Binding OpenWebUiCommand}" Margin="0"/>
+          <Button Content="Abmelden" Command="{Binding LogoutCommand}" Margin="0"/>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Statusleiste -->
+    <Border DockPanel.Dock="Bottom" Padding="10,4" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource CardBorderBrush}">
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Text="{Binding StatusMessage}" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Grid.Column="1" Classes="muted" Text="{Binding LastRefresh, StringFormat='Stand: {0:HH:mm:ss}'}"/>
+      </Grid>
+    </Border>
+
+    <Grid RowDefinitions="*,4,200">
+      <Grid ColumnDefinitions="300,4,*">
+        <!-- Ressourcenbaum -->
+        <TreeView ItemsSource="{Binding Tree}" SelectedItem="{Binding SelectedItem}" Padding="4">
+          <TreeView.ItemContainerTheme>
+            <ControlTheme TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}" x:DataType="vm:TreeItemViewModel">
+              <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+            </ControlTheme>
+          </TreeView.ItemContainerTheme>
+          <TreeView.ItemTemplate>
+            <TreeDataTemplate DataType="vm:TreeItemViewModel" ItemsSource="{Binding Children}">
+              <StackPanel Orientation="Horizontal" Spacing="6" ToolTip.Tip="{Binding StatusText}">
+                <Ellipse Width="8" Height="8" Fill="LimeGreen" IsVisible="{Binding IsOnline}" VerticalAlignment="Center"/>
+                <Ellipse Width="8" Height="8" Fill="Gray" IsVisible="{Binding !IsOnline}" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding Icon}" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
+              </StackPanel>
+            </TreeDataTemplate>
+          </TreeView.ItemTemplate>
+        </TreeView>
+        <GridSplitter Grid.Column="1" ResizeDirection="Columns"/>
+        <!-- Detailansicht -->
+        <ContentControl Grid.Column="2" Content="{Binding CurrentDetail}" Margin="12,8,8,0"/>
+      </Grid>
+
+      <GridSplitter Grid.Row="1" ResizeDirection="Rows"/>
+
+      <!-- Aufgaben -->
+      <DockPanel Grid.Row="2">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="8,4">
+          <TextBlock Text="Aufgaben" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          <Button Content="Log anzeigen" Command="{Binding ShowTaskLogCommand}" CommandParameter="{x:Null}" Margin="0"/>
+          <Button Content="Stoppen" Command="{Binding StopTaskCommand}" Margin="0"/>
+        </StackPanel>
+        <DataGrid ItemsSource="{Binding Tasks}" SelectedItem="{Binding SelectedTask}" DoubleTapped="OnTaskDoubleTapped">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Start" Binding="{ReflectionBinding Started, StringFormat='{}{0:dd.MM. HH:mm:ss}'}" Width="130"/>
+            <DataGridTextColumn Header="Node" Binding="{ReflectionBinding Node}" Width="110"/>
+            <DataGridTextColumn Header="Benutzer" Binding="{ReflectionBinding User}" Width="140"/>
+            <DataGridTextColumn Header="Beschreibung" Binding="{ReflectionBinding Description}" Width="*"/>
+            <DataGridTextColumn Header="Status" Binding="{ReflectionBinding StatusText}" Width="220"/>
+          </DataGrid.Columns>
+        </DataGrid>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</UserControl>

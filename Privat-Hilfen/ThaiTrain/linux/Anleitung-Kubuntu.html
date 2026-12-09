@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ThaiTrain unter Kubuntu</title>
+<style>
+:root{--bg:#f6f5f1;--surface:#fff;--ink:#1d2433;--muted:#5d6577;--line:#e2e0d8;--accent:#1f5f8b;--gold:#c98a12;--warn:#b45309;--soft:#eef2f6}
+@media (prefers-color-scheme:dark){:root{--bg:#12161f;--surface:#1a202c;--ink:#e8eaf0;--muted:#9aa3b5;--line:#2b3242;--accent:#6fb1e0;--gold:#e8b44a;--warn:#f5b14a;--soft:#202838;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:26px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 22px}
+h2{font-size:19px;margin:32px 0 10px;padding-top:8px;border-top:1px solid var(--line)}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ol.steps>li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;position:relative}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font-weight:700;display:grid;place-items:center;font-size:14px}
+.path{font-family:Consolas,monospace;background:var(--soft);padding:1px 6px;border-radius:5px;font-size:14px}
+b.ui{font-weight:600;color:var(--accent)}
+.box{background:var(--soft);border-left:3px solid var(--gold);border-radius:8px;padding:10px 14px;margin:12px 0}
+.box.warn{border-left-color:var(--warn)}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+td,th{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.tbl{overflow-x:auto}
+.th{font-family:"Leelawadee UI","Tahoma",sans-serif}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Thai Sprechtrainer unter Kubuntu</h1>
+<p class="sub">Starten, Stimme und Mikrofon unter Kubuntu (KDE Plasma). Das gilt auch für Ubuntu und andere Debian-Varianten.</p>
+
+<h2>Auf einen Blick</h2>
+<div class="tbl"><table>
+<thead><tr><th>Funktion</th><th>Unter Kubuntu</th></tr></thead>
+<tbody>
+<tr><td>Hören</td><td><b>Niwat · Audiodateien (offline)</b>, im Paket enthalten, funktioniert in Firefox und Chrome</td></tr>
+<tr><td>Nachsprechen</td><td>Nur in <b>Google Chrome oder Edge</b>, mit Internet. In Firefox und Chromium aus den Paketquellen gibt es keine Spracherkennung.</td></tr>
+<tr><td>Systemstimmen</td><td>Unter Linux gibt es keine gute Thai-Stimme. Nimm die Audiodateien.</td></tr>
+</tbody></table></div>
+
+<h2>Teil 1: Entpacken und starten</h2>
+<ol class="steps">
+<li>Entpack <span class="path">ThaiTrain-Kubuntu.zip</span>, zum Beispiel nach <span class="path">~/ThaiTrain</span>. In Dolphin geht das mit Rechtsklick → <b class="ui">Entpacken</b> → <b class="ui">Hierher entpacken</b>.</li>
+<li>Python 3 ist bei Kubuntu vorinstalliert. Falls nicht, im Terminal (<b>Konsole</b>): <span class="path">sudo apt install python3</span></li>
+<li>Rechtsklick auf <span class="path">start.sh</span> → <b class="ui">Eigenschaften</b> → <b class="ui">Berechtigungen</b> → <b class="ui">Ausführbar</b> anhaken. Normalerweise ist das schon gesetzt.</li>
+<li>Klick auf <span class="path">start.sh</span>. Fragt Dolphin nach, wähl <b class="ui">Ausführen</b>. Alternativ in der Konsole: <span class="path">cd ~/ThaiTrain &amp;&amp; ./start.sh</span></li>
+<li>Der Standardbrowser öffnet <span class="path">http://localhost:8765/Thai-Sprechtrainer.html</span>. Lass das Terminal offen, solange du übst. <b>Strg+C</b> beendet den Server.</li>
+<li>Wähl oben unter <b class="ui">Stimme</b> den Eintrag <b>Niwat · Audiodateien (offline)</b>.</li>
+</ol>
+<div class="box">Warum über localhost? Bei einer direkt geöffneten Datei (<span class="path">file://</span>) merkt sich der Browser die Mikrofonfreigabe nicht und fragt jedes Mal neu. Über <span class="path">start.sh</span> erlaubst du es einmal, danach ist Ruhe.</div>
+
+<h2>Teil 2: Nachsprechen mit Google Chrome</h2>
+<ol class="steps">
+<li>Google Chrome installieren: Auf <span class="path">google.com/chrome</span> das <b>.deb-Paket (Debian/Ubuntu)</b> laden und doppelklicken, oder in der Konsole: <span class="path">sudo apt install ./google-chrome-stable_current_amd64.deb</span></li>
+<li>Chrome als Standardbrowser setzen. Oder <span class="path">start.sh</span> starten und die Adresse <span class="path">http://localhost:8765/Thai-Sprechtrainer.html</span> in Chrome öffnen.</li>
+<li>Beim ersten <b class="ui">Nachsprechen</b> auf <b class="ui">Beim Besuch der Website erlauben</b> klicken.</li>
+<li>Prüfen, ob das richtige Mikrofon aktiv ist: <b class="ui">Systemeinstellungen</b> → <b class="ui">Audio</b> → Eingabegeräte.</li>
+</ol>
+<div class="box warn">Die Spracherkennung läuft über Googles Server. Ohne Internet zeigt der Trainer einen Hinweis. Hören funktioniert dann trotzdem.</div>
+
+<h2>Teil 3: Neue Audiodateien erzeugen (nur bei Bedarf)</h2>
+<ol class="steps">
+<li>Nur nötig, wenn neue Phrasen dazukommen oder der Ordner <span class="path">audio</span> fehlt.</li>
+<li>Einmalig: <span class="path">sudo apt install python3-venv</span></li>
+<li>In der Konsole: <span class="path">cd ~/ThaiTrain &amp;&amp; ./make_audio.sh</span>. Das Skript legt eine eigene Python-Umgebung <span class="path">.venv</span> an, installiert dort <span class="path">edge-tts</span> und erzeugt nur die fehlenden Dateien. Dafür braucht es Internet.</li>
+</ol>
+<div class="box">Die Audiodateien stammen von einer Microsoft-Edge-Stimme und sind für den privaten Gebrauch gedacht. Nicht öffentlich ins Netz stellen.</div>
+
+<h2>Wenn etwas nicht klappt</h2>
+<div class="tbl"><table>
+<thead><tr><th>Problem</th><th>Lösung</th></tr></thead>
+<tbody>
+<tr><td>Ein Klick auf start.sh öffnet nur den Texteditor</td><td>Ausführbar setzen (Teil 1, Schritt 3) oder in der Konsole <span class="path">./start.sh</span> eingeben.</td></tr>
+<tr><td>„Permission denied“</td><td><span class="path">chmod +x start.sh make_audio.sh</span></td></tr>
+<tr><td>Unter Stimme fehlt „Audiodateien“</td><td>Prüfen, ob der Ordner <span class="path">audio</span> neben der HTML-Datei liegt, und den Trainer über <span class="path">start.sh</span> öffnen.</td></tr>
+<tr><td>Kein Knopf „Nachsprechen“</td><td>Der Browser hat keine Spracherkennung. Google Chrome nutzen (Teil 2).</td></tr>
+<tr><td>„Address already in use“</td><td>Der Trainer läuft schon in einem anderen Terminal. Einfach <span class="path">http://localhost:8765/Thai-Sprechtrainer.html</span> öffnen.</td></tr>
+</tbody></table></div>
+</div>
+</body>
+</html>

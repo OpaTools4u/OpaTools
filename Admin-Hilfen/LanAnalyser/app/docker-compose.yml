@@ -1,0 +1,9 @@
+# Start auf dem Linux-Server:  docker compose up -d   →  http://<server-ip>:8470
+services:
+  lananalyser:
+    build: .
+    container_name: lananalyser
+    network_mode: host          # nötig, damit ARP, mDNS, SSDP und NetBIOS das Heimnetz sehen
+    volumes:
+      - ./data:/app/data        # Datenbank, Schlüssel und Herstellerliste bleiben erhalten
+    restart: on-failure         # „Ende“ in der Oberfläche stoppt den Container; Neustart: docker compose up -d

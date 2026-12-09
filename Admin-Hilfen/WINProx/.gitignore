@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+*.user
+publish/
+screens/
+tools/mock-pve/*.pem
+tools/mock-pve/mock_requests.log

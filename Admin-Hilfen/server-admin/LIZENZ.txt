@@ -1,0 +1,69 @@
+ServerAdmin
+Nutzungsbedingungen (Lizenz)
+============================
+
+Version 2.3  -  Stand 25.11.2026
+Urheber / Copyright (c) 2026  Robert Hecker
+Kontakt: ferrokarr@gmail.com
+
+
+1. Urheberrecht
+---------------
+Dieses Programm ("ServerAdmin", bestehend aus ServerAdmin.ps1, der Start-Datei,
+den Server-Skripten collect.sh, attacks.py, autoban.sh sowie der Dokumentation)
+wurde von Robert Hecker erstellt. Alle Rechte liegen beim Urheber.
+
+
+2. Was erlaubt ist
+------------------
+- Private und geschaeftliche Nutzung auf eigenen oder anvertrauten Servern,
+  kostenlos und ohne zeitliche Begrenzung.
+- Weitergabe an Dritte, solange sie unveraendert und vollstaendig erfolgt
+  (alle Dateien dieses Pakets zusammen, einschliesslich dieser Lizenz).
+- Anpassung des Programms fuer den eigenen Gebrauch.
+
+
+3. Was nicht erlaubt ist
+------------------------
+- Verkauf des Programms oder Weitergabe gegen Entgelt.
+- Weitergabe unter einem anderen Namen oder ohne Nennung des Urhebers
+  (Robert Hecker).
+- Entfernen oder Veraendern dieser Lizenz- und Urheberangaben bei einer
+  Weitergabe.
+- Weitergabe veraenderter Fassungen an Dritte ohne deutlichen Hinweis,
+  dass es sich um eine veraenderte Fassung handelt, und ohne Nennung des
+  urspruenglichen Urhebers.
+
+
+4. Keine Gewaehrleistung / Haftungsausschluss
+---------------------------------------------
+Das Programm wird "wie besehen" ("as is") zur Verfuegung gestellt, ohne
+jede ausdrueckliche oder stillschweigende Gewaehrleistung, insbesondere
+nicht fuer Fehlerfreiheit, Eignung fuer einen bestimmten Zweck oder
+Sicherheit.
+
+ServerAdmin greift per SSH auf Server zu, aendert Firewall- und Dienst-
+Einstellungen und kann Programme installieren, Container neu starten und
+IP-Adressen dauerhaft sperren. Die Nutzung erfolgt auf eigene Verantwortung
+und eigenes Risiko.
+
+Der Urheber haftet nicht fuer Schaeden, Datenverluste, Ausfaelle oder
+sonstige Folgen, die aus der Nutzung oder Nichtnutzbarkeit des Programms
+entstehen, soweit gesetzlich zulaessig. Insbesondere ist der Nutzer selbst
+fuer regelmaessige Sicherungen (Backups) seiner Server und Daten
+verantwortlich.
+
+
+5. Fremde Bestandteile
+----------------------
+- Der App-Katalog verwendet oeffentlich verfuegbare "Portainer Templates"
+  (Zusammenstellung von Lissy93 u. a.). Die darueber installierbaren
+  Programme unterliegen jeweils ihren eigenen Lizenzen; ServerAdmin ist
+  dafuer nicht verantwortlich.
+- Die Ausfuehrung setzt PowerShell 7 und den OpenSSH-Client von Microsoft
+  voraus, die ihren eigenen Lizenzen unterliegen und nicht Teil dieses
+  Pakets sind.
+
+
+Mit der Nutzung des Programms erklaerst du dich mit diesen Bedingungen
+einverstanden.

@@ -1,0 +1,320 @@
+[
+ {
+  "category": "SSH-Verbindung",
+  "command": "ssh user@host",
+  "description": "Meldet dich auf einem entfernten Rechner an.",
+  "parameters": "-p 2222 = anderer Port · -i ~/.ssh/key = bestimmten Schlüssel nutzen · -v / -vvv = Fehlersuche mit Details"
+ },
+ {
+  "category": "SSH-Verbindung",
+  "command": "ssh -i C:\\pfad\\id_ed25519 user@host",
+  "description": "Anmeldung mit einem bestimmten privaten Schlüssel (so nutzt das Tool die VM-Schlüssel).",
+  "parameters": "-o IdentitiesOnly=yes = nur diesen Schlüssel probieren"
+ },
+ {
+  "category": "SSH-Verbindung",
+  "command": "ssh user@host \"befehl\"",
+  "description": "Führt einen einzelnen Befehl aus und beendet die Verbindung.",
+  "parameters": "Beispiel: ssh user@host \"df -h\" · -t = Terminal erzwingen (nötig für sudo oder htop)"
+ },
+ {
+  "category": "SSH-Verbindung",
+  "command": "ssh -t user@host \"sudo apt update\"",
+  "description": "Befehl mit interaktiver Eingabe (z. B. sudo-Passwort) ausführen.",
+  "parameters": "-t = Pseudo-Terminal anfordern"
+ },
+ {
+  "category": "SSH-Verbindung",
+  "command": "ssh -J sprung@bastion user@ziel",
+  "description": "Verbindung über einen Sprung-Host (Jump-Host/Bastion).",
+  "parameters": "Mehrere Sprünge: -J a@h1,b@h2"
+ },
+ {
+  "category": "SSH-Verbindung",
+  "command": "ssh -L 8080:localhost:80 user@host",
+  "description": "Lokale Portweiterleitung: http://localhost:8080 auf deinem PC landet auf Port 80 der VM.",
+  "parameters": "-N = keine Shell, nur Tunnel · -f = in den Hintergrund"
+ },
+ {
+  "category": "SSH-Verbindung",
+  "command": "ssh -R 9000:localhost:3000 user@host",
+  "description": "Umgekehrte Weiterleitung: Port 9000 auf dem Server zeigt auf Port 3000 deines PCs.",
+  "parameters": "-N -f wie oben"
+ },
+ {
+  "category": "SSH-Verbindung",
+  "command": "ssh -D 1080 user@host",
+  "description": "Dynamischer SOCKS-Proxy: Browser über den Server surfen lassen.",
+  "parameters": "Im Browser SOCKS5-Proxy localhost:1080 eintragen"
+ },
+ {
+  "category": "SSH-Verbindung",
+  "command": "ssh -C user@host",
+  "description": "Komprimiert die Verbindung (hilft bei langsamen Leitungen).",
+  "parameters": ""
+ },
+ {
+  "category": "SSH-Verbindung",
+  "command": "ssh -X user@host / ssh -Y user@host",
+  "description": "Grafische Linux-Programme auf dem eigenen Rechner anzeigen (X11-Forwarding).",
+  "parameters": "Unter Windows wird ein X-Server benötigt (z. B. VcXsrv)"
+ },
+ {
+  "category": "SSH-Verbindung",
+  "command": "ssh -A user@host",
+  "description": "Agent-Forwarding: deinen lokalen Schlüssel auf dem Server für weitere Verbindungen nutzen.",
+  "parameters": "Nur auf vertrauenswürdigen Servern verwenden"
+ },
+ {
+  "category": "SSH-Verbindung",
+  "command": "ssh -o ServerAliveInterval=30 user@host",
+  "description": "Hält die Verbindung offen, wenn sie sonst wegen Inaktivität getrennt wird.",
+  "parameters": "-o ConnectTimeout=10 = schneller Abbruch, wenn der Host nicht erreichbar ist"
+ },
+ {
+  "category": "SSH-Verbindung",
+  "command": "ssh -o StrictHostKeyChecking=accept-new user@host",
+  "description": "Neue Hostschlüssel automatisch akzeptieren, geänderte aber weiterhin ablehnen.",
+  "parameters": ""
+ },
+ {
+  "category": "SSH-Verbindung",
+  "command": "~.  (Tilde, Punkt)",
+  "description": "Escape-Sequenz: hängende SSH-Sitzung sofort beenden.",
+  "parameters": "Am Zeilenanfang eingeben · ~? = alle Escape-Befehle · ~C = Portweiterleitung nachträglich anlegen"
+ },
+ {
+  "category": "Schlüssel & Konfiguration",
+  "command": "ssh-keygen -t ed25519 -C \"kommentar\"",
+  "description": "Erzeugt ein neues, modernes Schlüsselpaar (privat + .pub).",
+  "parameters": "-f pfad = Dateiname · -N \"\" = ohne Passphrase · -t rsa -b 4096 = RSA für alte Systeme"
+ },
+ {
+  "category": "Schlüssel & Konfiguration",
+  "command": "type $env:USERPROFILE\\.ssh\\id_ed25519.pub | ssh user@host \"mkdir -p ~/.ssh && cat >> ~/.ssh/authorized_keys\"",
+  "description": "Öffentlichen Schlüssel auf den Server kopieren (Windows-Ersatz für ssh-copy-id).",
+  "parameters": "Unter Linux: ssh-copy-id -i ~/.ssh/id_ed25519.pub user@host"
+ },
+ {
+  "category": "Schlüssel & Konfiguration",
+  "command": "ssh-keygen -R host-oder-ip",
+  "description": "Entfernt einen alten Hostschlüssel aus known_hosts (nach Neuinstallation einer VM).",
+  "parameters": "-f datei = andere known_hosts-Datei"
+ },
+ {
+  "category": "Schlüssel & Konfiguration",
+  "command": "ssh-keygen -lf datei.pub",
+  "description": "Zeigt den Fingerabdruck eines Schlüssels an.",
+  "parameters": "-E md5 = altes MD5-Format"
+ },
+ {
+  "category": "Schlüssel & Konfiguration",
+  "command": "ssh-keygen -p -f ~/.ssh/id_ed25519",
+  "description": "Passphrase eines vorhandenen Schlüssels ändern oder hinzufügen.",
+  "parameters": ""
+ },
+ {
+  "category": "Schlüssel & Konfiguration",
+  "command": "ssh-add C:\\pfad\\id_ed25519",
+  "description": "Schlüssel in den ssh-agent laden (Passphrase nur einmal eingeben).",
+  "parameters": "ssh-add -l = geladene Schlüssel · Windows: Dienst 'OpenSSH Authentication Agent' starten"
+ },
+ {
+  "category": "Schlüssel & Konfiguration",
+  "command": "%USERPROFILE%\\.ssh\\config",
+  "description": "SSH-Konfigurationsdatei mit Kurznamen, z. B.:  Host web  /  HostName 172.20.1.5  /  User robert  /  IdentityFile C:\\...\\id_ed25519",
+  "parameters": "Danach reicht: ssh web"
+ },
+ {
+  "category": "Schlüssel & Konfiguration",
+  "command": "sudo nano /etc/ssh/sshd_config",
+  "description": "Server-Konfiguration bearbeiten.",
+  "parameters": "PasswordAuthentication no = nur Schlüssel · PermitRootLogin no · Port 2222 · MaxAuthTries 3"
+ },
+ {
+  "category": "Schlüssel & Konfiguration",
+  "command": "sudo sshd -t",
+  "description": "Prüft die sshd-Konfiguration auf Fehler, bevor du den Dienst neu startest.",
+  "parameters": "Immer vor einem Neustart ausführen, sonst sperrst du dich evtl. aus"
+ },
+ {
+  "category": "Schlüssel & Konfiguration",
+  "command": "sudo systemctl restart ssh",
+  "description": "SSH-Dienst neu starten (Fedora/RHEL: sshd).",
+  "parameters": "status = Zustand anzeigen · enable --now = aktivieren und starten"
+ },
+ {
+  "category": "Dateien übertragen",
+  "command": "scp datei.txt user@host:/ziel/",
+  "description": "Kopiert eine Datei auf den Server.",
+  "parameters": "-r = ganze Ordner · -P 2222 = Port (großes P!) · -i key = Schlüssel"
+ },
+ {
+  "category": "Dateien übertragen",
+  "command": "scp user@host:/pfad/datei.txt .",
+  "description": "Kopiert eine Datei vom Server in den aktuellen Ordner.",
+  "parameters": ""
+ },
+ {
+  "category": "Dateien übertragen",
+  "command": "sftp user@host",
+  "description": "Interaktive Dateiübertragung (put, get, ls, cd, lcd).",
+  "parameters": "-P 2222 = Port · -b skript = Stapelbetrieb"
+ },
+ {
+  "category": "Dateien übertragen",
+  "command": "rsync -avz --progress quelle/ user@host:/ziel/",
+  "description": "Synchronisiert Ordner effizient (nur Änderungen).",
+  "parameters": "--delete = gelöschte Dateien auch am Ziel löschen · -n = Testlauf · -e \"ssh -p 2222\" = SSH-Optionen"
+ },
+ {
+  "category": "Linux in der SSH-Sitzung",
+  "command": "sudo apt update && sudo apt full-upgrade",
+  "description": "Paketlisten aktualisieren und alle Updates installieren (Debian/Ubuntu/Kali).",
+  "parameters": "-y = ohne Rückfrage · Fedora/RHEL: sudo dnf upgrade --refresh · openSUSE: sudo zypper dup"
+ },
+ {
+  "category": "Linux in der SSH-Sitzung",
+  "command": "sudo apt install paket / sudo apt purge paket",
+  "description": "Paket installieren bzw. inklusive Konfiguration entfernen.",
+  "parameters": "apt search begriff = suchen · apt list --installed = installierte Pakete"
+ },
+ {
+  "category": "Linux in der SSH-Sitzung",
+  "command": "systemctl status dienst",
+  "description": "Zustand eines Dienstes anzeigen.",
+  "parameters": "start / stop / restart / enable --now / disable · systemctl --failed = fehlerhafte Dienste"
+ },
+ {
+  "category": "Linux in der SSH-Sitzung",
+  "command": "journalctl -u dienst -f",
+  "description": "Logs eines Dienstes live verfolgen.",
+  "parameters": "-b = seit letztem Boot · -p err = nur Fehler · --since \"1 hour ago\" · -n 100 = letzte 100 Zeilen"
+ },
+ {
+  "category": "Linux in der SSH-Sitzung",
+  "command": "ip a",
+  "description": "IP-Adressen und Netzwerkkarten anzeigen.",
+  "parameters": "ip r = Routen · ip -br a = kompakte Ansicht"
+ },
+ {
+  "category": "Linux in der SSH-Sitzung",
+  "command": "ss -tulpn",
+  "description": "Zeigt offene Ports und welche Programme darauf lauschen.",
+  "parameters": "-t TCP · -u UDP · -l lauschend · -p Prozess · -n Zahlen statt Namen"
+ },
+ {
+  "category": "Linux in der SSH-Sitzung",
+  "command": "df -h",
+  "description": "Belegung der Dateisysteme in lesbarer Form.",
+  "parameters": "-T = Dateisystemtyp · du -sh * = Größe der Ordner im aktuellen Verzeichnis"
+ },
+ {
+  "category": "Linux in der SSH-Sitzung",
+  "command": "free -h",
+  "description": "Arbeitsspeicher- und Swap-Auslastung.",
+  "parameters": ""
+ },
+ {
+  "category": "Linux in der SSH-Sitzung",
+  "command": "top / htop",
+  "description": "Laufende Prozesse und Auslastung live anzeigen.",
+  "parameters": "In htop: F9 = Prozess beenden · F6 = sortieren · q = beenden"
+ },
+ {
+  "category": "Linux in der SSH-Sitzung",
+  "command": "ps aux | grep name",
+  "description": "Prozesse suchen.",
+  "parameters": "kill PID = beenden · kill -9 PID = erzwingen · pkill name"
+ },
+ {
+  "category": "Linux in der SSH-Sitzung",
+  "command": "tail -f /var/log/datei",
+  "description": "Logdatei live mitlesen.",
+  "parameters": "-n 50 = letzte 50 Zeilen"
+ },
+ {
+  "category": "Linux in der SSH-Sitzung",
+  "command": "grep -rin \"text\" /pfad",
+  "description": "Text in Dateien suchen.",
+  "parameters": "-r rekursiv · -i Groß/klein egal · -n Zeilennummer · -l nur Dateinamen"
+ },
+ {
+  "category": "Linux in der SSH-Sitzung",
+  "command": "find /pfad -name \"*.log\" -mtime -1",
+  "description": "Dateien nach Name, Alter oder Größe finden.",
+  "parameters": "-size +100M = größer 100 MB · -type d = nur Ordner · -delete = löschen (vorsichtig!)"
+ },
+ {
+  "category": "Linux in der SSH-Sitzung",
+  "command": "chmod 640 datei / chown user:gruppe datei",
+  "description": "Rechte bzw. Besitzer ändern.",
+  "parameters": "-R = rekursiv · chmod +x skript.sh = ausführbar machen"
+ },
+ {
+  "category": "Linux in der SSH-Sitzung",
+  "command": "tar -czvf archiv.tar.gz ordner/",
+  "description": "Ordner als .tar.gz packen.",
+  "parameters": "Entpacken: tar -xzvf archiv.tar.gz · -C ziel = Zielordner"
+ },
+ {
+  "category": "Linux in der SSH-Sitzung",
+  "command": "sudo adduser name / sudo usermod -aG sudo name",
+  "description": "Benutzer anlegen bzw. zur sudo-Gruppe hinzufügen (RHEL/Fedora: Gruppe wheel).",
+  "parameters": "passwd = eigenes Passwort ändern"
+ },
+ {
+  "category": "Linux in der SSH-Sitzung",
+  "command": "hostnamectl / timedatectl",
+  "description": "Rechnername bzw. Zeit und Zeitzone anzeigen oder setzen.",
+  "parameters": "sudo hostnamectl set-hostname neu · sudo timedatectl set-timezone Europe/Berlin"
+ },
+ {
+  "category": "Linux in der SSH-Sitzung",
+  "command": "sudo reboot / sudo shutdown -h now",
+  "description": "Neustart bzw. Herunterfahren.",
+  "parameters": "shutdown -r +5 = Neustart in 5 Minuten · shutdown -c = abbrechen"
+ },
+ {
+  "category": "Linux in der SSH-Sitzung",
+  "command": "history | grep befehl",
+  "description": "Frühere Befehle durchsuchen.",
+  "parameters": "Strg+R = rückwärts suchen · !! = letzten Befehl wiederholen · sudo !! = mit sudo"
+ },
+ {
+  "category": "Linux in der SSH-Sitzung",
+  "command": "tmux new -s name",
+  "description": "Sitzung starten, die bei Verbindungsabbruch weiterläuft.",
+  "parameters": "Strg+B dann D = abkoppeln · tmux attach -t name = wieder verbinden · tmux ls"
+ },
+ {
+  "category": "Sicherheit",
+  "command": "sudo fail2ban-client status sshd",
+  "description": "Zeigt gesperrte IP-Adressen des SSH-Schutzes.",
+  "parameters": "sudo fail2ban-client set sshd unbanip 1.2.3.4 = Sperre aufheben"
+ },
+ {
+  "category": "Sicherheit",
+  "command": "sudo ufw status verbose",
+  "description": "Firewall-Regeln anzeigen (Debian/Ubuntu/Kali).",
+  "parameters": "sudo ufw allow 80/tcp · sudo ufw deny 23 · sudo ufw delete allow 80/tcp"
+ },
+ {
+  "category": "Sicherheit",
+  "command": "sudo firewall-cmd --list-all",
+  "description": "Firewall-Regeln anzeigen (Fedora/RHEL/openSUSE).",
+  "parameters": "--permanent --add-service=http dann --reload"
+ },
+ {
+  "category": "Sicherheit",
+  "command": "last -n 20 / lastb",
+  "description": "Letzte erfolgreiche bzw. fehlgeschlagene Anmeldungen.",
+  "parameters": "who = aktuell angemeldete Benutzer"
+ },
+ {
+  "category": "Sicherheit",
+  "command": "sudo lynis audit system",
+  "description": "Sicherheits-Audit mit Härtungsempfehlungen (Paket lynis).",
+  "parameters": ""
+ }
+]

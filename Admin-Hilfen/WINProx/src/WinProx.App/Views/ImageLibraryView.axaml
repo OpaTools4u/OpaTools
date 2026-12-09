@@ -1,0 +1,155 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WinProx.App.ViewModels"
+             xmlns:lab="using:WinProx.Core.Lab"
+             x:Class="WinProx.App.Views.ImageLibraryView"
+             x:DataType="vm:ImageLibraryViewModel"
+             x:Name="Root">
+  <DockPanel Margin="20,14">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+      <StackPanel>
+        <TextBlock Classes="h1" Text="📦 Linux-Images und Hyper-V-VMs"/>
+        <TextBlock Classes="muted" TextWrapping="Wrap" Margin="0,4,0,0"
+                   Text="Einmal geladene Images bleiben in der Bibliothek und werden für den Proxmox-Testserver und für eigene Hyper-V-VMs wiederverwendet."/>
+      </StackPanel>
+      <Button Grid.Column="1" Content="← Zurück zur Anmeldung" Command="{Binding BackCommand}" VerticalAlignment="Top"/>
+    </Grid>
+
+    <Border DockPanel.Dock="Top" Classes="card" IsVisible="{Binding !HyperVInstalled}" BorderBrush="#E0A000">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <TextBlock TextWrapping="Wrap" VerticalAlignment="Center"
+                   Text="⚠ Hyper-V ist nicht aktiviert. Images lassen sich trotzdem herunterladen; zum Anlegen von VMs Hyper-V aktivieren und Windows neu starten."/>
+        <Button Grid.Column="1" Classes="accent" Content="Hyper-V aktivieren" Command="{Binding EnableHyperVCommand}"/>
+      </Grid>
+    </Border>
+
+    <Grid ColumnDefinitions="*,16,460">
+      <!-- Bibliothek -->
+      <DockPanel>
+        <Border DockPanel.Dock="Top" Classes="card">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+            <TextBlock Classes="label" Text="Bibliotheksordner" VerticalAlignment="Center"/>
+            <TextBox Grid.Column="1" Text="{Binding LibraryFolder}" IsEnabled="{Binding CanEdit}"/>
+            <Button Grid.Column="2" Content="⟳" Command="{Binding RefreshCommand}" Margin="0" ToolTip.Tip="Neu einlesen"/>
+            <Button Grid.Column="3" Content="📂 Öffnen" Command="{Binding OpenFolderCommand}" Margin="0"/>
+          </Grid>
+        </Border>
+
+        <Border DockPanel.Dock="Top" Classes="card">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="h2" Text="Herunterladen" Margin="0"/>
+            <ItemsControl ItemsSource="{Binding Catalog}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:CatalogItem">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" Margin="0,4">
+                    <StackPanel Spacing="1">
+                      <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding Info}" Classes="muted" FontSize="12" VerticalAlignment="Center"/>
+                      </StackPanel>
+                      <TextBlock Text="{Binding Description}" Classes="muted" FontSize="12" TextWrapping="Wrap"/>
+                      <TextBlock Text="{Binding LocalStatus}" FontSize="12" Foreground="#2E7D32" IsVisible="{Binding IsAvailable}"/>
+                      <ProgressBar Value="{Binding Percent}" Maximum="100" Height="5" IsVisible="{Binding HasPercent}"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="{Binding ButtonText}" VerticalAlignment="Center" Margin="0"
+                            Command="{Binding #Root.((vm:ImageLibraryViewModel)DataContext).DownloadCommand}" CommandParameter="{Binding}"
+                            IsEnabled="{Binding #Root.((vm:ImageLibraryViewModel)DataContext).CanEdit}"/>
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Border DockPanel.Dock="Top" Classes="card">
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+              <TextBlock Classes="h2" Text="In der Bibliothek" Margin="0" VerticalAlignment="Center"/>
+              <Button Grid.Column="1" Content="＋ Eigene ISO/VHDX" Command="{Binding AddCustomCommand}" Margin="0"/>
+              <Button Grid.Column="2" Content="Entfernen" Command="{Binding RemoveCommand}" IsEnabled="{Binding HasImage}" Margin="0"/>
+            </Grid>
+            <ListBox ItemsSource="{Binding Images}" SelectedItem="{Binding SelectedImage}" MaxHeight="200">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="lab:LocalImage">
+                  <StackPanel Spacing="1">
+                    <TextBlock Text="{Binding DisplayName}"/>
+                    <TextBlock Text="{Binding Path}" Classes="muted" FontSize="11"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </StackPanel>
+        </Border>
+
+        <TextBlock DockPanel.Dock="Top" Text="{Binding Status}" TextWrapping="Wrap" Margin="2,0,0,6"/>
+        <TextBox Text="{Binding LogText}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap" MinHeight="80"
+                 FontFamily="Cascadia Mono,Consolas,monospace" FontSize="11" Background="#1E1E1E" Foreground="#DDDDDD"
+                 TextChanged="OnLogChanged" Watermark="Protokoll"/>
+      </DockPanel>
+
+      <!-- Neue VM -->
+      <ScrollViewer Grid.Column="2">
+        <StackPanel>
+          <Border Classes="card" IsEnabled="{Binding CanEdit}">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="h2" Text="Neue Hyper-V-VM aus Image" Margin="0"/>
+              <TextBlock Text="{Binding SelectedImage.DisplayName, FallbackValue='Bitte links ein Image wählen'}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding ImageHint}" Classes="muted" FontSize="12" TextWrapping="Wrap"/>
+              <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+                <TextBlock Classes="label" Text="Name in Hyper-V"/>
+                <TextBox Grid.Column="1" Text="{Binding VmName}"/>
+                <TextBlock Grid.Row="1" Classes="label" Text="CPU-Kerne"/>
+                <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding CpuCount}" Minimum="1" Maximum="64" FormatString="0"/>
+                <TextBlock Grid.Row="2" Classes="label" Text="RAM (GB)"/>
+                <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding MemoryGb}" Minimum="1" Maximum="512" FormatString="0"/>
+                <TextBlock Grid.Row="3" Classes="label" Text="Festplatte (GB)"/>
+                <NumericUpDown Grid.Row="3" Grid.Column="1" Value="{Binding DiskGb}" Minimum="8" Maximum="4096" Increment="8" FormatString="0"/>
+              </Grid>
+              <CheckBox IsChecked="{Binding DynamicMemory}" Content="Dynamischer Arbeitsspeicher"/>
+              <CheckBox IsChecked="{Binding Nested}" Content="Nested Virtualization (für Proxmox, Docker-Desktop, KVM in der VM)"/>
+              <CheckBox IsChecked="{Binding SecureBoot}" Content="Secure Boot (Microsoft-UEFI-CA, für Linux-ISOs)" IsVisible="{Binding IsIso}"/>
+              <TextBlock Classes="label" Text="Netzwerk"/>
+              <ComboBox ItemsSource="{Binding NetworkModes}" SelectedIndex="{Binding NetworkMode}" HorizontalAlignment="Stretch"/>
+              <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding NeedsStaticIp}">
+                <TextBlock Classes="label" Text="Feste IP" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding StaticIp}" Width="140"/>
+                <TextBlock Classes="muted" FontSize="12" Text="Gateway x.x.x.1, Proxmox nutzt .2" VerticalAlignment="Center"/>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card" IsVisible="{Binding IsCloud}" IsEnabled="{Binding CanEdit}">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="h2" Text="Anmeldung in der VM" Margin="0"/>
+              <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                <TextBlock Grid.Row="5" Classes="label" Text="Sprache / Tastatur"/>
+                <ComboBox Grid.Row="5" Grid.Column="1" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" HorizontalAlignment="Stretch"/>
+                <TextBlock Classes="label" Text="Hostname"/>
+                <TextBox Grid.Column="1" Text="{Binding Hostname}"/>
+                <TextBlock Grid.Row="1" Classes="label" Text="Benutzer (sudo)"/>
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding UserName}"/>
+                <TextBlock Grid.Row="2" Classes="label" Text="Passwort"/>
+                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Password}" PasswordChar="•"/>
+                <TextBlock Grid.Row="3" Classes="label" Text="Wiederholen"/>
+                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Password2}" PasswordChar="•"/>
+                <TextBlock Grid.Row="4" Classes="label" Text="SSH-Schlüssel"/>
+                <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding SshKey}" Watermark="optional: ssh-ed25519 AAAA…"/>
+              </Grid>
+            </StackPanel>
+          </Border>
+
+          <Button Classes="accent" Content="▶ VM erstellen und starten" Command="{Binding CreateVmCommand}" IsEnabled="{Binding CanEdit}"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="0,10" FontSize="15"/>
+          <Button Content="Abbrechen" Command="{Binding CancelWorkCommand}" IsVisible="{Binding IsWorking}" HorizontalAlignment="Right" Margin="0,6,0,0"/>
+
+          <Border Classes="card" IsVisible="{Binding ResultText, Converter={x:Static ObjectConverters.IsNotNull}}" BorderBrush="#2E7D32" Margin="0,10,0,0">
+            <StackPanel Spacing="8">
+              <SelectableTextBlock Text="{Binding ResultText}" TextWrapping="Wrap"/>
+              <Button Classes="accent" Content="🐧 Proxmox VE auf dieser VM installieren" Command="{Binding InstallProxmoxCommand}" IsVisible="{Binding CanInstallProxmox}"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </DockPanel>
+</UserControl>

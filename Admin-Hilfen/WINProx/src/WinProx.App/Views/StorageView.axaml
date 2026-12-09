@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WinProx.App.ViewModels"
+             x:Class="WinProx.App.Views.StorageView"
+             x:DataType="vm:StorageViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,6">
+      <TextBlock Classes="h1" Text="{Binding Header}"/>
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="80" VerticalAlignment="Center"/>
+    </StackPanel>
+    <Border DockPanel.Dock="Top" Classes="card">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="4">
+        <TextBlock Text="Belegung"/>
+        <StackPanel Grid.Column="1"><TextBlock Text="{Binding UsageText}"/><ProgressBar Value="{Binding UsageFraction}" Maximum="1" Height="6"/></StackPanel>
+        <TextBlock Grid.Column="2" Text="{Binding TypeText, StringFormat='Typ: {0}'}"/>
+        <TextBlock Grid.Column="3" Text="Gemeinsam genutzt" IsVisible="{Binding IsShared}"/>
+        <TextBlock Grid.Row="1" Text="Inhalte"/>
+        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding ContentTypes}"/>
+      </Grid>
+    </Border>
+    <TabControl>
+      <TabItem Header="Inhalt">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6">
+            <TextBlock Classes="label" Text="Filter"/>
+            <ComboBox ItemsSource="{Binding ContentFilters}" SelectedItem="{Binding ContentFilter}" Width="140" Margin="0,0,6,6"/>
+            <Button Content="⟳ Neu laden" Command="{Binding RefreshCommand}"/>
+            <Button Classes="danger" Content="Löschen" Command="{Binding DeleteContentCommand}"/>
+          </StackPanel>
+          <DataGrid ItemsSource="{Binding Content}" SelectedItem="{Binding SelectedContent}">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Name" Binding="{ReflectionBinding FileName}" Width="*"/>
+              <DataGridTextColumn Header="Typ" Binding="{ReflectionBinding Content}" Width="90"/>
+              <DataGridTextColumn Header="Format" Binding="{ReflectionBinding Format}" Width="80"/>
+              <DataGridTextColumn Header="Größe" Binding="{ReflectionBinding SizeText}" Width="110"/>
+              <DataGridTextColumn Header="VMID" Binding="{ReflectionBinding Vmid}" Width="70"/>
+              <DataGridTextColumn Header="Erstellt" Binding="{ReflectionBinding Created, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}" Width="140"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </TabItem>
+
+      <TabItem Header="Von URL herunterladen" IsEnabled="{Binding SupportsIso}">
+        <ScrollViewer>
+          <Border Classes="card" MaxWidth="760" HorizontalAlignment="Left">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="h2" Text="Datei direkt auf den Proxmox-Server laden" Margin="0"/>
+              <TextBlock Classes="muted" TextWrapping="Wrap"
+                         Text="Der Proxmox-Server lädt die Datei selbst aus dem Internet (API: download-url). Sie läuft nicht über diesen PC. Fortschritt siehe Aufgaben unten."/>
+              <Grid ColumnDefinitions="140,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                <TextBlock Classes="label" Text="URL"/>
+                <TextBox Grid.Column="1" Text="{Binding DownloadUrl}" Watermark="https://…/debian-12.iso"/>
+                <Button Grid.Column="2" Content="URL abfragen" Command="{Binding QueryUrlCommand}" Margin="6,0,0,0"/>
+                <TextBlock Grid.Row="1" Classes="label" Text="Dateiname"/>
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding DownloadFileName}"/>
+                <TextBlock Grid.Row="2" Classes="label" Text="Inhaltstyp"/>
+                <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding DownloadContentTypes}" SelectedItem="{Binding DownloadContentType}" Width="160"/>
+                <TextBlock Grid.Row="3" Classes="label" Text="Prüfsumme"/>
+                <Grid Grid.Row="3" Grid.Column="1" ColumnDefinitions="*,120">
+                  <TextBox Text="{Binding DownloadChecksum}" Watermark="optional"/>
+                  <ComboBox Grid.Column="1" ItemsSource="{Binding ChecksumAlgorithms}" SelectedItem="{Binding DownloadChecksumAlgorithm}" Margin="6,0,0,0" HorizontalAlignment="Stretch"/>
+                </Grid>
+                <CheckBox Grid.Row="4" Grid.Column="1" Content="TLS-Zertifikate der Quelle prüfen" IsChecked="{Binding DownloadVerifyCertificates}"/>
+                <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding DownloadInfo}" Classes="muted"/>
+              </Grid>
+              <Button Classes="accent" Content="⬇ Auf dem Server herunterladen" Command="{Binding DownloadCommand}" HorizontalAlignment="Left"/>
+            </StackPanel>
+          </Border>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="LXC-Vorlagen" IsEnabled="{Binding SupportsTemplates}">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6">
+            <Button Content="Liste laden" Command="{Binding LoadTemplatesCommand}"/>
+            <TextBox Text="{Binding TemplateFilter}" Watermark="Suchen (z. B. debian, ubuntu)" Width="260" Margin="0,0,6,6"/>
+            <Button Classes="accent" Content="⬇ Ausgewählte Vorlage auf den Server laden" Command="{Binding DownloadTemplateCommand}"/>
+          </StackPanel>
+          <DataGrid ItemsSource="{Binding Templates}" SelectedItem="{Binding SelectedTemplate}">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Bereich" Binding="{ReflectionBinding Section}" Width="100"/>
+              <DataGridTextColumn Header="Vorlage" Binding="{ReflectionBinding Template}" Width="320"/>
+              <DataGridTextColumn Header="Version" Binding="{ReflectionBinding Version}" Width="100"/>
+              <DataGridTextColumn Header="Beschreibung" Binding="{ReflectionBinding Headline}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</UserControl>

@@ -1,0 +1,118 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WinProx.App.ViewModels"
+             xmlns:v="using:WinProx.App.Views"
+             x:Class="WinProx.App.Views.LabSetupView"
+             x:DataType="vm:LabSetupViewModel">
+  <DockPanel Margin="20,14">
+    <!-- Kopf -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+      <StackPanel>
+        <TextBlock Classes="h1" Text="🧪 Proxmox VE in Hyper-V installieren"/>
+        <TextBlock Classes="muted" TextWrapping="Wrap" Margin="0,4,0,0"
+                   Text="Legt eine Hyper-V-VM mit minimalem Debian 13 an und macht daraus vollautomatisch einen echten Proxmox-VE-9-Server – mit Nested Virtualization, damit Sie darin VMs und Container mit Netzwerk und Internet betreiben können."/>
+      </StackPanel>
+      <Button Grid.Column="1" Content="← Zurück zur Anmeldung" Command="{Binding CancelCommand}" IsVisible="{Binding !IsRunning}" VerticalAlignment="Top"/>
+    </Grid>
+
+    <!-- Voraussetzungen -->
+    <Border DockPanel.Dock="Top" Classes="card" IsVisible="{Binding !HyperVInstalled}" BorderBrush="#E0A000">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <TextBlock TextWrapping="Wrap" VerticalAlignment="Center"
+                   Text="⚠ Hyper-V ist auf diesem PC nicht aktiviert. Hyper-V gibt es in Windows 10/11 Pro, Enterprise und Education; die Virtualisierung (Intel VT-x / AMD-V) muss im BIOS/UEFI eingeschaltet sein. Nach dem Aktivieren ist ein Neustart von Windows nötig."/>
+        <Button Grid.Column="1" Classes="accent" Content="Hyper-V aktivieren" Command="{Binding EnableHyperVCommand}" IsEnabled="{Binding IsWindows}"/>
+      </Grid>
+    </Border>
+
+    <Grid ColumnDefinitions="420,16,*">
+      <!-- Einstellungen -->
+      <ScrollViewer IsEnabled="{Binding CanEdit}">
+        <StackPanel>
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="h2" Text="Installationsquelle" Margin="0"/>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}" HorizontalAlignment="Stretch"/>
+                <Button Grid.Column="1" Content="Datei …" Command="{Binding PickSourceFileCommand}" ToolTip.Tip="Eigene .iso, .vhd oder .vhdx auswählen (wird in die Image-Bibliothek aufgenommen)"/>
+              </Grid>
+              <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding SourceDetail}"/>
+              <TextBlock FontSize="12" TextWrapping="Wrap" Foreground="#C08000" IsVisible="{Binding IsManualSource}"
+                         Text="Bei einer ISO gelten Passwort, Hostname und Netz als Vorgabe: Sie tragen sie im Installer selbst ein. Sprache und Tastatur des Systems wählen Sie dort ebenfalls; WinProx stellt danach die Weboberfläche auf die unten gewählte Sprache."/>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="h2" Text="Server" Margin="0"/>
+              <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+                <TextBlock Classes="label" Text="Name in Hyper-V"/>
+                <TextBox Grid.Column="1" Text="{Binding VmName}"/>
+                <TextBlock Grid.Row="1" Classes="label" Text="Hostname"/>
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Hostname}"/>
+                <TextBlock Grid.Row="2" Classes="label" Text="root-Passwort"/>
+                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding RootPassword}" PasswordChar="•" Watermark="mind. 8 Zeichen"/>
+                <TextBlock Grid.Row="3" Classes="label" Text="Wiederholen"/>
+                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding RootPassword2}" PasswordChar="•"/>
+              </Grid>
+              <Grid ColumnDefinitions="150,*">
+                <TextBlock Classes="label" Text="Sprache / Tastatur"/>
+                <ComboBox Grid.Column="1" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" HorizontalAlignment="Stretch"/>
+              </Grid>
+              <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="Gilt für Debian (Systemsprache und Tastatur in der Hyper-V-Konsole) und für die Proxmox-Weboberfläche samt VM-Konsole."/>
+              <CheckBox Content="Passwort im Verbindungsprofil speichern (DPAPI)" IsChecked="{Binding SavePassword}" IsEnabled="{Binding CanSavePassword}"/>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="h2" Text="Ressourcen" Margin="0"/>
+              <TextBlock Classes="muted" FontSize="12" Text="{Binding HostInfo}"/>
+              <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="8">
+                <TextBlock Classes="label" Text="CPU-Kerne"/>
+                <NumericUpDown Grid.Column="1" Value="{Binding CpuCount}" Minimum="2" Maximum="64" FormatString="0"/>
+                <TextBlock Grid.Row="1" Classes="label" Text="RAM (GB)"/>
+                <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding MemoryGb}" Minimum="4" Maximum="512" FormatString="0"/>
+                <TextBlock Grid.Row="2" Classes="label" Text="Festplatte (GB)"/>
+                <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding DiskGb}" Minimum="32" Maximum="4096" Increment="16" FormatString="0"/>
+                <TextBlock Grid.Row="3" Classes="label" Text="Ablageordner"/>
+                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding BaseFolder}"/>
+              </Grid>
+              <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                         Text="Die Festplatte wächst dynamisch – belegt wird nur, was tatsächlich genutzt wird. Der RAM ist fest reserviert (für Nested Virtualization nötig)."/>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="h2" Text="Netzwerk" Margin="0"/>
+              <RadioButton GroupName="net" IsChecked="{Binding IsNat}" Content="NAT (empfohlen): eigenes Netz, Internet über diesen PC"/>
+              <StackPanel Margin="28,0,0,4" Spacing="4" IsVisible="{Binding IsNat}">
+                <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                           Text="Proxmox bekommt eine feste Adresse (x.x.x.2), Windows ist das Gateway (x.x.x.1). VMs und Container erhalten automatisch per DHCP eine Adresse (.100–.199) und haben Internet."/>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Classes="label" Text="Netz"/>
+                  <TextBox Text="{Binding NatNetwork}" Width="120"/>
+                  <TextBlock Classes="muted" VerticalAlignment="Center" Text=".0/24"/>
+                </StackPanel>
+              </StackPanel>
+              <RadioButton GroupName="net" IsChecked="{Binding IsExternal}" Content="Extern: direkt im Heimnetz wie ein echter Server"/>
+              <StackPanel Margin="28,0,0,0" Spacing="4" IsVisible="{Binding IsExternal}">
+                <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                           Text="Proxmox und alle VMs holen sich Adressen von Ihrem Router und sind im ganzen Heimnetz erreichbar. Am besten mit LAN-Kabel – über WLAN funktioniert die Bridge für VMs oft nicht."/>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Classes="label" Text="Netzwerkkarte"/>
+                  <ComboBox ItemsSource="{Binding Adapters}" SelectedItem="{Binding ExternalAdapter}" MinWidth="200"/>
+                </StackPanel>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <Button Classes="accent" Content="▶ Installation starten" Command="{Binding StartCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="0,10" FontSize="15"/>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Fortschritt -->
+      <v:InstallProgressPanel Grid.Column="2"/>
+    </Grid>
+  </DockPanel>
+</UserControl>

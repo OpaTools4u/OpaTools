@@ -1,0 +1,38 @@
+name: Release-ZIP bauen
+
+# Tag-Schema: <Toolordner>-v<Version>, z. B. LanAnalyser-v1.0 oder server-admin-v2.3
+on:
+  push:
+    tags:
+      - '*-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tool-Ordner zum Tag finden
+        id: tool
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          TOOL="${TAG%-v*}"
+          VERSION="${TAG##*-v}"
+          DIR=$(find Admin-Hilfen Privat-Hilfen Sonstige -mindepth 1 -maxdepth 1 -type d -name "$TOOL" | head -1)
+          if [ -z "$DIR" ]; then echo "Kein Ordner '$TOOL' gefunden"; exit 1; fi
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+          echo "zip=${TOOL}-${VERSION}.zip" >> "$GITHUB_OUTPUT"
+
+      - name: ZIP bauen
+        run: |
+          cd "$(dirname '${{ steps.tool.outputs.dir }}')"
+          zip -r "$GITHUB_WORKSPACE/${{ steps.tool.outputs.zip }}" "$(basename '${{ steps.tool.outputs.dir }}')" -x '*/.gitignore'
+
+      - name: Release veröffentlichen
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.tool.outputs.zip }}
+          generate_release_notes: true

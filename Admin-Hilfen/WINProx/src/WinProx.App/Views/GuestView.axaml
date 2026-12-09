@@ -1,0 +1,166 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WinProx.App.ViewModels"
+             xmlns:c="using:WinProx.App.Controls"
+             x:Class="WinProx.App.Views.GuestView"
+             x:DataType="vm:GuestViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,6">
+      <TextBlock Classes="h1" Text="{Binding Header}"/>
+      <Border CornerRadius="4" Padding="6,2" VerticalAlignment="Center" Background="#2E7D32" IsVisible="{Binding IsRunning}">
+        <TextBlock Text="läuft" Foreground="White"/>
+      </Border>
+      <Border CornerRadius="4" Padding="6,2" VerticalAlignment="Center" Background="#616161" IsVisible="{Binding !IsRunning}">
+        <TextBlock Text="{Binding Status}" Foreground="White"/>
+      </Border>
+      <TextBlock Text="{Binding LockText, StringFormat='🔒 {0}'}" IsVisible="{Binding LockText, Converter={x:Static ObjectConverters.IsNotNull}}" VerticalAlignment="Center"/>
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="80" VerticalAlignment="Center"/>
+    </StackPanel>
+
+    <WrapPanel DockPanel.Dock="Top">
+      <Button Classes="accent" Content="▶ Starten" Command="{Binding StartCommand}" IsEnabled="{Binding !IsRunning}"/>
+      <Button Content="⏻ Herunterfahren" Command="{Binding ShutdownCommand}" IsEnabled="{Binding IsRunning}"/>
+      <Button Content="⟲ Neustart" Command="{Binding RebootCommand}" IsEnabled="{Binding IsRunning}"/>
+      <Button Classes="danger" Content="■ Stopp" Command="{Binding StopCommand}" IsEnabled="{Binding !IsStopped}"/>
+      <Button Content="⏸ Pausieren" Command="{Binding SuspendCommand}" IsVisible="{Binding IsVm}" IsEnabled="{Binding IsRunning}"/>
+      <Button Content="⏵ Fortsetzen" Command="{Binding ResumeCommand}" IsVisible="{Binding IsVm}"/>
+      <Button Content="🖵 Konsole" Command="{Binding OpenConsoleCommand}"/>
+      <Button Content="Klonen" Command="{Binding CloneCommand}"/>
+      <Button Content="Migrieren" Command="{Binding MigrateCommand}"/>
+      <Button Content="In Vorlage umwandeln" Command="{Binding ConvertToTemplateCommand}" IsEnabled="{Binding IsStopped}"/>
+      <Button Classes="danger" Content="Löschen" Command="{Binding DeleteCommand}" IsEnabled="{Binding IsStopped}"/>
+    </WrapPanel>
+
+    <TabControl>
+      <TabItem Header="Übersicht">
+        <ScrollViewer>
+          <StackPanel>
+            <Border Classes="card">
+              <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
+                <TextBlock Text="Typ"/>
+                <TextBlock Grid.Column="1" Text="{Binding TypeText}"/>
+                <TextBlock Grid.Row="1" Text="Node"/>
+                <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Node}"/>
+                <TextBlock Grid.Row="2" Text="CPU"/>
+                <StackPanel Grid.Row="2" Grid.Column="1"><TextBlock Text="{Binding CpuText}"/><ProgressBar Value="{Binding CpuFraction}" Maximum="1" Height="6"/></StackPanel>
+                <TextBlock Grid.Row="3" Text="Arbeitsspeicher"/>
+                <StackPanel Grid.Row="3" Grid.Column="1"><TextBlock Text="{Binding MemText}"/><ProgressBar Value="{Binding MemFraction}" Maximum="1" Height="6"/></StackPanel>
+                <TextBlock Grid.Row="4" Text="Disk"/>
+                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding DiskText}"/>
+                <TextBlock Grid.Row="5" Text="Laufzeit"/>
+                <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding UptimeText}"/>
+                <TextBlock Grid.Row="6" Text="Tags"/>
+                <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding Tags}"/>
+              </Grid>
+            </Border>
+            <Grid ColumnDefinitions="*,12,*">
+              <StackPanel>
+                <TextBlock Classes="h2" Text="CPU (letzte Stunde)"/>
+                <c:Sparkline Values="{Binding CpuHistory}" Height="110" Stroke="DodgerBlue"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Classes="h2" Text="RAM (letzte Stunde)"/>
+                <c:Sparkline Values="{Binding MemHistory}" Height="110" Stroke="MediumSeaGreen"/>
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="Hardware &amp; Optionen">
+        <DockPanel>
+          <ScrollViewer DockPanel.Dock="Right" Width="330" Margin="10,0,0,0">
+            <StackPanel>
+              <Border Classes="card">
+                <StackPanel Spacing="6">
+                  <TextBlock Classes="h2" Text="Grundeinstellungen" Margin="0"/>
+                  <TextBox Text="{Binding EditName}" Watermark="Name / Hostname"/>
+                  <Grid ColumnDefinitions="110,*"><TextBlock Classes="label" Text="RAM (MiB)"/><NumericUpDown Grid.Column="1" Value="{Binding EditMemory}" Minimum="16" Increment="256" FormatString="0"/></Grid>
+                  <Grid ColumnDefinitions="110,*"><TextBlock Classes="label" Text="CPU-Kerne"/><NumericUpDown Grid.Column="1" Value="{Binding EditCores}" Minimum="1" Maximum="512" FormatString="0"/></Grid>
+                  <CheckBox Content="Beim Booten des Hosts starten" IsChecked="{Binding EditOnBoot}"/>
+                  <TextBox Text="{Binding EditDescription}" Watermark="Notizen" AcceptsReturn="True" Height="70" TextWrapping="Wrap"/>
+                  <Button Classes="accent" Content="Speichern" Command="{Binding SaveConfigCommand}"/>
+                </StackPanel>
+              </Border>
+              <Border Classes="card">
+                <StackPanel Spacing="6">
+                  <TextBlock Classes="h2" Text="Beliebige Option setzen" Margin="0"/>
+                  <TextBlock Classes="muted" TextWrapping="Wrap" FontSize="12"
+                             Text="Wie im Hardware-Dialog der Weboberfläche, z. B. net1 = virtio,bridge=vmbr0 · scsi1 = local-lvm:32 · cpu = host"/>
+                  <TextBox Text="{Binding OptionKey}" Watermark="Schlüssel"/>
+                  <TextBox Text="{Binding OptionValue}" Watermark="Wert"/>
+                  <StackPanel Orientation="Horizontal">
+                    <Button Content="Setzen" Command="{Binding SetOptionCommand}"/>
+                    <Button Classes="danger" Content="Entfernen" Command="{Binding RemoveOptionCommand}"/>
+                  </StackPanel>
+                  <Button Content="ISO einlegen/auswerfen" Command="{Binding ChangeIsoCommand}" IsVisible="{Binding IsVm}"/>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+          <DataGrid ItemsSource="{Binding Config}" SelectedItem="{Binding SelectedConfig}">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Schlüssel" Binding="{ReflectionBinding Key}" Width="150"/>
+              <DataGridTextColumn Header="Wert" Binding="{ReflectionBinding Value}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </TabItem>
+
+      <TabItem Header="Snapshots">
+        <DockPanel>
+          <Border DockPanel.Dock="Right" Classes="card" Width="300" Margin="10,0,0,0" VerticalAlignment="Top">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="h2" Text="Neuer Snapshot" Margin="0"/>
+              <TextBox Text="{Binding NewSnapshotName}" Watermark="Name (z. B. vor_update)"/>
+              <TextBox Text="{Binding NewSnapshotDescription}" Watermark="Beschreibung"/>
+              <CheckBox Content="RAM mitsichern" IsChecked="{Binding NewSnapshotRam}" IsVisible="{Binding IsVm}"/>
+              <Button Classes="accent" Content="Snapshot erstellen" Command="{Binding CreateSnapshotCommand}"/>
+            </StackPanel>
+          </Border>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+            <Button Content="Zurücksetzen (Rollback)" Command="{Binding RollbackSnapshotCommand}"/>
+            <Button Classes="danger" Content="Löschen" Command="{Binding DeleteSnapshotCommand}"/>
+          </StackPanel>
+          <DataGrid ItemsSource="{Binding Snapshots}" SelectedItem="{Binding SelectedSnapshot}">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Name" Binding="{ReflectionBinding Name}" Width="180"/>
+              <DataGridTextColumn Header="Erstellt" Binding="{ReflectionBinding Created, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}" Width="150"/>
+              <DataGridTextColumn Header="Eltern" Binding="{ReflectionBinding Parent}" Width="150"/>
+              <DataGridTextColumn Header="RAM" Binding="{ReflectionBinding Vmstate}" Width="60"/>
+              <DataGridTextColumn Header="Beschreibung" Binding="{ReflectionBinding Description}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </TabItem>
+
+      <TabItem Header="Backup">
+        <DockPanel>
+          <Border DockPanel.Dock="Right" Classes="card" Width="300" Margin="10,0,0,0" VerticalAlignment="Top">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="h2" Text="Jetzt sichern" Margin="0"/>
+              <ComboBox ItemsSource="{Binding BackupStorages}" SelectedItem="{Binding BackupStorage}" PlaceholderText="Ziel-Storage" HorizontalAlignment="Stretch"/>
+              <Grid ColumnDefinitions="110,*"><TextBlock Classes="label" Text="Modus"/><ComboBox Grid.Column="1" ItemsSource="{Binding BackupModes}" SelectedItem="{Binding BackupMode}" HorizontalAlignment="Stretch"/></Grid>
+              <Grid ColumnDefinitions="110,*"><TextBlock Classes="label" Text="Kompression"/><ComboBox Grid.Column="1" ItemsSource="{Binding CompressionModes}" SelectedItem="{Binding BackupCompress}" HorizontalAlignment="Stretch"/></Grid>
+              <TextBox Text="{Binding BackupNotes}" Watermark="Notiz"/>
+              <Button Classes="accent" Content="Backup starten" Command="{Binding BackupNowCommand}"/>
+            </StackPanel>
+          </Border>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+            <Button Content="⟳" Command="{Binding LoadBackupsListCommand}"/>
+            <Button Content="Wiederherstellen" Command="{Binding RestoreBackupCommand}"/>
+            <Button Classes="danger" Content="Löschen" Command="{Binding DeleteBackupCommand}"/>
+          </StackPanel>
+          <DataGrid ItemsSource="{Binding Backups}" SelectedItem="{Binding SelectedBackup}">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Datei" Binding="{ReflectionBinding FileName}" Width="*"/>
+              <DataGridTextColumn Header="Erstellt" Binding="{ReflectionBinding Created, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}" Width="150"/>
+              <DataGridTextColumn Header="Größe" Binding="{ReflectionBinding SizeText}" Width="110"/>
+              <DataGridTextColumn Header="Notiz" Binding="{ReflectionBinding Notes}" Width="200"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</UserControl>

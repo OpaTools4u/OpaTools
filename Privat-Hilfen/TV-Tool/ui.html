@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TV-Tool</title>
+<style>
+:root{--bg:#f4f5f8;--side:#fff;--card:#fff;--text:#1d2330;--muted:#667085;--line:#e4e7ec;--accent:#3b5bdb;--hoch:#d92d20;--mittel:#dc6803;--info:#1570ef;--ok:#079455;--hover:#f0f2f7}
+@media (prefers-color-scheme:dark){:root{--bg:#111318;--side:#171a21;--card:#1b1f27;--text:#e6e8ec;--muted:#98a2b3;--line:#2c323d;--accent:#7c93f5;--hover:#222733}}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;font:14px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);display:flex}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:6px 12px}
+button:hover{background:var(--hover)}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.danger{color:var(--hoch)}button:disabled{opacity:.5;cursor:default}
+button.small{padding:3px 9px;font-size:12.5px}
+input{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)}
+aside{width:260px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column}
+aside h1{font-size:17px;margin:0;padding:18px 18px 12px}
+#tvlist{flex:1;overflow:auto;padding:0 8px}
+.tv{display:flex;gap:10px;align-items:center;padding:10px;border-radius:10px;cursor:pointer;margin-bottom:2px}
+.tv:hover{background:var(--hover)}.tv.sel{background:var(--hover);outline:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:#98a2b3}
+.dot.online{background:var(--ok)}.dot.unauthorized{background:var(--mittel)}.dot.offline{background:var(--hoch)}
+.tv .n{font-weight:600}.tv .s{font-size:12px;color:var(--muted)}
+.addbox{padding:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+main{flex:1;overflow:auto}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 26px 60px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h2{margin:0;font-size:22px}.muted{color:var(--muted)}
+.tabs{display:flex;gap:4px;margin:18px 0 16px;border-bottom:1px solid var(--line)}
+.tabs button{border:none;border-bottom:2px solid transparent;border-radius:0;background:none;padding:8px 14px;color:var(--muted)}
+.tabs button.on{color:var(--text);border-color:var(--accent);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.k{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.v{font-size:18px;font-weight:600;margin-top:2px}
+.rec{border-left:4px solid var(--info);margin-bottom:10px;display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.rec.hoch{border-left-color:var(--hoch)}.rec.mittel{border-left-color:var(--mittel)}
+.badge{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:99px;color:#fff;background:var(--info);margin-right:6px;white-space:nowrap}
+.badge.hoch{background:var(--hoch)}.badge.mittel{background:var(--mittel)}.badge.keep{background:#475467}.badge.caution{background:var(--mittel)}
+.badge.removable{background:var(--ok)}.badge.usage{background:var(--info)}
+.tablewrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:auto}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{position:sticky;top:0;background:var(--card);font-size:11.5px;color:var(--muted);text-transform:uppercase;z-index:1}
+code{font-size:12px;color:var(--muted)}tr.off td{opacity:.55}tr.off td:last-child{opacity:1}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;align-items:center}
+.filters button.on{background:var(--text);color:var(--bg)}
+.empty{padding:60px 20px;text-align:center;color:var(--muted)}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#toast{position:fixed;right:20px;bottom:20px;max-width:420px;padding:12px 16px;border-radius:10px;background:var(--text);color:var(--bg);box-shadow:0 6px 24px rgba(0,0,0,.2);display:none;z-index:9}
+#toast.err{background:var(--hoch);color:#fff}
+.banner{padding:10px 14px;border-radius:10px;margin-bottom:14px;background:var(--hover);border:1px solid var(--line)}
+.banner.err{border-color:var(--hoch)}
+td.actions{white-space:nowrap;text-align:right;width:1%}@media (max-width:1300px){.col-src,.col-note{display:none}}td code{overflow-wrap:anywhere}td:first-child{overflow-wrap:anywhere;min-width:190px}td.ver{max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}td.note{min-width:150px}td.actions>div{display:inline-flex;gap:6px}td.nw{white-space:nowrap}
+</style>
+</head>
+<body>
+<aside>
+  <h1>📺 TV-Tool</h1>
+  <div id="tvlist"></div>
+  <div class="addbox">
+    <input id="newName" placeholder="Name, z. B. Schlafzimmer">
+    <input id="newHost" placeholder="IP-Adresse, z. B. 192.168.178.30">
+    <button onclick="addTv()">+ TV hinzufügen</button>
+    <div style="display:flex;gap:6px;margin-top:4px"><button class="small" style="flex:1" onclick="window.open('/anleitung.pdf')">📖 Anleitung</button><button class="small" onclick="window.open('/lizenz.txt')">Lizenz</button></div>
+    <div class="muted" id="ver" style="font-size:11.5px;text-align:center"></div>
+  </div>
+</aside>
+<main><div class="wrap" id="view"><div class="empty">TV links auswählen.</div></div></main>
+<div id="toast"></div>
+
+<script>
+const CAT = {keep:"System (behalten)",caution:"Vorsicht",removable:"Entfernbar",usage:"Je nach Nutzung"};
+let tvs = [], sel = localStorage.getItem("tv") || null, tab = "overview", detail = null, filter = "all", query = "";
+let autoMin = 15, autoTriggered = {}, lastScanSeen = {}, docMode = false;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const human = n => { if (!n) return ""; const u=["B","KB","MB","GB"]; let i=0; while(n>=1024&&i<3){n/=1024;i++} return (i<2?n.toFixed(0):n.toFixed(1))+" "+u[i]; };
+const fmtTime = t => t ? new Date(t).toLocaleString("de-DE",{dateStyle:"short",timeStyle:"short"}) : "noch nie";
+const day = s => !s ? "" : s.startsWith("2009-01-01") ? "Werk" : new Date(s.slice(0,10)).toLocaleDateString("de-DE");
+
+async function api(path, body) {
+  const r = await fetch(path, body ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)} : {});
+  return r.json();
+}
+function toast(msg, err) { const t=$("#toast"); t.textContent=msg; t.className=err?"err":""; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display="none", 5000); }
+
+// ------------------------------------------------------------ state polling
+async function refreshState() {
+  try {
+    const s = await api("/api/state");
+    tvs = s.tvs; autoMin = s.autoRescanMin;
+    if (docMode === "welcome") { tvs = []; sel = null; setup.adb = null; setup.status = {adb: {state: "idle"}}; }
+    if (docMode) tvs.forEach(t => Object.assign(t, {status: "online", error: null, msg: "verbunden", scanning: false}));
+    if (!sel && tvs.length) sel = tvs[0].name;
+    renderList();
+    const tv = cur();
+    if (tv) {
+      // Daten nachladen, wenn ein neuer Scan fertig ist
+      if (tv.lastScan !== lastScanSeen[tv.name]) { lastScanSeen[tv.name] = tv.lastScan; await loadDetail(); }
+      // automatisch einlesen, wenn kein/alter Scan und TV erreichbar
+      const old = !tv.lastScan || (Date.now() - new Date(tv.lastScan)) > autoMin*60000;
+      if (old && !docMode && tv.status === "online" && !tv.scanning && !autoTriggered[tv.name]) { autoTriggered[tv.name] = true; scan(); }
+      renderHeader();
+    } else if (!$("#welcome") && !tvs.length) renderView();
+  } catch (e) { $("#view").innerHTML = '<div class="empty">Verbindung zum TV-Tool verloren. Bitte die App neu starten.</div>'; }
+  setTimeout(refreshState, tvs.some(t => t.scanning) ? 1500 : 5000);
+}
+const cur = () => tvs.find(t => t.name === sel);
+
+function statusText(t) {
+  if (t.scanning) return '<span class="spinner"></span>wird eingelesen …';
+  return {online:"verbunden",unauthorized:"am TV bestätigen",offline:"nicht erreichbar",unknown:"wird geprüft …"}[t.status] || t.status;
+}
+function renderList() {
+  $("#tvlist").innerHTML = tvs.map(t => `
+    <div class="tv ${t.name===sel?"sel":""}" onclick="select('${esc(t.name)}')">
+      <div class="dot ${t.status}"></div>
+      <div><div class="n">${esc(t.name)}</div><div class="s">${esc(t.host)} · ${statusText(t)}</div></div>
+    </div>`).join("") || '<div class="empty" style="padding:20px">Noch kein TV angelegt.</div>';
+}
+async function select(name) { sel = name; localStorage.setItem("tv", name); detail = null; tab = "overview"; filter = "all"; renderList(); renderView(); await loadDetail(); }
+
+async function loadDetail() {
+  if (!sel) return;
+  detail = await api("/api/tv?name=" + encodeURIComponent(sel));
+  if ($("#content") && ["install","nextcloud","log","settings"].includes(tab)) renderHeader(); else renderView();
+}
+
+// --------------------------------------------------------------------- views
+function renderView() {
+  const tv = cur();
+  if (!tv) { $("#view").innerHTML = setupHtml() + (tvs.length ? '<div class="empty">TV links auswählen.</div>' : `
+    <div class="card" id="welcome" style="max-width:720px;margin:30px auto">
+      <h2 style="margin-top:0">Willkommen im TV-Tool</h2>
+      <p>So verbindest du deinen ersten Android-TV:</p>
+      <ol style="line-height:1.8">
+        <li>Am TV: <b>Einstellungen › Geräteeinstellungen › Info</b>, dort 7× auf <b>Build</b> drücken. Die Entwickleroptionen sind jetzt freigeschaltet.</li>
+        <li>Am TV: <b>Einstellungen › Geräteeinstellungen › Entwickleroptionen</b>: <b>USB-Debugging</b> einschalten (bei manchen Geräten zusätzlich „Netzwerk-Debugging“ / „ADB über Netzwerk“).</li>
+        <li>Die IP-Adresse des TVs findest du unter <b>Einstellungen › Netzwerk & Internet</b> beim verbundenen Netzwerk.</li>
+        <li>Links unten Name und IP-Adresse eintragen und <b>+ TV hinzufügen</b> klicken.</li>
+        <li>Am TV erscheint die Frage „USB-Debugging zulassen?“: Haken bei <b>„Immer zulassen“</b> setzen und bestätigen.</li>
+      </ol>
+      <p class="muted">Ausführliche Hilfe: <a href="#" onclick="window.open('/anleitung.pdf');return false">Bedienungsanleitung (PDF)</a></p>
+    </div>`); return; }
+  $("#view").innerHTML = setupHtml() + `<header id="hdr"></header><div id="banner"></div>
+    <div class="tabs">${[["overview","Übersicht"],["updates","Updates"],["apps","Apps"],["install","Installieren"],["nextcloud","Nextcloud"],["changes","Änderungen"],["log","Protokoll"],["settings","Gerät"]]
+      .map(([k,l]) => `<button class="${tab===k?"on":""}" onclick="setTab('${k}')">${l}</button>`).join("")}</div>
+    <div id="content"></div>`;
+  renderHeader(); renderContent();
+}
+function setTab(t) { tab = t; renderView(); }
+
+function renderHeader() {
+  const tv = cur(); if (!tv || !$("#hdr")) return;
+  const p = detail?.data?.props || {};
+  const model = [p["ro.product.manufacturer"], p["ro.product.model"]].filter(Boolean).join(" ");
+  $("#hdr").innerHTML = `<div><h2>${esc(tv.name)}</h2><div class="muted">${esc(model || tv.host)} · ${esc(tv.host)} · zuletzt eingelesen: ${fmtTime(tv.lastScan)}</div></div>
+    <div style="display:flex;gap:8px"><button onclick="act({action:'mirror'})" title="TV-Bild auf dem PC anzeigen und mit Maus/Tastatur bedienen">🖥️ Bildschirm steuern</button><button onclick="checkTv()">Verbindung prüfen</button>
+    <button class="primary" onclick="scan()" ${tv.scanning?"disabled":""}>${tv.scanning?'<span class="spinner"></span>Liest ein …':"Neu einlesen"}</button></div>`;
+  let b = "";
+  if (tv.error) b = `<div class="banner err">Einlesen fehlgeschlagen: ${esc(tv.error)}</div>`;
+  else if (tv.status === "unauthorized") b = `<div class="banner err">Der TV fragt nach einer Freigabe. Bitte am TV „USB-Debugging zulassen“ bestätigen (Haken bei „immer zulassen“), dann „Verbindung prüfen“.</div>`;
+  else if (tv.status === "offline") b = `<div class="banner err">${esc(tv.msg)}</div>`;
+  $("#banner").innerHTML = b;
+}
+
+function renderContent() {
+  const c = $("#content"); if (!c) return;
+  if (tab === "log") return renderLog(c);
+  if (tab === "settings") return renderSettings(c);
+  if (tab === "install") return renderInstall(c);
+  if (tab === "nextcloud") return renderNc(c);
+  if (!detail) { c.innerHTML = '<div class="empty"><span class="spinner"></span>Lade …</div>'; return; }
+  if (detail.empty) { c.innerHTML = '<div class="empty">Für diesen TV gibt es noch keine Daten. Sobald er erreichbar ist, wird er automatisch eingelesen.</div>'; return; }
+  ({overview:renderOverview, updates:renderUpdates, apps:renderApps, changes:renderChanges})[tab](c);
+}
+
+function renderOverview(c) {
+  const {data:d, res:r} = detail, p = d.props;
+  const cards = [
+    ["Android", `${p["ro.build.version.release"]||"?"} (SDK ${p["ro.build.version.sdk"]||"?"})`],
+    ["Sicherheitspatch", p["ro.build.version.security_patch"] ? new Date(p["ro.build.version.security_patch"]).toLocaleDateString("de-DE") : "?"],
+    ["Speicher frei", `${human(d.disk.data_free)} von ${human(d.disk.data_total)}`],
+    ["RAM frei", `${human(d.mem.available)} von ${human(d.mem.total)}`],
+    ["Apps", `${r.user_apps.length} eigene · ${r.apps.length - r.user_apps.length} System`],
+    ["Laufzeit", `${(d.uptime_s/86400).toFixed(1)} Tage`],
+  ];
+  c.innerHTML = `<div class="grid">${cards.map(([k,v]) => `<div class="card"><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>
+    <h3>Empfehlungen</h3>
+    ${r.recs.map((x,i) => `<div class="card rec ${x.level}"><div><span class="badge ${x.level}">${x.level}</span><b>${esc(x.title)}</b><div>${esc(x.text)}</div></div>
+      ${x.action ? `<button class="small" onclick="recAction(${i})">${esc(x.action.label)}</button>` : ""}</div>`).join("") || '<div class="card">Alles im grünen Bereich.</div>'}
+    ${r.heavy.length ? `<h3>Größte RAM-Verbraucher gerade</h3><div class="tablewrap"><table>${r.heavy.map(h => `<tr><td><code>${esc(h.process)}</code></td><td>${human(h.bytes)}</td></tr>`).join("")}</table></div>` : ""}`;
+}
+function recAction(i) {
+  const a = detail.res.recs[i].action;
+  if (a.id === "goto") { tab = a.tab; filter = a.filter || "all"; renderView(); }
+  else if (a.id === "anim") act({action:"anim", value:a.value}, "Animationen auf 0.5x stellen?");
+}
+
+function appName(a) { return `${esc(a.label || a.package)}<br><code>${esc(a.package)}</code>`; }
+
+function renderUpdates(c) {
+  const u = detail.res.updates;
+  c.innerHTML = `<p class="muted">Ob im Play Store tatsächlich eine neue Version wartet, lässt sich per ADB nicht abfragen. Hier stehen Apps, die auf Werksstand sind oder lange kein Update bekommen haben. „Im Play Store öffnen“ zeigt die App direkt auf dem TV, dort kann man dann aktualisieren.</p>` +
+    (u.length ? `<div class="tablewrap"><table><thead><tr><th>Stufe</th><th>App</th><th>Version</th><th>Letztes Update</th><th>Hinweis</th><th></th></tr></thead><tbody>
+    ${u.map(a => `<tr><td><span class="badge ${a.level}">${a.level}</span></td><td>${appName(a)}</td><td>${esc(a.versionName)}</td><td>${day(a.lastUpdate)}</td><td>${esc(a.reason)}</td>
+      <td class="actions"><div><button class="small" onclick="act({action:'store',pkg:'${a.package}'})">Im Play Store öffnen</button></div></td></tr>`).join("")}</tbody></table></div>`
+    : '<div class="card">Keine Auffälligkeiten.</div>');
+}
+
+function renderApps(c) {
+  const apps = detail.res.apps;
+  const counts = {all:apps.length, user:apps.filter(a=>!a.system).length, removed:apps.filter(a=>!a.installed).length};
+  Object.keys(CAT).forEach(k => counts[k] = apps.filter(a => a.category===k).length);
+  const fl = [["all","Alle"],["user","Selbst installiert"],["removable","Entfernbar"],["usage","Je nach Nutzung"],["caution","Vorsicht"],["keep","System"],["removed","Entfernt"]];
+  c.innerHTML = `<div class="filters">${fl.map(([k,l]) => `<button class="small ${filter===k?"on":""}" onclick="filter='${k}';renderContent()">${l} (${counts[k]||0})</button>`).join("")}
+    <input id="q" placeholder="Suchen …" value="${esc(query)}" oninput="query=this.value;drawAppRows()" style="margin-left:auto;min-width:220px"></div>
+    <div class="tablewrap"><table><thead><tr><th>App</th><th>Einstufung</th><th>Version</th><th>Aktualisiert</th><th>Größe</th><th class="col-src">Quelle</th><th class="col-note">Hinweis</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>`;
+  drawAppRows();
+}
+function drawAppRows() {
+  const q = query.toLowerCase();
+  const rows = detail.res.apps.filter(a =>
+    (filter==="all" || (filter==="user" && !a.system) || (filter==="removed" && !a.installed) || a.category===filter) &&
+    (!q || (a.package + " " + a.label).toLowerCase().includes(q)));
+  $("#rows").innerHTML = rows.map(a => {
+    const src = a.system ? "System" + (a.updatedSystem ? " (aktualisiert)" : "") : a.installer === "com.android.vending" ? "Play Store" : (a.installer || "manuell (APK)");
+    const st = !a.installed ? " · <b>entfernt</b>" : a.disabled ? " · <b>deaktiviert</b>" : "";
+    let btn = "";
+    if (!a.installed) btn = `<button class="small" onclick="act({action:'restore',pkg:'${a.package}'},'${esc(a.label||a.package)} wiederherstellen?')">Wiederherstellen</button>`;
+    else {
+      if (a.installer === "com.android.vending" || a.updatedSystem) btn += `<button class="small" onclick="act({action:'store',pkg:'${a.package}'})">Play Store</button>`;
+      if (a.category !== "keep") btn += `<button class="small danger" onclick="act({action:'remove',pkg:'${a.package}'},'${esc(a.label||a.package)} vom TV entfernen?\\n\\nDie App wird nur für den Nutzer entfernt und lässt sich jederzeit wiederherstellen.')">Entfernen</button>`;
+    }
+    return `<tr class="${a.installed && !a.disabled ? "" : "off"}" title="${esc([src, a.note].filter(Boolean).join(" · "))}"><td>${appName(a)}${st}</td><td><span class="badge ${a.category}">${CAT[a.category]||a.category}</span></td>
+      <td class="ver" title="${esc(a.versionName)}">${esc(a.versionName)}</td><td class="nw">${day(a.lastUpdate)}</td><td class="nw">${human(a.size)}</td><td class="col-src">${esc(src)}</td><td class="note col-note">${esc(a.note)}</td><td class="actions"><div>${btn}</div></td></tr>`;
+  }).join("") || '<tr><td colspan="8" class="muted">Keine Treffer.</td></tr>';
+}
+
+function renderChanges(c) {
+  const ch = detail.res.changes;
+  c.innerHTML = !detail.res.previous_time ? '<div class="card">Erst ab dem zweiten Einlesen gibt es einen Vergleich.</div>' :
+    `<p class="muted">Vergleich mit dem Stand vom ${fmtTime(detail.res.previous_time)}.</p>` +
+    (ch.length ? `<div class="tablewrap"><table>${ch.map(([k,n,i]) => `<tr><td>${esc(k)}</td><td><code>${esc(n)}</code></td><td>${esc(i)}</td></tr>`).join("")}</table></div>` : '<div class="card">Keine Änderungen.</div>');
+}
+
+async function renderLog(c) {
+  const rows = await api("/api/log?name=" + encodeURIComponent(sel));
+  c.innerHTML = rows.length ? `<div class="tablewrap"><table><thead><tr><th>Zeit</th><th>Aktion</th><th>Paket / Wert</th><th>Ergebnis</th><th></th></tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${fmtTime(r.time)}</td><td>${esc(r.action)}</td><td><code>${esc(r.detail)}</code></td><td>${esc(r.result)}</td>
+      <td class="actions"><div>${r.action==="entfernt" ? `<button class="small" onclick="act({action:'restore',pkg:'${esc(r.detail)}'},'${esc(r.detail)} wiederherstellen?')">Wiederherstellen</button>` : ""}</div></td></tr>`).join("")}</tbody></table></div>`
+    : '<div class="card">Noch keine Aktionen für diesen TV.</div>';
+}
+
+function renderSettings(c) {
+  const tv = cur();
+  c.innerHTML = `<div class="card" style="max-width:520px">
+    <div class="k">IP-Adresse</div><div style="display:flex;gap:8px;margin:6px 0 16px"><input id="host" value="${esc(tv.host)}" style="flex:1"><button onclick="saveHost()">Speichern</button></div>
+    <div class="k">Animationen</div><div style="display:flex;gap:8px;margin:6px 0 16px">
+      <button onclick="act({action:'anim',value:'0.5'},'Animationen auf 0.5x?')">0.5x (flotter)</button>
+      <button onclick="act({action:'anim',value:'1.0'},'Animationen auf Standard?')">1x (Standard)</button></div>
+    <div class="k">TV entfernen</div><div style="margin-top:6px"><button class="danger" onclick="delTv()">„${esc(tv.name)}“ aus der Liste löschen</button>
+    <div class="muted" style="margin-top:4px">Löscht nur den Eintrag im Tool, am TV ändert sich nichts.</div></div></div>`;
+}
+
+// ---------------------------------------------------------------- install
+let fdQuery = "", fdResult = null, jobTimer = null;
+function renderInstall(c) {
+  c.innerHTML = `
+    <div id="jobs"></div>
+    <h3 style="margin-top:0">Apps aus F-Droid</h3>
+    <p class="muted" style="margin-top:-6px">F-Droid ist ein Katalog für Open-Source-Apps. Die APK wird auf den PC geladen, per Prüfsumme kontrolliert und dann auf den TV installiert. Solche Apps aktualisieren sich nicht von selbst, Updates gibt es hier über denselben Button.</p>
+    <div class="filters"><input id="fdq" placeholder="z. B. Nextcloud, VLC, Kodi …" value="${esc(fdQuery)}" style="flex:1;min-width:260px" onkeydown="if(event.key==='Enter')fdSearch()">
+      <button class="primary" onclick="fdSearch()">Suchen</button><span id="fdstatus" class="muted"></span></div>
+    <div id="fdres"></div>
+    <h3>Play Store auf dem TV</h3>
+    <div class="card"><div class="muted" style="margin-bottom:8px">Öffnet die Suche (oder mit Paketname direkt die App-Seite) im Play Store auf dem Fernseher. Dort mit der Fernbedienung „Installieren“ drücken. Updates laufen dann automatisch über den Play Store.</div>
+      <div style="display:flex;gap:8px"><input id="psq" placeholder="App-Name oder Paketname" style="flex:1" onkeydown="if(event.key==='Enter')psSearch()"><button onclick="psSearch()">Auf dem TV öffnen</button></div></div>
+    <h3>Eigene APK-Datei vom PC</h3>
+    <div class="card"><div class="muted" style="margin-bottom:8px">Nur Dateien aus vertrauenswürdigen Quellen verwenden (z. B. direkt von der Hersteller-Webseite oder GitHub-Releases).</div>
+      <div style="display:flex;gap:8px;align-items:center"><input type="file" id="apkfile" accept=".apk" style="flex:1"><button onclick="uploadApk()">Auf TV installieren</button></div></div>`;
+  if (fdResult) drawFd(); else if (docMode && fdQuery) fdSearch();
+  fdStatus();
+  pollJobs();
+}
+async function fdStatus() {
+  const s = await api("/api/fdroid/status");
+  const el = $("#fdstatus"); if (!el) return;
+  el.innerHTML = s.state === "loading" ? `<span class="spinner"></span>${esc(s.msg)}` : esc(s.msg);
+  if (s.state === "loading" || s.state === "idle") setTimeout(fdStatus, 1500);
+}
+async function fdSearch() {
+  fdQuery = $("#fdq").value.trim(); if (!fdQuery) return;
+  $("#fdres").innerHTML = '<div class="muted"><span class="spinner"></span>Suche …</div>';
+  fdResult = await api(`/api/fdroid/search?name=${encodeURIComponent(sel)}&q=${encodeURIComponent(fdQuery)}`);
+  if (fdResult.status.state !== "ready" && !fdResult.hits.length) { fdStatus(); setTimeout(() => tab==="install" && fdSearch(), 3000); }
+  drawFd();
+}
+function drawFd() {
+  const el = $("#fdres"); if (!el) return;
+  const r = fdResult;
+  if (!r.hits.length) { el.innerHTML = `<div class="card muted">${r.status.state!=="ready" ? "Katalog wird noch geladen …" : "Nichts gefunden."}</div>`; return; }
+  el.innerHTML = `<div class="tablewrap"><table><tbody>${r.hits.map((h,i) => {
+    const v = h.version, inst = h.installed;
+    let info = v ? `Version ${esc(v.vn)} · ${human(v.size)}${v.beta ? " · Beta" : ""}` : `<span style="color:var(--hoch)">passt nicht zu diesem TV (Android-Version/Prozessor)</span>`;
+    if (v && h.latest && h.latest.vn !== v.vn) info += ` <span class="muted">(neueste ${esc(h.latest.vn)} ist Beta oder passt nicht)</span>`;
+    if (v && v.anti.length) info += ` <span class="badge mittel" title="F-Droid-Hinweise (Anti-Features)">${esc(v.anti.join(", "))}</span>`;
+    const fromPlay = inst && inst.installer === "com.android.vending";
+    let instTxt = inst ? `<div><b>Installiert:</b> ${esc(inst.versionName)}${fromPlay ? " aus dem Play Store. Die F-Droid-Version lässt sich nicht darüber installieren." : ""}</div>` : "";
+    const btnLabel = !inst ? "Installieren" : (v && Number(v.vc) > Number(inst.versionCode) ? "Aktualisieren" : "Neu installieren");
+    return `<tr><td style="width:56px;min-width:56px">${h.icon ? `<img src="${esc(h.icon)}" width="44" height="44" style="border-radius:10px" loading="lazy" onerror="this.style.display='none'">` : ""}</td>
+      <td><b>${esc(h.name)}</b> <code>${esc(h.package)}</code><div>${esc(h.summary)}</div><div class="muted" style="font-size:12.5px">${info}</div>${instTxt}</td>
+      <td class="actions"><div>${h.web ? `<button class="small" onclick="window.open('${esc(h.web)}')">Webseite</button>` : ""}
+      <button class="small primary" ${!v || fromPlay ? "disabled" : ""} onclick="fdInstall(${i})">${btnLabel}</button></div></td></tr>`;
+  }).join("")}</tbody></table></div>`;
+}
+async function fdInstall(i) {
+  const h = fdResult.hits[i];
+  if (!confirm(`${h.name} ${h.version.vn} (${human(h.version.size)}) aus F-Droid herunterladen und auf „${sel}“ installieren?`)) return;
+  const r = await api("/api/install/fdroid", {name: sel, pkg: h.package});
+  if (!r.ok) return toast(r.msg, true);
+  pollJobs();
+}
+function psSearch() { const q = $("#psq").value.trim(); if (q) act({action:"storesearch", query:q}); }
+async function uploadApk() {
+  const f = $("#apkfile").files[0]; if (!f) return toast("Bitte erst eine APK-Datei wählen.", true);
+  if (!confirm(`${f.name} (${human(f.size)}) auf „${sel}“ installieren?`)) return;
+  toast("Übertrage Datei …");
+  const r = await fetch(`/api/install/upload?name=${encodeURIComponent(sel)}&filename=${encodeURIComponent(f.name)}`, {method:"POST", body:f}).then(r => r.json());
+  if (!r.ok) return toast(r.msg, true);
+  pollJobs();
+}
+async function pollJobs() {
+  clearTimeout(jobTimer);
+  const el = $("#jobs"); if (!el || !["install","nextcloud"].includes(tab)) return;
+  const js = (await api("/api/jobs")).filter(j => j.tv === sel);
+  el.innerHTML = js.length ? `<div class="card" style="margin-bottom:16px"><div class="k" style="margin-bottom:6px">Installationen</div>${js.slice(0,5).map(j =>
+    `<div style="margin:4px 0">${j.state==="running" ? '<span class="spinner"></span>' : j.state==="done" ? "✅ " : "❌ "}<b>${esc(j.title)}</b> – ${esc(j.msg)}</div>`).join("")}</div>` : "";
+  if (js.some(j => j.state === "running")) jobTimer = setTimeout(pollJobs, 1200);
+}
+
+// --------------------------------------------------------------- nextcloud
+const NCTYPES = {pictures:"Bilder", video:"Videos", music:"Musik"};
+let ncCfg = null, ncSel = {}, ncTree = {}, ncOpen = {}, ncEdit = null;
+async function renderNc(c) {
+  c.innerHTML = `<div id="jobs"></div><div id="nc"><div class="muted"><span class="spinner"></span>Lade …</div></div>`;
+  ncCfg = await api("/api/nc");
+  ncCfg.accounts.forEach(a => { if (!ncSel[a.id]) ncSel[a.id] = a.folders.map(f => ({...f})); });
+  drawNc(); pollJobs();
+}
+function drawNc() {
+  const el = $("#nc"); if (!el) return;
+  const accs = ncCfg.accounts;
+  const total = accs.reduce((n,a) => n + (a.folders||[]).length, 0);
+  el.innerHTML = `
+    <p class="muted" style="margin-top:0">Hier wählst du Nextcloud-Ordner aus, die in Kodi als Quellen erscheinen (Bilder, Videos oder Musik). „Einrichten“ schreibt sie direkt in Kodi auf dem TV. Vorher wird die bisherige Kodi-Konfiguration gesichert. Für die Anmeldung am besten ein <b>App-Passwort</b> verwenden (Nextcloud: Persönliche Einstellungen › Sicherheit › „Neues App-Passwort erstellen“).</p>
+    ${accs.map(a => drawAccount(a)).join("")}
+    ${ncEdit === "" ? drawAccountForm() : `<button onclick="ncEdit='';drawNc()">+ Nextcloud-Konto hinzufügen</button>`}
+    <div class="card" style="margin-top:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+      <div style="flex:1;min-width:240px"><b>In Kodi einrichten</b><div class="muted">${total} gespeicherte Ordner werden auf „${esc(sel)}“ eingerichtet. Alte Nextcloud-Einträge in Kodi werden dabei ersetzt.</div>
+        <label style="display:block;margin-top:6px"><input type="checkbox" id="ncstart" checked> Kodi danach starten</label></div>
+      <button class="primary" ${total ? "" : "disabled"} onclick="ncApply()">Auf „${esc(sel)}“ einrichten</button>
+      <button ${total ? "" : "disabled"} onclick="ncApplyAll()">Auf allen erreichbaren TVs</button>
+      <button onclick="ncRestore()" title="Kodi-Quellen vom letzten Einrichten zurückholen">Backup zurückholen</button>
+    </div>`;
+}
+function drawAccount(a) {
+  const s = ncSel[a.id] || [];
+  const dirty = JSON.stringify(s) !== JSON.stringify(a.folders);
+  return `<div class="card" style="margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>${esc(a.userId)}</b> <span class="muted">auf ${esc(a.url)}</span></div>
+      <div style="display:flex;gap:6px"><button class="small" onclick="ncEdit='${a.id}';drawNc()">Zugang ändern</button><button class="small danger" onclick="ncDelete('${a.id}')">Entfernen</button></div></div>
+    ${ncEdit === a.id ? drawAccountForm(a) : ""}
+    <div style="display:grid;grid-template-columns:minmax(260px,1fr) minmax(320px,1.3fr);gap:16px;margin-top:12px">
+      <div><div class="k" style="margin-bottom:6px">Ordner in der Nextcloud</div><div class="tablewrap" style="max-height:380px;padding:6px 4px">${drawTree(a, "", 0)}</div></div>
+      <div><div class="k" style="margin-bottom:6px">Ausgewählt für Kodi (${s.length})</div>
+        ${s.length ? `<div class="tablewrap"><table><thead><tr><th>Ordner</th><th>Name in Kodi</th><th>Art</th><th></th></tr></thead><tbody>
+        ${s.map((f,i) => `<tr><td><code>/${esc(f.path)}</code></td>
+          <td><input value="${esc(f.name)}" style="width:100%" onchange="ncSel['${a.id}'][${i}].name=this.value;drawNc()"></td>
+          <td><select onchange="ncSel['${a.id}'][${i}].type=this.value;drawNc()" style="font:inherit;padding:5px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text)">
+            ${Object.entries(NCTYPES).map(([k,l]) => `<option value="${k}" ${f.type===k?"selected":""}>${l}</option>`).join("")}</select></td>
+          <td class="actions"><div><button class="small" onclick="ncSel['${a.id}'].splice(${i},1);drawNc()">✕</button></div></td></tr>`).join("")}</tbody></table></div>`
+        : '<div class="muted">Links bei einem Ordner auf „+ Bilder“ oder „+ Videos“ klicken.</div>'}
+        <div style="margin-top:8px;display:flex;gap:8px;align-items:center"><button class="primary small" ${dirty ? "" : "disabled"} onclick="ncSave('${a.id}')">Auswahl speichern</button>${dirty ? '<span class="muted">nicht gespeichert</span>' : ""}</div>
+      </div></div></div>`;
+}
+function drawTree(a, path, depth) {
+  const key = a.id + "|" + path;
+  const kids = ncTree[key];
+  if (kids === undefined || kids === null) { if (kids === undefined) loadTree(a, path); return '<div class="muted" style="padding:4px 8px"><span class="spinner"></span>lade …</div>'; }
+  if (kids.error) return `<div style="padding:4px 8px;color:var(--hoch)">${esc(kids.error)}</div>`;
+  if (!kids.length) return depth ? "" : '<div class="muted" style="padding:4px 8px">Keine Ordner.</div>';
+  return kids.map(f => {
+    const k2 = a.id + "|" + f.path, open = ncOpen[k2], ek = enc(k2), ep = enc(f.path);
+    const chosen = (ncSel[a.id]||[]).filter(s => s.path === f.path).map(s => NCTYPES[s.type]);
+    return `<div style="padding:3px 6px 3px ${8 + depth*18}px;display:flex;gap:6px;align-items:center">
+      <span style="cursor:pointer;width:16px;color:var(--muted)" onclick="ncToggle('${ek}')">${open ? "▾" : "▸"}</span>
+      <span style="flex:1;cursor:pointer" onclick="ncToggle('${ek}')">📁 ${esc(f.name)} ${chosen.length ? `<span class="badge removable">${chosen.join(", ")}</span>` : ""}</span>
+      <button class="small" onclick="ncAdd('${a.id}','${ep}','pictures')">+ Bilder</button>
+      <button class="small" onclick="ncAdd('${a.id}','${ep}','video')">+ Videos</button></div>
+      ${open ? drawTree(a, f.path, depth + 1) : ""}`;
+  }).join("");
+}
+async function loadTree(a, path) {
+  const key = a.id + "|" + path;
+  if (ncTree[key] === null) return;
+  ncTree[key] = null;
+  const r = await api(`/api/nc/folders?id=${a.id}&path=${encodeURIComponent(path)}`);
+  ncTree[key] = r.ok ? r.folders : {error: r.msg};
+  drawNc();
+}
+const enc = s => encodeURIComponent(s).replace(/'/g, "%27");
+function ncToggle(k) { k = decodeURIComponent(k); ncOpen[k] = !ncOpen[k]; drawNc(); }
+function ncAdd(id, path, type) {
+  path = decodeURIComponent(path);
+  const s = ncSel[id];
+  if (s.some(f => f.path === path && f.type === type)) return toast("Schon ausgewählt.");
+  s.push({path, name: path.split("/").pop() || "Nextcloud", type}); drawNc();
+}
+function drawAccountForm(a) {
+  return `<div class="card" style="margin:12px 0;max-width:560px"><div class="k">${a ? "Zugang ändern" : "Neues Nextcloud-Konto"}</div>
+    <div style="display:grid;gap:8px;margin-top:8px">
+      <input id="ncurl" placeholder="Adresse, z. B. https://cloud.example.de" value="${esc(a ? a.url : "")}">
+      <input id="ncuser" placeholder="Benutzername" value="${esc(a ? a.user : "")}">
+      <input id="ncpw" type="password" placeholder="${a ? "App-Passwort (leer lassen = unverändert)" : "App-Passwort"}" autocomplete="new-password">
+      <div style="display:flex;gap:8px"><button class="primary" onclick="ncSaveAccount(${a ? `'${a.id}'` : "null"})">Verbinden & speichern</button><button onclick="ncEdit=null;drawNc()">Abbrechen</button></div>
+      <div class="muted" style="font-size:12.5px">Das Passwort wird nur auf diesem PC gespeichert (mit Windows verschlüsselt) und beim Einrichten in die Kodi-Konfiguration des TVs geschrieben.</div></div></div>`;
+}
+async function ncSaveAccount(id) {
+  toast("Prüfe Anmeldung …");
+  const r = await api("/api/nc/account", {id, url: $("#ncurl").value, user: $("#ncuser").value, password: $("#ncpw").value});
+  toast(r.msg, !r.ok); if (!r.ok) return;
+  ncEdit = null; delete ncSel[r.id]; Object.keys(ncTree).filter(k => k.startsWith(r.id + "|")).forEach(k => delete ncTree[k]);
+  renderNc($("#content"));
+}
+async function ncSave(id) { const r = await api("/api/nc/folders/set", {id, folders: ncSel[id]}); toast(r.msg, !r.ok); ncCfg = await api("/api/nc"); ncSel[id] = ncCfg.accounts.find(a => a.id === id).folders.map(f => ({...f})); drawNc(); }
+async function ncDelete(id) { if (!confirm("Dieses Nextcloud-Konto aus dem Tool entfernen?")) return; const r = await api("/api/nc/delete", {id}); toast(r.msg, !r.ok); delete ncSel[id]; renderNc($("#content")); }
+function ncUnsaved() { return ncCfg.accounts.some(a => JSON.stringify(ncSel[a.id]) !== JSON.stringify(a.folders)); }
+async function ncApply(name = sel) {
+  if (ncUnsaved() && !confirm("Es gibt nicht gespeicherte Änderungen an der Auswahl. Trotzdem mit dem gespeicherten Stand einrichten?")) return;
+  const r = await api("/api/nc/apply", {name, start: $("#ncstart").checked});
+  if (!r.ok) return toast(r.msg, true); pollJobs();
+}
+async function ncApplyAll() {
+  const on = tvs.filter(t => t.status === "online");
+  if (!on.length) return toast("Kein TV erreichbar.", true);
+  if (!confirm(`Auf ${on.map(t => t.name).join(", ")} einrichten?`)) return;
+  for (const t of on) await api("/api/nc/apply", {name: t.name, start: false});
+  toast("Gestartet – Fortschritt beim jeweiligen TV im Reiter Nextcloud."); pollJobs();
+}
+async function ncRestore() { if (!confirm(`Kodi-Quellen auf „${sel}“ auf den Stand vor dem letzten Einrichten zurücksetzen?`)) return; const r = await api("/api/nc/restore", {name: sel}); toast(r.msg, !r.ok); }
+
+// ------------------------------------------------------------------- actions
+async function scan() { const r = await api("/api/scan", {name: sel}); await refreshOnce(); if (!r.started) toast("Einlesen läuft bereits."); }
+async function refreshOnce() { const s = await api("/api/state"); tvs = s.tvs; renderList(); renderHeader(); }
+async function checkTv() { toast("Prüfe Verbindung …"); const r = await api("/api/check", {name: sel}); toast(r.msg, r.status !== "online"); await refreshOnce(); }
+async function act(body, confirmText) {
+  if (confirmText && !confirm(confirmText)) return;
+  toast("Wird ausgeführt …");
+  const r = await api("/api/action", {name: sel, ...body});
+  if (r.needScrcpy) {
+    if (!confirm("Für die Bildschirmsteuerung wird das kostenlose Programm scrcpy benötigt (ca. 11 MB).\n\nJetzt einmalig von der offiziellen GitHub-Seite laden? Die Datei wird per Prüfsumme kontrolliert.")) return;
+    await installTool("scrcpy");
+    if (setup.scrcpy) return act(body);
+    return;
+  }
+  toast(r.msg, !r.ok); await refreshOnce();
+}
+
+// ------------------------------------------------------------------ setup
+let setup = {adb: true, scrcpy: true, status: {}};
+async function loadSetup() {
+  setup = await api("/api/setup");
+  $("#ver").textContent = "TV-Tool " + setup.version;
+  if (!setup.adb) renderView();
+}
+function setupHtml() {
+  if (setup.adb) return "";
+  const s = setup.status?.adb || {};
+  return `<div class="card" style="border-left:4px solid var(--mittel);margin-bottom:16px">
+    <b>Einmalige Einrichtung nötig</b>
+    <div>Für die Verbindung zu den TVs braucht das Tool die <b>Android Platform-Tools</b> (adb) von Google. Sie werden einmalig direkt von Google geladen (ca. 8 MB) und die digitale Signatur wird geprüft.</div>
+    <div style="margin-top:10px">${s.state === "loading" ? `<span class="spinner"></span>${esc(s.msg)}` :
+      `<button class="primary" onclick="installTool('adb')">Platform-Tools jetzt laden</button> ${s.state === "error" ? `<span style="color:var(--hoch)">${esc(s.msg)}</span>` : ""}`}</div></div>`;
+}
+async function installTool(what) {
+  await api("/api/setup/install", {what});
+  for (;;) {
+    setup = await api("/api/setup");
+    const s = setup.status[what];
+    if (what === "adb") renderView(); else toast(s.msg || "Lade …");
+    if (s.state !== "loading" && !(s.state === "idle")) break;
+    await new Promise(r => setTimeout(r, 1000));
+  }
+  const s = setup.status[what];
+  toast(s.msg, s.state === "error");
+  if (what === "adb") renderView();
+}
+
+// Direktaufruf über die Adresse, z. B. #tv=Wohnzimmer&tab=apps
+(function () {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("tv")) sel = h.get("tv");
+  if (h.get("tab")) tab = h.get("tab");
+  if (h.get("filter")) filter = h.get("filter");
+  if (h.get("doc")) docMode = h.get("doc");  // nur fuer Bildschirmfotos der Anleitung
+  if (h.get("q")) fdQuery = h.get("q");
+})();
+async function addTv() {
+  const name = $("#newName").value.trim(), host = $("#newHost").value.trim();
+  const r = await api("/api/tvs/add", {name, host});
+  if (!r.ok) return toast(r.msg, true);
+  $("#newName").value = $("#newHost").value = "";
+  await refreshOnce(); select(name);
+  toast("TV angelegt. Beim ersten Verbinden am TV die Freigabe bestätigen.");
+}
+async function saveHost() { await api("/api/tvs/edit", {name: sel, host: $("#host").value}); toast("Gespeichert."); await refreshOnce(); renderView(); }
+async function delTv() { if (!confirm(`„${sel}“ aus der Liste löschen?`)) return; await api("/api/tvs/delete", {name: sel}); sel = null; localStorage.removeItem("tv"); detail = null; await refreshOnce(); renderView(); }
+
+loadSetup().then(refreshState);
+</script>
+</body>
+</html>

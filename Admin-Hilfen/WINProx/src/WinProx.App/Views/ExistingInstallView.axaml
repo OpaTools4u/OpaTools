@@ -1,0 +1,74 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WinProx.App.ViewModels"
+             xmlns:v="using:WinProx.App.Views"
+             x:Class="WinProx.App.Views.ExistingInstallView"
+             x:DataType="vm:ExistingInstallViewModel">
+  <DockPanel Margin="20,14">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+      <StackPanel>
+        <TextBlock Classes="h1" Text="🐧 Proxmox VE auf vorhandenem Debian installieren"/>
+        <TextBlock Classes="muted" TextWrapping="Wrap" Margin="0,4,0,0"
+                   Text="Macht aus einem laufenden Debian 13 (Rechner, Server oder VM) per SSH einen Proxmox-VE-9-Server – nach der offiziellen Anleitung. Damit lässt sich auch eine abgebrochene Installation fortsetzen."/>
+      </StackPanel>
+      <Button Grid.Column="1" Content="← Zurück zur Anmeldung" Command="{Binding CancelCommand}" IsVisible="{Binding !IsRunning}" VerticalAlignment="Top"/>
+    </Grid>
+
+    <Grid ColumnDefinitions="440,16,*">
+      <ScrollViewer>
+        <StackPanel>
+          <Border Classes="card" IsEnabled="{Binding CanEdit}">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="h2" Text="SSH-Zugang" Margin="0"/>
+              <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="8">
+                <TextBlock Classes="label" Text="Host / IP"/>
+                <TextBox Grid.Column="1" Text="{Binding Host}" Watermark="z. B. 192.168.1.50"/>
+                <TextBlock Grid.Row="1" Classes="label" Text="SSH-Port"/>
+                <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding SshPort}" Minimum="1" Maximum="65535" FormatString="0"/>
+                <TextBlock Grid.Row="2" Classes="label" Text="Benutzer"/>
+                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding User}" Watermark="root oder Benutzer mit sudo"/>
+                <TextBlock Grid.Row="3" Classes="label" Text="Passwort"/>
+                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Password}" PasswordChar="•" Watermark="SSH- und sudo-Passwort"/>
+                <TextBlock Grid.Row="4" Classes="label" Text="Schlüssel (optional)"/>
+                <Grid Grid.Row="4" Grid.Column="1" ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                  <TextBox Text="{Binding KeyPath}" Watermark="privater SSH-Schlüssel"/>
+                  <Button Grid.Column="1" Content="…" Command="{Binding BrowseKeyCommand}" Margin="0"/>
+                </Grid>
+              </Grid>
+              <Button Content="🔍 Verbindung und System prüfen" Command="{Binding CheckCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="card" IsVisible="{Binding CheckSummary, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <SelectableTextBlock Text="{Binding CheckSummary}" TextWrapping="Wrap" FontSize="12"/>
+          </Border>
+
+          <Border Classes="card" IsEnabled="{Binding CanEdit}">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="h2" Text="Proxmox-Einstellungen" Margin="0"/>
+              <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+                <TextBlock Grid.Row="2" Classes="label" Text="Proxmox-Sprache"/>
+                <ComboBox Grid.Row="2" Grid.Column="1" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" HorizontalAlignment="Stretch"/>
+                <TextBlock Classes="label" Text="Hostname"/>
+                <TextBox Grid.Column="1" Text="{Binding Hostname}" Watermark="leer = bisherigen behalten"/>
+                <TextBlock Grid.Row="1" Classes="label" Text="Domain"/>
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Domain}" Watermark="z. B. home.lan"/>
+              </Grid>
+              <CheckBox IsChecked="{Binding GuestDhcp}" Content="DHCP-Server für VMs und Container einrichten"/>
+              <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="28,0,0,0"
+                         Text="Nur in einem eigenen Netz ohne DHCP vom Router (z. B. im WinProx-NAT-Netz 10.77.0.x). Im Heimnetz ausgeschaltet lassen – dort verteilt der Router die Adressen."/>
+              <CheckBox Content="Passwort im Verbindungsprofil speichern (DPAPI)" IsChecked="{Binding SavePassword}" IsEnabled="{Binding CanSavePassword}"/>
+            </StackPanel>
+          </Border>
+
+          <Button Classes="accent" Content="▶ Installation starten" Command="{Binding StartCommand}" IsEnabled="{Binding CanStart}"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="0,10" FontSize="15"/>
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0"
+                     Text="Zuerst „prüfen“. Ist eine Installation abgebrochen (z. B. die Hyper-V-VM aus Version 0.3), einfach erneut prüfen und starten – sie wird fortgesetzt."/>
+        </StackPanel>
+      </ScrollViewer>
+
+      <v:InstallProgressPanel Grid.Column="2"/>
+    </Grid>
+  </DockPanel>
+</UserControl>

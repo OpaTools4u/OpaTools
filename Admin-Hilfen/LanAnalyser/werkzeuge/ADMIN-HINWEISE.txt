@@ -1,0 +1,17 @@
+LanAnalyser - Hinweise nur fuer den Urheber (NICHT weitergeben)
+================================================================
+
+Der Ordner "werkzeuge" gehoert NICHT in die Weitergabe.
+
+GERAETE FREISCHALTEN
+- Der Nutzer schickt seine Geraete-ID (LA-XXXX-XXXX-XXXX-XX).
+- "Lizenz-Generator.html" oeffnen, ID eintragen, Schluessel erzeugen, zurueckschicken.
+- Das geheime Kennwort im Generator muss exakt dem SECRET in app\lananalyser\license.py entsprechen.
+- Alternativ: Geraete-ID fest in APPROVED in license.py eintragen.
+- Wird SECRET geaendert, werden alle bisher ausgestellten Schluessel ungueltig
+  (auch der eigene). Danach neu freischalten.
+
+WEITERGABE-ZIP
+- "Weitergabe-ZIP erstellen.cmd" doppelklicken. Es baut LanAnalyser-Weitergabe.zip im Hauptordner neu:
+  leere Version mit Bedienungsanleitung (PDF), ohne app\data, app\.venv, backups, werkzeuge und app\README.md.
+- Nach jeder Programmaenderung einmal ausfuehren, damit die ZIP aktuell ist.

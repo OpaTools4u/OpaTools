@@ -1,0 +1,41 @@
+# Laufzeitdaten, Logs, Caches
+logs/
+*.log
+cache/
+backups/
+_backup/
+_tmp/
+__pycache__/
+*.pyc
+.venv/
+*.db
+*.db-shm
+*.db-wal
+*.pid
+
+# Build-Ausgaben
+bin/
+obj/
+build/
+.gradle/
+.kotlin/
+local.properties
+.vs/
+.idea/
+
+# Fertige Pakete (gehören in Releases, nicht ins Repo)
+*.zip
+*.iso
+
+# Private Daten und Zugänge
+keys/
+secret.key
+servers.json
+settings.json
+vms.json
+devices.json
+nextcloud.json
+SKILL.md
+CLAUDE.md
+.app-profile/
+Lizenz-Generator.html

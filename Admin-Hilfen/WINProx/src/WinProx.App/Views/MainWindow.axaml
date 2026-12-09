@@ -1,0 +1,18 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:WinProx.App.ViewModels"
+        xmlns:v="using:WinProx.App.Views"
+        x:Class="WinProx.App.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="WinProx – Proxmox VE Verwaltung   (c) R.Hecker"
+        Width="1400" Height="900" MinWidth="1000" MinHeight="650"
+        WindowStartupLocation="CenterScreen">
+  <Window.DataTemplates>
+    <DataTemplate DataType="vm:LoginViewModel"><v:LoginView/></DataTemplate>
+    <DataTemplate DataType="vm:SessionViewModel"><v:SessionView/></DataTemplate>
+    <DataTemplate DataType="vm:LabSetupViewModel"><v:LabSetupView/></DataTemplate>
+    <DataTemplate DataType="vm:ExistingInstallViewModel"><v:ExistingInstallView/></DataTemplate>
+    <DataTemplate DataType="vm:ImageLibraryViewModel"><v:ImageLibraryView/></DataTemplate>
+  </Window.DataTemplates>
+  <ContentControl Content="{Binding CurrentPage}"/>
+</Window>

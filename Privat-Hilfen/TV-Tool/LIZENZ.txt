@@ -1,0 +1,109 @@
+TV-Tool
+Nutzungsbedingungen (Lizenz)
+============================
+
+Version 1.0  -  Stand 17.11.2026
+Urheber / Copyright (c) 2026  Robert Hecker
+Kontakt: ferrokarr@gmail.com
+
+
+1. Urheberrecht
+---------------
+Dieses Programm ("TV-Tool", bestehend aus den Start-Dateien "TV-Tool starten.cmd"
+und TV-Tool.pyw, den Programm-, Skript- und Oberflaechendateien app.py,
+tvtool.py, fdroid.py, nextcloud.py, setup_tools.py, ui.html und knowledge.json
+sowie der Dokumentation "TV-Tool Anleitung.pdf" und README.md) wurde von
+Robert Hecker erstellt. Alle Rechte liegen beim Urheber.
+
+
+2. Was erlaubt ist
+------------------
+- Private und geschaeftliche Nutzung, kostenlos und ohne zeitliche Begrenzung.
+- Weitergabe an Dritte, solange sie unveraendert und vollstaendig erfolgt
+  (alle Dateien dieses Pakets zusammen, einschliesslich dieser Lizenz).
+- Anpassung des Programms fuer den eigenen Gebrauch, zum Beispiel Ergaenzungen
+  in der App-Einstufung (knowledge.json).
+
+
+3. Was nicht erlaubt ist
+------------------------
+- Verkauf des Programms oder Weitergabe gegen Entgelt.
+- Weitergabe unter einem anderen Namen oder ohne Nennung des Urhebers
+  (Robert Hecker).
+- Entfernen oder Veraendern dieser Lizenz- und Urheberangaben bei einer
+  Weitergabe.
+- Weitergabe veraenderter Fassungen an Dritte ohne deutlichen Hinweis,
+  dass es sich um eine veraenderte Fassung handelt, und ohne Nennung des
+  urspruenglichen Urhebers.
+
+
+4. Nur auf eigenen oder freigegebenen Geraeten
+----------------------------------------------
+TV-Tool verbindet sich per ADB (Android Debug Bridge) mit Android-TVs im
+lokalen Netzwerk. Es liest Geraete- und App-Daten aus und kann - jeweils nach
+Bestaetigung durch den Nutzer - Apps installieren, fuer den Nutzer entfernen
+oder wiederherstellen, Einstellungen aendern (z. B. Animationen), den
+Bildschirm uebertragen und fernsteuern sowie die Kodi-Konfiguration auf dem
+TV ueberschreiben.
+
+Die Nutzung ist nur auf Geraeten erlaubt, die dem Nutzer gehoeren oder fuer
+die er die Erlaubnis des Eigentuemers hat. Dafuer muessen am TV die
+Entwickleroptionen und das Debugging eingeschaltet sein; solange das Debugging
+aktiv ist, koennen auch andere Geraete im selben Netzwerk eine Verbindung
+anfragen (sie muessen am TV bestaetigt werden).
+
+Nextcloud-Zugangsdaten werden auf dem PC mit der Windows-Verschluesselung
+(DPAPI) gespeichert. Beim Einrichten werden sie in die Kodi-Konfiguration des
+TVs geschrieben, wo Kodi sie unverschluesselt ablegt. Es wird empfohlen,
+dafuer ein eigenes Nextcloud-App-Passwort und moeglichst ein eigenes Konto
+mit nur den freigegebenen Ordnern zu verwenden. Fuer den rechtmaessigen
+Umgang mit den Daten (z. B. nach DSGVO) ist der Nutzer selbst verantwortlich.
+
+
+5. Keine Gewaehrleistung / Haftungsausschluss
+---------------------------------------------
+Das Programm wird "wie besehen" ("as is") zur Verfuegung gestellt, ohne
+jede ausdrueckliche oder stillschweigende Gewaehrleistung, insbesondere
+nicht fuer Fehlerfreiheit, Vollstaendigkeit der Ergebnisse, Eignung fuer
+einen bestimmten Zweck oder Sicherheit.
+
+Die Einstufung von Apps ("System", "Entfernbar", "Vorsicht" usw.) und die
+Empfehlungen sind Hinweise ohne Gewaehr. Das Entfernen von Apps erfolgt nur
+fuer den Nutzer und laesst sich in der Regel ueber "Wiederherstellen" oder
+durch Zuruecksetzen des TVs rueckgaengig machen. Trotzdem koennen Aenderungen
+dazu fuehren, dass Funktionen des TVs nicht mehr wie gewohnt arbeiten.
+Ansprueche gegenueber dem TV-Hersteller (Garantie, Support) koennen durch
+Eingriffe ueber die Entwickleroptionen beruehrt werden.
+
+Die Nutzung erfolgt auf eigene Verantwortung und eigenes Risiko. Der Urheber
+haftet nicht fuer Schaeden, Datenverluste, Ausfaelle oder sonstige Folgen,
+die aus der Nutzung oder Nichtnutzbarkeit des Programms entstehen, soweit
+gesetzlich zulaessig. Insbesondere ist der Nutzer selbst fuer regelmaessige
+Sicherungen seiner Daten verantwortlich.
+
+
+6. Fremde Bestandteile
+----------------------
+Die folgenden Programme und Daten sind nicht Teil dieses Pakets. Sie werden
+bei Bedarf direkt von der jeweiligen Quelle geladen und unterliegen ihren
+eigenen Lizenzen und Nutzungsbedingungen:
+
+- Python (Python Software Foundation), muss auf dem PC installiert sein.
+- Android SDK Platform-Tools (adb) von Google LLC, geladen von
+  dl.google.com; es gelten die Lizenzbedingungen von Google.
+- scrcpy von Genymobile (Apache License 2.0), geladen von GitHub.
+- Der F-Droid-Katalog und die daraus installierten Apps (f-droid.org);
+  jede App unterliegt ihrer eigenen Lizenz.
+- Apps, die ueber den Google Play Store oder als eigene APK-Datei
+  installiert werden, unterliegen den Bedingungen ihrer Anbieter.
+- Fuer das Programmfenster wird der auf dem PC installierte Microsoft Edge
+  verwendet.
+
+Android, Google Play und Google TV sind Marken der Google LLC. Kodi ist eine
+Marke der Kodi Foundation, Nextcloud eine Marke der Nextcloud GmbH, Xiaomi
+eine Marke der Xiaomi Inc. TV-Tool steht in keiner Verbindung zu diesen oder
+anderen genannten Herstellern.
+
+
+Mit der Nutzung des Programms erklaerst du dich mit diesen Bedingungen
+einverstanden.

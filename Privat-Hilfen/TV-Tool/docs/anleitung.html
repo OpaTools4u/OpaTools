@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>TV-Tool – Bedienungsanleitung</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+* { box-sizing: border-box; }
+body { font: 10.5pt/1.55 "Segoe UI", system-ui, sans-serif; color: #1d2330; margin: 0; }
+h1 { font-size: 30pt; margin: 0 0 6pt; letter-spacing: -0.5pt; }
+h2 { font-size: 17pt; margin: 0 0 10pt; padding-bottom: 5pt; border-bottom: 2px solid #3b5bdb; page-break-after: avoid; }
+h3 { font-size: 12.5pt; margin: 16pt 0 6pt; page-break-after: avoid; }
+p { margin: 0 0 7pt; }
+ul, ol { margin: 0 0 8pt; padding-left: 18pt; }
+li { margin-bottom: 3pt; }
+section { page-break-before: always; }
+.cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; }
+.cover .sub { font-size: 15pt; color: #475467; margin-bottom: 30pt; }
+.cover .meta { color: #667085; font-size: 10pt; margin-top: auto; }
+.cover .logo { font-size: 54pt; margin-bottom: 10pt; }
+.toc { columns: 1; }
+.toc ol { padding-left: 16pt; font-size: 11pt; }
+.toc li { margin-bottom: 4pt; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 10pt; font-size: 9.8pt; page-break-inside: auto; }
+th, td { text-align: left; vertical-align: top; padding: 5pt 7pt; border-bottom: 1px solid #e4e7ec; }
+th { background: #f4f5f8; font-size: 9pt; text-transform: uppercase; letter-spacing: .3pt; color: #475467; }
+tr { page-break-inside: avoid; }
+td:first-child { font-weight: 600; white-space: nowrap; }
+.feat td:first-child { width: 34%; white-space: normal; }
+figure { margin: 8pt 0 12pt; page-break-inside: avoid; }
+figure img { width: 100%; border: 1px solid #d0d5dd; border-radius: 6pt; }
+figcaption { font-size: 9pt; color: #667085; margin-top: 3pt; }
+.box { border-left: 4px solid #3b5bdb; background: #f1f4fe; padding: 7pt 10pt; margin: 8pt 0 10pt; border-radius: 4pt; page-break-inside: avoid; }
+.warn { border-left-color: #dc6803; background: #fff6ec; }
+.danger { border-left-color: #d92d20; background: #fef1f0; }
+code, .k { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9.2pt; background: #f2f4f7; padding: 0 3pt; border-radius: 3pt; }
+.k { border: 1px solid #d0d5dd; background: #fff; }
+.b { display: inline-block; font-size: 8.5pt; font-weight: 600; color: #fff; padding: 0 6pt; border-radius: 8pt; }
+.b.hoch { background: #d92d20; } .b.mittel { background: #dc6803; } .b.info { background: #1570ef; }
+.b.keep { background: #475467; } .b.removable { background: #079455; } .b.usage { background: #1570ef; } .b.caution { background: #dc6803; }
+.dot { display: inline-block; width: 9pt; height: 9pt; border-radius: 50%; vertical-align: -1pt; }
+.small { font-size: 9pt; color: #667085; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="logo">📺</div>
+  <h1>TV-Tool</h1>
+  <div class="sub">Android-TVs im Heimnetz vom PC aus analysieren, aufräumen, aktualisieren und mit Nextcloud verbinden</div>
+  <p><b>Bedienungsanleitung</b> · Version 1.0</p>
+  <div class="meta">© 2026 Robert Hecker · Stand 17.11.2026<br>Es gelten die Nutzungsbedingungen in der Datei LIZENZ.txt.</div>
+</div>
+
+<section class="toc">
+  <h2>Inhalt</h2>
+  <ol>
+    <li>Funktionen im Überblick</li>
+    <li>Voraussetzungen</li>
+    <li>Installation und erster Start</li>
+    <li>Den TV vorbereiten und verbinden</li>
+    <li>Die Oberfläche</li>
+    <li>Übersicht und Empfehlungen</li>
+    <li>Updates</li>
+    <li>Apps verwalten und aufräumen</li>
+    <li>Apps installieren</li>
+    <li>Nextcloud in Kodi einrichten</li>
+    <li>Bildschirm steuern</li>
+    <li>Änderungen, Protokoll und Geräteeinstellungen</li>
+    <li>Dateien, Datenschutz und Weitergabe</li>
+    <li>Fehlerbehebung</li>
+    <li>Kommandozeile (für Fortgeschrittene)</li>
+    <li>Lizenz und fremde Bestandteile</li>
+  </ol>
+</section>
+
+<section>
+  <h2>1. Funktionen im Überblick</h2>
+  <p>Das TV-Tool ist ein Windows-Programm, das sich über das Heimnetz mit Android-TVs (auch Google-TV-Geräten und Streaming-Sticks mit Android) verbindet. Die Verbindung läuft über die Entwickler-Schnittstelle ADB, auf dem TV muss dafür keine App installiert werden. Mehrere Fernseher lassen sich zentral in einer Liste verwalten.</p>
+  <table class="feat">
+    <tr><th>Funktion</th><th>Was sie macht</th></tr>
+    <tr><td>Mehrere TVs verwalten</td><td>Alle Fernseher stehen links in einer Liste mit Verbindungsstatus. Neue TVs werden mit Name und IP-Adresse hinzugefügt.</td></tr>
+    <tr><td>Automatisches Einlesen</td><td>Beim Auswählen eines TVs wird der letzte Stand sofort angezeigt und, wenn er älter als 15 Minuten ist, automatisch neu eingelesen: Gerätedaten, Speicher, Arbeitsspeicher und alle installierten Apps.</td></tr>
+    <tr><td>Übersicht und Empfehlungen</td><td>Kennzahlen des Geräts (Android-Version, Sicherheitspatch, Speicher, RAM, Laufzeit) und konkrete Verbesserungsvorschläge nach Wichtigkeit, teils mit Knopf zum direkten Umsetzen.</td></tr>
+    <tr><td>Update-Prüfung</td><td>Zeigt Apps, die auf Werksstand sind oder lange kein Update bekommen haben, und öffnet auf Knopfdruck die passende Play-Store-Seite direkt auf dem TV.</td></tr>
+    <tr><td>App-Verwaltung</td><td>Alle Apps mit Version, Größe, Herkunft und einer Einstufung (System, Vorsicht, Entfernbar, Je nach Nutzung). Filter und Suche.</td></tr>
+    <tr><td>Aufräumen (reversibel)</td><td>Unnötige Apps wie Telemetrie-Dienste oder Demo-Modus lassen sich für den Nutzer entfernen und jederzeit wiederherstellen. Wichtige System-Apps sind gesperrt.</td></tr>
+    <tr><td>Apps installieren</td><td>Suche im Open-Source-Katalog F-Droid mit Download und Prüfsummen-Kontrolle, Play-Store-Suche auf dem TV oder Installation einer eigenen APK-Datei vom PC.</td></tr>
+    <tr><td>Nextcloud in Kodi</td><td>Ordner aus der eigenen Nextcloud auswählen und per Knopfdruck als Bilder-, Video- oder Musikquelle in Kodi auf einem oder allen TVs einrichten, mit automatischer Sicherung der alten Kodi-Einstellungen.</td></tr>
+    <tr><td>Bildschirm steuern</td><td>Zeigt das TV-Bild in einem Fenster auf dem PC. Mit Maus und Tastatur lässt sich der TV bedienen, Texte und Passwörter tippt man bequem am PC.</td></tr>
+    <tr><td>Einstellungen ändern</td><td>Animationen beschleunigen (0,5×) oder zurücksetzen, IP-Adresse eines TVs ändern.</td></tr>
+    <tr><td>Änderungen und Protokoll</td><td>Vergleich mit dem vorherigen Scan (neue, entfernte, aktualisierte Apps) und ein Protokoll aller Aktionen pro TV.</td></tr>
+    <tr><td>Einmalige Einrichtung</td><td>Die nötigen Hilfsprogramme (Android Platform-Tools von Google und scrcpy) lädt das Tool beim ersten Bedarf selbst und prüft sie.</td></tr>
+  </table>
+  <div class="box">Alle Aktionen, die etwas am TV verändern, fragen vorher nach und werden im Protokoll festgehalten.</div>
+</section>
+
+<section>
+  <h2>2. Voraussetzungen</h2>
+  <h3>PC</h3>
+  <ul>
+    <li>Windows 10 oder 11</li>
+    <li>Python 3.10 oder neuer (kostenlos von python.org; das Startprogramm bietet die Installation an)</li>
+    <li>Microsoft Edge (bei Windows vorinstalliert, wird als Programmfenster genutzt)</li>
+    <li>Internetzugang beim ersten Start (für die Platform-Tools) und für F-Droid-Suche, scrcpy und Nextcloud</li>
+  </ul>
+  <h3>Fernseher</h3>
+  <ul>
+    <li>Android TV oder Google TV (z. B. Xiaomi, Sony, Philips, TCL, Hisense, Nvidia Shield, Chromecast mit Google TV)</li>
+    <li>Im selben Netzwerk wie der PC (WLAN oder LAN)</li>
+    <li>Entwickleroptionen und Debugging eingeschaltet (siehe Kapitel 4)</li>
+  </ul>
+  <div class="box warn">Fire-TV-Geräte von Amazon funktionieren grundsätzlich auch, dort heißt die Option „ADB-Debugging“. Die App-Einstufung ist aber auf Android-TV-Geräte ausgelegt.</div>
+</section>
+
+<section>
+  <h2>3. Installation und erster Start</h2>
+  <ol>
+    <li>Die ZIP-Datei in einen Ordner deiner Wahl entpacken, zum Beispiel <code>Dokumente\TV-Tool</code>. Nicht direkt aus dem ZIP heraus starten.</li>
+    <li>Doppelklick auf <b>„TV-Tool starten.cmd“</b>.
+      <ul>
+        <li>Fehlt Python, fragt das Startprogramm, ob es Python automatisch (über winget) installieren soll. Danach die Datei noch einmal starten.</li>
+        <li>Beim ersten Start fragt es, ob eine <b>Desktop-Verknüpfung</b> angelegt werden soll. Danach startest du das Tool am einfachsten über diese Verknüpfung.</li>
+      </ul>
+    </li>
+    <li>Es öffnet sich das Programmfenster. Oben erscheint der Hinweis <b>„Einmalige Einrichtung nötig“</b>. Auf <b>„Platform-Tools jetzt laden“</b> klicken. Das Tool lädt die Android Platform-Tools (ca. 8 MB) direkt von Google und prüft die digitale Signatur.</li>
+  </ol>
+  <figure><img src="img/willkommen.png"><figcaption>Erster Start: Einrichtung der Platform-Tools und Kurzanleitung zum Verbinden</figcaption></figure>
+  <div class="box">Das Tool läuft komplett lokal auf deinem PC. Das Fenster ist eine lokale Seite (Adresse 127.0.0.1); es werden keine Daten an fremde Server geschickt, außer an die Dienste, die du selbst nutzt (F-Droid, Google Play auf dem TV, deine Nextcloud). Schließt du das Fenster, beendet sich das Tool.</div>
+</section>
+
+<section>
+  <h2>4. Den TV vorbereiten und verbinden</h2>
+  <h3>Entwickleroptionen freischalten</h3>
+  <ol>
+    <li>Am TV: <b>Einstellungen › Geräteeinstellungen › Info</b> (je nach Hersteller auch „System › Info“).</li>
+    <li>Den Eintrag <b>Build</b> auswählen und 7-mal hintereinander mit OK bestätigen, bis „Sie sind jetzt Entwickler“ erscheint.</li>
+  </ol>
+  <h3>Debugging einschalten</h3>
+  <ol>
+    <li><b>Einstellungen › Geräteeinstellungen › Entwickleroptionen</b> öffnen.</li>
+    <li><b>USB-Debugging</b> einschalten. Bei manchen Geräten gibt es zusätzlich „Netzwerk-Debugging“, „ADB über Netzwerk“ oder „Kabelloses Debugging“: auch dieses einschalten.</li>
+  </ol>
+  <h3>IP-Adresse herausfinden</h3>
+  <p>Unter <b>Einstellungen › Netzwerk &amp; Internet</b> das verbundene Netzwerk auswählen. Dort steht die IP-Adresse, z. B. <code>192.168.178.25</code>. Tipp: Im Router (z. B. FRITZ!Box) kann man festlegen, dass der TV immer dieselbe Adresse bekommt.</p>
+  <h3>Im Tool hinzufügen</h3>
+  <ol>
+    <li>Links unten einen <b>Namen</b> (z. B. „Wohnzimmer“) und die <b>IP-Adresse</b> eintragen, dann <b>„+ TV hinzufügen“</b>.</li>
+    <li>Am TV erscheint die Frage <b>„USB-Debugging zulassen?“</b>. Den Haken bei <b>„Von diesem Computer immer zulassen“</b> setzen und mit OK bestätigen.</li>
+    <li>Im Tool auf <b>„Verbindung prüfen“</b> klicken. Der Punkt neben dem TV wird grün, und der TV wird automatisch eingelesen.</li>
+  </ol>
+  <h3>Bedeutung der Statusfarben</h3>
+  <table>
+    <tr><th>Farbe</th><th>Bedeutung</th></tr>
+    <tr><td><span class="dot" style="background:#079455"></span> grün</td><td>verbunden, alles bereit</td></tr>
+    <tr><td><span class="dot" style="background:#dc6803"></span> orange</td><td>Der TV wartet auf die Freigabe. Die Abfrage am TV bestätigen.</td></tr>
+    <tr><td><span class="dot" style="background:#d92d20"></span> rot</td><td>nicht erreichbar: TV aus oder im Standby, Debugging aus, falsche IP-Adresse</td></tr>
+    <tr><td><span class="dot" style="background:#98a2b3"></span> grau</td><td>wird gerade geprüft</td></tr>
+  </table>
+  <div class="box warn">Viele TVs schalten das Netzwerk-Debugging nach einem Neustart oder im Tiefschlaf ab. Ist ein TV rot, obwohl er läuft, in den Entwickleroptionen kurz nachsehen und das Debugging wieder einschalten.</div>
+</section>
+
+<section>
+  <h2>5. Die Oberfläche</h2>
+  <figure><img src="img/uebersicht.png"><figcaption>Hauptfenster mit TV-Liste (links), Kopfzeile mit Aktionen und den Reitern</figcaption></figure>
+  <table>
+    <tr><th>Bereich</th><th>Inhalt</th></tr>
+    <tr><td>TV-Liste (links)</td><td>Alle angelegten TVs mit IP-Adresse und Status. Ein Klick wählt den TV aus. Unten: neuen TV hinzufügen, <b>📖 Anleitung</b> (diese Datei), <b>Lizenz</b> und die Versionsnummer.</td></tr>
+    <tr><td>Kopfzeile</td><td>Name, Modell, IP-Adresse und Zeitpunkt des letzten Einlesens. Knöpfe: <b>Bildschirm steuern</b>, <b>Verbindung prüfen</b>, <b>Neu einlesen</b>.</td></tr>
+    <tr><td>Reiter</td><td>Übersicht, Updates, Apps, Installieren, Nextcloud, Änderungen, Protokoll, Gerät</td></tr>
+    <tr><td>Hinweisleiste</td><td>Rote Leiste unter der Kopfzeile bei Verbindungsproblemen, mit Hinweis, was zu tun ist.</td></tr>
+  </table>
+  <p>Das Einlesen dauert je nach TV 20–60 Sekunden. In der Zwischenzeit kann man weiterarbeiten; die Anzeige aktualisiert sich von selbst.</p>
+</section>
+
+<section>
+  <h2>6. Übersicht und Empfehlungen</h2>
+  <p>Oben stehen die wichtigsten Kennzahlen: Android-Version, Stand des Sicherheitspatches, freier Speicher, freier Arbeitsspeicher, Anzahl der Apps und Laufzeit seit dem letzten Neustart.</p>
+  <p>Darunter folgen die <b>Empfehlungen</b>, sortiert nach Wichtigkeit:</p>
+  <table>
+    <tr><th>Stufe</th><th>Bedeutung</th></tr>
+    <tr><td><span class="b hoch">hoch</span></td><td>sollte zeitnah erledigt werden, z. B. stark veralteter Sicherheitspatch oder veraltete Google-Komponenten</td></tr>
+    <tr><td><span class="b mittel">mittel</span></td><td>lohnt sich, z. B. entfernbare Apps, wenig Arbeitsspeicher, Apps ohne Updates</td></tr>
+    <tr><td><span class="b info">info</span></td><td>Hinweis, z. B. große App-Zwischenspeicher, Animationsgeschwindigkeit</td></tr>
+  </table>
+  <p>Manche Empfehlungen haben einen Knopf rechts, z. B. <b>„Updates anzeigen“</b>, <b>„Liste anzeigen“</b> (springt zu den entfernbaren Apps) oder <b>„Auf 0.5x stellen“</b> (verkürzt die Animationen sofort).</p>
+  <p>Ganz unten zeigt die Übersicht die Prozesse, die gerade am meisten Arbeitsspeicher belegen.</p>
+  <div class="box">Ein neues Android kann nur der Hersteller per Systemupdate liefern. Ist der Sicherheitspatch sehr alt, ist es umso wichtiger, dass WebView und Google Play-Dienste aktuell sind, denn sie werden unabhängig vom System weiter aktualisiert.</div>
+</section>
+
+<section>
+  <h2>7. Updates</h2>
+  <figure><img src="img/updates.png"><figcaption>Reiter „Updates“</figcaption></figure>
+  <p>Der Reiter listet Apps mit Update-Hinweis:</p>
+  <ul>
+    <li><b>Werksversion, nie aktualisiert:</b> eine vorinstallierte Google-App, die noch nie aktualisiert wurde.</li>
+    <li><b>Seit X Tagen kein Update:</b> eine App aus dem Play Store, deren letztes Update mehr als 180 Tage zurückliegt.</li>
+    <li><b>Nicht aus dem Play Store:</b> eine manuell installierte App, die sich nicht automatisch aktualisiert.</li>
+  </ul>
+  <p>Mit <b>„Im Play Store öffnen“</b> erscheint die Seite der App direkt auf dem TV. Dort mit der Fernbedienung auf „Aktualisieren“ drücken.</p>
+  <div class="box warn">Ob im Play Store tatsächlich eine neuere Version bereitsteht, lässt sich per ADB nicht abfragen. Die Liste ist deshalb ein Hinweis, keine Garantie. Tipp: Im Play Store auf dem TV unter Profil › Einstellungen die automatische Aktualisierung einschalten.</div>
+</section>
+
+<section>
+  <h2>8. Apps verwalten und aufräumen</h2>
+  <figure><img src="img/apps.png"><figcaption>Reiter „Apps“, gefiltert auf entfernbare Apps</figcaption></figure>
+  <h3>Filter und Suche</h3>
+  <p>Oben lassen sich die Apps filtern: Alle, Selbst installiert, Entfernbar, Je nach Nutzung, Vorsicht, System und Entfernt. Das Suchfeld durchsucht Name und Paketname. Fährt man mit der Maus über eine Zeile, erscheinen Quelle und Hinweis auch bei schmalem Fenster; lange Versionsnummern werden beim Darüberfahren vollständig angezeigt.</p>
+  <h3>Einstufungen</h3>
+  <table>
+    <tr><th>Einstufung</th><th>Bedeutung</th></tr>
+    <tr><td><span class="b keep">System (behalten)</span></td><td>Bestandteil des Systems. Kann im Tool nicht entfernt werden.</td></tr>
+    <tr><td><span class="b caution">Vorsicht</span></td><td>Kann entfernt werden, aber dann fehlen evtl. Funktionen (z. B. Startseiten-Empfehlungen, Werksmenü).</td></tr>
+    <tr><td><span class="b removable">Entfernbar</span></td><td>Für den Betrieb nicht nötig: Telemetrie, Demo-Modus, Handbuch, ungenutzte Extras.</td></tr>
+    <tr><td><span class="b usage">Je nach Nutzung</span></td><td>Streaming- und Medien-Apps; behalten, wenn man sie nutzt.</td></tr>
+  </table>
+  <p>Die Einstufung stammt aus der Datei <code>knowledge.json</code> und kann dort ergänzt werden. Unbekannte System-Bausteine werden vorsichtshalber als „System“ eingestuft.</p>
+  <h3>Entfernen und Wiederherstellen</h3>
+  <ol>
+    <li>Bei der App auf <b>„Entfernen“</b> klicken und die Rückfrage bestätigen.</li>
+    <li>Die App wird nur <b>für den Nutzer</b> entfernt (<code>pm uninstall -k --user 0</code>). Sie bleibt im System erhalten und belegt keinen Platz im Startmenü mehr.</li>
+    <li>Zurückholen: Filter <b>„Entfernt“</b> wählen und <b>„Wiederherstellen“</b> klicken, oder im Reiter <b>Protokoll</b> beim Eintrag auf „Wiederherstellen“.</li>
+  </ol>
+  <div class="box">Spätestens ein Zurücksetzen des TVs auf Werkseinstellungen holt alle entfernten Apps zurück.</div>
+</section>
+
+<section>
+  <h2>9. Apps installieren</h2>
+  <figure><img src="img/installieren.png"><figcaption>Reiter „Installieren“ mit F-Droid-Suche</figcaption></figure>
+  <h3>Aus F-Droid</h3>
+  <p>F-Droid ist ein seriöser Katalog für Open-Source-Apps. Beim ersten Aufruf lädt das Tool den Katalog (ca. 70 MB, danach einmal täglich aktualisiert).</p>
+  <ol>
+    <li>Suchbegriff eingeben, z. B. „VLC“, und <b>Suchen</b> klicken.</li>
+    <li>Das Tool zeigt nur Versionen, die zur Android-Version und zum Prozessor des gewählten TVs passen. Passt keine, ist der Knopf grau und der Grund steht rot dabei.</li>
+    <li><b>„Installieren“</b> klicken und bestätigen. Die APK wird auf den PC geladen, per SHA-256-Prüfsumme kontrolliert und auf den TV gespielt. Der Fortschritt steht oben im Reiter.</li>
+  </ol>
+  <p>Ist eine App bereits aus dem Play Store installiert, kann die F-Droid-Version nicht darüber installiert werden (andere Signatur); der Knopf ist dann gesperrt. Apps aus F-Droid aktualisieren sich nicht automatisch, ein Update geht über denselben Knopf („Aktualisieren“).</p>
+  <h3>Über den Play Store</h3>
+  <p>Im Feld <b>„Play Store auf dem TV“</b> einen App-Namen oder einen Paketnamen eingeben und <b>„Auf dem TV öffnen“</b> klicken. Auf dem TV öffnet sich die Suche bzw. die App-Seite; dort mit der Fernbedienung auf „Installieren“ drücken. Solche Apps aktualisiert der Play Store automatisch.</p>
+  <h3>Eigene APK-Datei</h3>
+  <p>Eine <code>.apk</code>-Datei vom PC auswählen und <b>„Auf TV installieren“</b> klicken. Nur Dateien aus vertrauenswürdigen Quellen verwenden, z. B. direkt von der Hersteller-Webseite oder von GitHub-Releases.</p>
+  <h3>Mögliche Fehlermeldungen</h3>
+  <table>
+    <tr><th>Meldung</th><th>Bedeutung</th></tr>
+    <tr><td>andere Quelle / Signatur</td><td>Die App ist schon aus einer anderen Quelle installiert. Erst deinstallieren oder bei der bisherigen Quelle bleiben.</td></tr>
+    <tr><td>neuere Version installiert</td><td>Auf dem TV ist schon eine neuere Version.</td></tr>
+    <tr><td>passt nicht zum Prozessor</td><td>Die APK ist für eine andere Prozessor-Architektur gebaut.</td></tr>
+    <tr><td>neuere Android-Version nötig</td><td>Die App läuft auf diesem TV nicht.</td></tr>
+    <tr><td>Play Protect hat abgelehnt</td><td>Google Play Protect auf dem TV hat die Installation blockiert.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>10. Nextcloud in Kodi einrichten</h2>
+  <p>Mit dieser Funktion erscheinen Ordner aus deiner eigenen Nextcloud in Kodi als Quellen für Bilder, Videos oder Musik. Kodi muss auf dem TV installiert sein (kostenlos im Play Store, siehe Kapitel 9) und sollte einmal gestartet worden sein; sonst startet das Tool Kodi kurz selbst.</p>
+  <h3>App-Passwort in Nextcloud erstellen</h3>
+  <ol>
+    <li>Die Nextcloud im Browser öffnen und als der Benutzer anmelden, dessen Ordner auf dem TV erscheinen sollen.</li>
+    <li>Oben rechts auf das Profilbild › <b>Persönliche Einstellungen</b> › links <b>Sicherheit</b>.</li>
+    <li>Unten bei <b>Geräte &amp; Sitzungen</b> einen Namen wie „Kodi TV“ eintragen und <b>„Neues App-Passwort erstellen“</b> klicken.</li>
+    <li>Das angezeigte Passwort kopieren. Es wird nur einmal angezeigt.</li>
+  </ol>
+  <div class="box">Empfehlung: ein eigenes Nextcloud-Konto für die Fernseher anlegen (z. B. „fernseher“) und diesem nur die gewünschten Ordner freigeben. Freigegebene Ordner erscheinen in seiner Ordnerliste wie eigene.</div>
+  <h3>Konto im Tool anlegen</h3>
+  <ol>
+    <li>Reiter <b>Nextcloud</b> › <b>„+ Nextcloud-Konto hinzufügen“</b>.</li>
+    <li>Adresse der Nextcloud (z. B. <code>https://cloud.example.de</code>), Benutzername und App-Passwort eintragen, <b>„Verbinden &amp; speichern“</b>. Die Anmeldung wird sofort geprüft.</li>
+    <li>Mehrere Konten sind möglich.</li>
+  </ol>
+  <h3>Ordner auswählen</h3>
+  <ol>
+    <li>Links erscheinen die Ordner der Nextcloud; mit ▸ klappt man Unterordner auf.</li>
+    <li>Bei einem Ordner auf <b>„+ Bilder“</b> oder <b>„+ Videos“</b> klicken. Er erscheint rechts in der Liste „Ausgewählt für Kodi“.</li>
+    <li>Rechts lassen sich der <b>Name in Kodi</b> und die <b>Art</b> (Bilder, Videos, Musik) ändern oder ein Ordner mit ✕ entfernen.</li>
+    <li><b>„Auswahl speichern“</b> klicken.</li>
+  </ol>
+  <h3>Einrichten</h3>
+  <ol>
+    <li>Unten <b>„Auf ‚TV-Name‘ einrichten“</b> klicken, oder <b>„Auf allen erreichbaren TVs“</b>.</li>
+    <li>Das Tool beendet Kodi, sichert die bisherige Kodi-Konfiguration, ersetzt alle alten Einträge zu dieser Nextcloud und schreibt die neuen Quellen. Mit dem Haken „Kodi danach starten“ startet Kodi anschließend auf dem TV.</li>
+    <li>In Kodi stehen die Ordner unter <b>Bilder</b> bzw. <b>Videos › Dateien</b>.</li>
+  </ol>
+  <p><b>„Backup zurückholen“</b> stellt die Kodi-Quellen vom Stand vor dem letzten Einrichten wieder her.</p>
+  <div class="box warn">Das Passwort wird auf dem PC mit der Windows-Verschlüsselung gespeichert. Kodi selbst legt es auf dem TV aber unverschlüsselt ab. Deshalb ein App-Passwort verwenden, das man in Nextcloud jederzeit einzeln widerrufen kann.</div>
+</section>
+
+<section>
+  <h2>11. Bildschirm steuern</h2>
+  <p>Der Knopf <b>„🖥️ Bildschirm steuern“</b> in der Kopfzeile öffnet ein Fenster mit dem aktuellen Bild des TVs. Beim ersten Mal fragt das Tool, ob das kostenlose Programm <b>scrcpy</b> (ca. 11 MB) von GitHub geladen werden soll; die Datei wird per Prüfsumme kontrolliert.</p>
+  <table>
+    <tr><th>Eingabe am PC</th><th>Wirkung am TV</th></tr>
+    <tr><td>Linksklick</td><td>Auswählen / Antippen</td></tr>
+    <tr><td>Rechtsklick</td><td>Zurück</td></tr>
+    <tr><td>Mittelklick</td><td>Startbildschirm (Home)</td></tr>
+    <tr><td>Pfeiltasten, Enter</td><td>Navigation und OK wie mit der Fernbedienung</td></tr>
+    <tr><td>Tastatur</td><td>Text direkt in Such- und Passwortfelder tippen</td></tr>
+    <tr><td><span class="k">Alt</span>+<span class="k">H</span> / <span class="k">Alt</span>+<span class="k">B</span></td><td>Home / Zurück</td></tr>
+    <tr><td><span class="k">Alt</span>+<span class="k">↑</span> / <span class="k">Alt</span>+<span class="k">↓</span></td><td>Lauter / Leiser</td></tr>
+    <tr><td><span class="k">Alt</span>+<span class="k">F</span></td><td>Vollbild ein/aus</td></tr>
+  </table>
+  <ul>
+    <li>Kopiergeschützte Inhalte (Netflix, Disney+ usw.) bleiben im Fenster schwarz. Menüs, Einstellungen, Kodi und der Play Store werden normal angezeigt.</li>
+    <li>Ton wird erst ab Android 11 übertragen; bei älteren TVs bleibt der Ton am Fernseher.</li>
+    <li>Schließen des Fensters beendet nur die Übertragung, am TV ändert sich nichts.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>12. Änderungen, Protokoll und Geräteeinstellungen</h2>
+  <h3>Änderungen</h3>
+  <p>Vergleicht den letzten Scan mit dem vorherigen: neu installierte, entfernte und aktualisierte Apps mit alter und neuer Version. Ab dem zweiten Einlesen verfügbar.</p>
+  <h3>Protokoll</h3>
+  <p>Alle Aktionen des Tools für diesen TV mit Zeit und Ergebnis: Entfernen, Wiederherstellen, Installationen, Nextcloud-Einrichtung, Animationen, Bildschirmübertragung. Bei entfernten Apps gibt es hier direkt einen Knopf zum Wiederherstellen.</p>
+  <figure><img src="img/protokoll.png"><figcaption>Reiter „Protokoll“</figcaption></figure>
+  <h3>Gerät</h3>
+  <ul>
+    <li><b>IP-Adresse</b> ändern, wenn der TV eine neue Adresse bekommen hat.</li>
+    <li><b>Animationen</b> auf 0,5× (flotter) oder 1× (Standard) stellen.</li>
+    <li><b>TV aus der Liste löschen</b>: entfernt nur den Eintrag im Tool, am TV ändert sich nichts.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>13. Dateien, Datenschutz und Weitergabe</h2>
+  <p>Alle Daten liegen im Programmordner:</p>
+  <table>
+    <tr><th>Datei / Ordner</th><th>Inhalt</th></tr>
+    <tr><td>devices.json</td><td>Liste der TVs (Name, IP-Adresse)</td></tr>
+    <tr><td>nextcloud.json</td><td>Nextcloud-Konten und Ordnerauswahl; Passwörter mit Windows verschlüsselt (nur auf diesem PC und mit diesem Windows-Konto lesbar)</td></tr>
+    <tr><td>snapshots\</td><td>Rohdaten jedes Scans (Grundlage für „Änderungen“)</td></tr>
+    <tr><td>backups\</td><td>Sicherungen der Kodi-Konfiguration vor dem Einrichten. <b>Enthalten Zugangsdaten im Klartext.</b></td></tr>
+    <tr><td>actions.log</td><td>Protokoll aller Aktionen</td></tr>
+    <tr><td>downloads\, cache\</td><td>heruntergeladene APKs, F-Droid-Katalog, Logdateien</td></tr>
+    <tr><td>tools\</td><td>Android Platform-Tools und scrcpy (beim ersten Bedarf geladen)</td></tr>
+    <tr><td>knowledge.json</td><td>Einstufung der Apps, frei erweiterbar</td></tr>
+  </table>
+  <div class="box danger"><b>Weitergabe:</b> Das Tool nur als originale ZIP-Datei weitergeben, nicht den eigenen Programmordner. Darin stecken Geräteliste, Protokolle und in den Sicherungen Zugangsdaten.</div>
+  <p>Zur Sicherheit am TV: Solange das Debugging eingeschaltet ist, können sich auch andere Geräte im Netz verbinden, sie müssen aber am TV bestätigt werden. Wer das Tool längere Zeit nicht braucht, kann das Debugging in den Entwickleroptionen wieder ausschalten.</p>
+</section>
+
+<section>
+  <h2>14. Fehlerbehebung</h2>
+  <table>
+    <tr><th>Problem</th><th>Lösung</th></tr>
+    <tr><td>TV rot, „keine Antwort“</td><td>TV eingeschaltet? Im selben Netzwerk? IP-Adresse unter „Gerät“ prüfen.</td></tr>
+    <tr><td>TV rot, „Verbindung verweigert“</td><td>Der TV ist erreichbar, aber das Debugging ist aus. In den Entwickleroptionen (Netzwerk-)Debugging wieder einschalten, oft nach einem Neustart nötig.</td></tr>
+    <tr><td>TV orange</td><td>Am TV die Abfrage „USB-Debugging zulassen?“ bestätigen. Ist keine zu sehen: „Verbindung prüfen“ klicken, dann erscheint sie erneut.</td></tr>
+    <tr><td>„Einlesen fehlgeschlagen“</td><td>Meist Verbindungsabbruch. „Neu einlesen“ klicken.</td></tr>
+    <tr><td>Hinweis „Einmalige Einrichtung nötig“</td><td>Die Platform-Tools fehlen. „Platform-Tools jetzt laden“ klicken (Internet nötig).</td></tr>
+    <tr><td>F-Droid-Katalog lädt nicht</td><td>Internetverbindung prüfen; der Katalog wird beim nächsten Aufruf erneut geladen.</td></tr>
+    <tr><td>Bildschirm-Fenster öffnet nicht</td><td>„scrcpy konnte nicht starten“: Verbindung prüfen und erneut versuchen. Bei schwarzem Bild: kopiergeschützter Inhalt.</td></tr>
+    <tr><td>Nextcloud: „Anmeldung abgelehnt“</td><td>Benutzername und App-Passwort prüfen. Nach mehreren Fehlversuchen bremst Nextcloud Anmeldungen kurz aus.</td></tr>
+    <tr><td>Kodi zeigt die Ordner nicht</td><td>Kodi ganz beenden und neu starten. Unter Videos › Dateien bzw. Bilder nachsehen. Notfalls „Backup zurückholen“ und neu einrichten.</td></tr>
+    <tr><td>Fenster zeigt „Verbindung verloren“</td><td>Das Tool wurde beendet. Über die Verknüpfung neu starten.</td></tr>
+    <tr><td>Programmfenster öffnet sich nicht</td><td>„TV-Tool starten.cmd“ ausführen; es prüft Python. Läuft das Tool schon, öffnet ein weiterer Start nur das Fenster.</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>15. Kommandozeile (für Fortgeschrittene)</h2>
+  <p>Die Analyse lässt sich auch ohne Oberfläche in einer Eingabeaufforderung im Programmordner ausführen. Sie erzeugt zusätzlich einen HTML-Bericht im Ordner <code>reports\</code>.</p>
+  <table>
+    <tr><th>Befehl</th><th>Wirkung</th></tr>
+    <tr><td><code>python tvtool.py list</code></td><td>Verbindungsstatus aller TVs</td></tr>
+    <tr><td><code>python tvtool.py add NAME IP</code></td><td>TV hinzufügen</td></tr>
+    <tr><td><code>python tvtool.py scan NAME</code></td><td>TV einlesen, Bericht erzeugen (<code>--all</code> für alle, <code>--no-open</code> ohne Browser)</td></tr>
+    <tr><td><code>python tvtool.py store NAME PAKET</code></td><td>Play-Store-Seite einer App auf dem TV öffnen</td></tr>
+    <tr><td><code>python tvtool.py remove NAME PAKET</code></td><td>App für den Nutzer entfernen (mit Rückfrage)</td></tr>
+    <tr><td><code>python tvtool.py restore NAME PAKET</code></td><td>App wiederherstellen</td></tr>
+  </table>
+  <p class="small">Das Programmfenster lässt sich mit <code>python app.py --no-window</code> auch ohne eigenes Fenster starten; die Oberfläche ist dann im Browser unter <code>http://127.0.0.1:8765</code> erreichbar.</p>
+</section>
+
+<section>
+  <h2>16. Lizenz und fremde Bestandteile</h2>
+  <p>TV-Tool © 2026 Robert Hecker. Die Nutzung ist privat und geschäftlich kostenlos. Weitergabe ist erlaubt, wenn das Paket unverändert und vollständig mit der Lizenz weitergegeben wird. Die vollständigen Nutzungsbedingungen stehen in der Datei <b>LIZENZ.txt</b> und sind im Tool über den Knopf <b>„Lizenz“</b> aufrufbar.</p>
+  <p>Nicht Teil des Pakets und bei Bedarf direkt von der jeweiligen Quelle geladen, mit eigenen Lizenzen:</p>
+  <ul>
+    <li>Python – Python Software Foundation</li>
+    <li>Android SDK Platform-Tools (adb) – Google LLC</li>
+    <li>scrcpy – Genymobile, Apache License 2.0</li>
+    <li>F-Droid-Katalog und daraus installierte Apps – jeweilige Lizenzen</li>
+  </ul>
+  <p class="small">Android, Google Play und Google TV sind Marken der Google LLC. Kodi ist eine Marke der Kodi Foundation, Nextcloud eine Marke der Nextcloud GmbH. TV-Tool steht in keiner Verbindung zu diesen Herstellern.</p>
+  <p style="margin-top:20pt">Kontakt: Robert Hecker · ferrokarr@gmail.com</p>
+</section>
+
+</body>
+</html>

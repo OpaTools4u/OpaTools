@@ -1,0 +1,133 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WinProx.App.ViewModels"
+             x:Class="WinProx.App.Views.DatacenterView"
+             x:DataType="vm:DatacenterViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,6">
+      <TextBlock Classes="h1" Text="{Binding Header}"/>
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="80" VerticalAlignment="Center"/>
+    </StackPanel>
+    <TabControl>
+      <TabItem Header="Übersicht">
+        <ScrollViewer>
+          <StackPanel>
+            <Border Classes="card">
+              <StackPanel Spacing="4">
+                <TextBlock Classes="h2" Text="Cluster" Margin="0"/>
+                <TextBlock Text="{Binding ClusterName}"/>
+                <TextBlock Text="{Binding Summary}"/>
+                <TextBlock Text="{Binding GuestSummary}"/>
+                <TextBlock Text="{Binding StorageSummary}"/>
+              </StackPanel>
+            </Border>
+            <TextBlock Classes="h2" Text="Nodes"/>
+            <DataGrid ItemsSource="{Binding ClusterStatus}" MinHeight="120">
+              <DataGrid.Columns>
+                <DataGridTextColumn Header="Name" Binding="{ReflectionBinding Name}" Width="200"/>
+                <DataGridTextColumn Header="IP" Binding="{ReflectionBinding Ip}" Width="160"/>
+                <DataGridTextColumn Header="Online" Binding="{ReflectionBinding Online}" Width="80"/>
+                <DataGridTextColumn Header="Lokal" Binding="{ReflectionBinding Local}" Width="80"/>
+                <DataGridTextColumn Header="ID" Binding="{ReflectionBinding Id}" Width="*"/>
+              </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Classes="muted" Margin="0,8" TextWrapping="Wrap" Text="Hinweis: Einen Cluster erstellen oder Nodes beitreten lassen geht über die Node-Shell (pvecm create / pvecm add)."/>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="Benutzer">
+        <DockPanel>
+          <Border DockPanel.Dock="Right" Classes="card" Width="300" Margin="10,0,0,0" VerticalAlignment="Top">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="h2" Text="Neuer Benutzer" Margin="0"/>
+              <Grid ColumnDefinitions="*,Auto,90">
+                <TextBox Text="{Binding NewUserName}" Watermark="Benutzername"/>
+                <TextBlock Grid.Column="1" Text="@" VerticalAlignment="Center" Margin="4,0"/>
+                <ComboBox Grid.Column="2" ItemsSource="{Binding Realms}" SelectedItem="{Binding NewUserRealm}" HorizontalAlignment="Stretch"/>
+              </Grid>
+              <TextBox Text="{Binding NewUserPassword}" PasswordChar="•" Watermark="Passwort (nur Realm pve)"/>
+              <TextBox Text="{Binding NewUserEmail}" Watermark="E-Mail (optional)"/>
+              <TextBox Text="{Binding NewUserComment}" Watermark="Kommentar (optional)"/>
+              <Button Classes="accent" Content="Anlegen" Command="{Binding CreateUserCommand}"/>
+              <TextBlock Classes="muted" TextWrapping="Wrap" FontSize="12" Text="PAM-Benutzer müssen zusätzlich als Linux-Benutzer auf dem Host existieren (z. B. per SSH: adduser name)."/>
+            </StackPanel>
+          </Border>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+            <Button Content="Aktivieren/Deaktivieren" Command="{Binding ToggleUserCommand}"/>
+            <Button Content="Passwort ändern" Command="{Binding ChangePasswordCommand}"/>
+            <Button Classes="danger" Content="Löschen" Command="{Binding DeleteUserCommand}"/>
+          </StackPanel>
+          <DataGrid ItemsSource="{Binding Users}" SelectedItem="{Binding SelectedUser}">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Benutzer" Binding="{ReflectionBinding Userid}" Width="200"/>
+              <DataGridCheckBoxColumn Header="Aktiv" Binding="{ReflectionBinding Enabled}" Width="70"/>
+              <DataGridTextColumn Header="Name" Binding="{ReflectionBinding Firstname}" Width="120"/>
+              <DataGridTextColumn Header="E-Mail" Binding="{ReflectionBinding Email}" Width="180"/>
+              <DataGridTextColumn Header="Gruppen" Binding="{ReflectionBinding GroupsText}" Width="120"/>
+              <DataGridTextColumn Header="Kommentar" Binding="{ReflectionBinding Comment}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </TabItem>
+
+      <TabItem Header="Berechtigungen">
+        <DockPanel>
+          <Border DockPanel.Dock="Right" Classes="card" Width="300" Margin="10,0,0,0" VerticalAlignment="Top">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="h2" Text="Berechtigung hinzufügen" Margin="0"/>
+              <TextBox Text="{Binding AclPath}" Watermark="Pfad, z. B. / oder /vms/100"/>
+              <TextBox Text="{Binding AclUser}" Watermark="benutzer@realm, token oder Gruppe"/>
+              <ComboBox ItemsSource="{Binding Roles}" SelectedItem="{Binding AclRole}" HorizontalAlignment="Stretch"/>
+              <CheckBox Content="Vererben" IsChecked="{Binding AclPropagate}"/>
+              <Button Classes="accent" Content="Hinzufügen" Command="{Binding AddAclCommand}"/>
+            </StackPanel>
+          </Border>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+            <Button Classes="danger" Content="Entfernen" Command="{Binding RemoveAclCommand}"/>
+          </StackPanel>
+          <DataGrid ItemsSource="{Binding Acl}" SelectedItem="{Binding SelectedAcl}">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Pfad" Binding="{ReflectionBinding Path}" Width="200"/>
+              <DataGridTextColumn Header="Typ" Binding="{ReflectionBinding Type}" Width="80"/>
+              <DataGridTextColumn Header="Benutzer/Gruppe" Binding="{ReflectionBinding Ugid}" Width="200"/>
+              <DataGridTextColumn Header="Rolle" Binding="{ReflectionBinding Roleid}" Width="160"/>
+              <DataGridTextColumn Header="Vererbt" Binding="{ReflectionBinding Propagate}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </TabItem>
+
+      <TabItem Header="Backup-Jobs">
+        <DockPanel>
+          <Border DockPanel.Dock="Right" Classes="card" Width="300" Margin="10,0,0,0" VerticalAlignment="Top">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="h2" Text="Neuer Backup-Job" Margin="0"/>
+              <TextBox Text="{Binding JobSchedule}" Watermark="Zeitplan, z. B. sun 01:00 oder daily"/>
+              <ComboBox ItemsSource="{Binding BackupStorages}" SelectedItem="{Binding JobStorage}" PlaceholderText="Ziel-Storage" HorizontalAlignment="Stretch"/>
+              <CheckBox Content="Alle Gäste sichern" IsChecked="{Binding JobAll}"/>
+              <TextBox Text="{Binding JobVmids}" Watermark="VM-IDs, z. B. 100,101" IsEnabled="{Binding !JobAll}"/>
+              <ComboBox ItemsSource="{Binding BackupModes}" SelectedItem="{Binding JobMode}" HorizontalAlignment="Stretch"/>
+              <TextBox Text="{Binding JobComment}" Watermark="Kommentar (optional)"/>
+              <Button Classes="accent" Content="Anlegen" Command="{Binding CreateBackupJobCommand}"/>
+            </StackPanel>
+          </Border>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+            <Button Content="Jetzt ausführen" Command="{Binding RunBackupJobCommand}"/>
+            <Button Classes="danger" Content="Löschen" Command="{Binding DeleteBackupJobCommand}"/>
+          </StackPanel>
+          <DataGrid ItemsSource="{Binding BackupJobs}" SelectedItem="{Binding SelectedBackupJob}">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Zeitplan" Binding="{ReflectionBinding Schedule}" Width="150"/>
+              <DataGridTextColumn Header="Storage" Binding="{ReflectionBinding Storage}" Width="140"/>
+              <DataGridTextColumn Header="Gäste" Binding="{ReflectionBinding Target}" Width="140"/>
+              <DataGridTextColumn Header="Modus" Binding="{ReflectionBinding Mode}" Width="100"/>
+              <DataGridTextColumn Header="Aktiv" Binding="{ReflectionBinding Enabled}" Width="70"/>
+              <DataGridTextColumn Header="Kommentar" Binding="{ReflectionBinding Comment}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</UserControl>

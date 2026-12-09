@@ -1,0 +1,72 @@
+﻿==============================================================================
+  Hyper-V Linux-Installer  -  Version 1.0
+  Copyright (c) 2026 R.Hecker. Alle Rechte vorbehalten.
+==============================================================================
+
+LIZENZ- UND NUTZUNGSBEDINGUNGEN
+
+1. Freie Nutzung und Weitergabe
+   Diese Software darf kostenlos genutzt, vervielfältigt und an Dritte
+   weitergegeben werden, privat wie beruflich.
+
+2. Nur unverändert
+   Die Weitergabe ist nur unverändert und vollständig erlaubt, also als
+   Original-ZIP mit allen Dateien einschließlich dieser Lizenzdatei
+   und des Copyright-Vermerks.
+   Es ist nicht erlaubt,
+   - den Programmcode, die Daten oder die Anleitung zu verändern, zu
+     bearbeiten oder in andere Software zu übernehmen,
+   - veränderte Fassungen weiterzugeben,
+   - Copyright-Vermerke oder diese Lizenzdatei zu entfernen oder zu ändern.
+
+3. Kein Verkauf
+   Die Software darf nicht verkauft oder gegen Entgelt angeboten werden.
+   Auch Bündel mit anderen Produkten gegen Entgelt sind nicht erlaubt.
+   Erlaubt ist nur eine Weitergabe ohne Gewinnabsicht, bei der höchstens
+   die tatsächlichen Kosten eines Datenträgers erstattet werden.
+
+4. Keine Gewährleistung
+   Die Software wird so bereitgestellt, wie sie ist ("AS IS"). Für sie gilt
+   keine ausdrückliche oder stillschweigende Gewährleistung. Der Autor
+   sichert insbesondere nicht zu, dass sie fehlerfrei ist, ununterbrochen
+   läuft oder sich für einen bestimmten Zweck eignet.
+
+5. Haftungsausschluss
+   Die Nutzung erfolgt auf eigene Gefahr. Der Autor haftet nicht für
+   Schäden, die durch die Nutzung oder durch die Unmöglichkeit der Nutzung
+   entstehen. Das gilt besonders für
+   - Datenverlust und Schäden an Systemen, virtuellen Maschinen,
+     Netzwerken oder Hardware,
+   - Änderungen an der Windows-Konfiguration, zum Beispiel beim Aktivieren
+     von Hyper-V,
+   - Folgen von installierten, entfernten oder aktualisierten Paketen,
+   - Sicherheitsvorfälle, zum Beispiel durch SSH-Zugänge oder
+     "sudo ohne Passwort".
+   Der Haftungsausschluss gilt so weit, wie das Gesetz es zulässt.
+   Bei Vorsatz und grober Fahrlässigkeit sowie bei Verletzung von Leben,
+   Körper oder Gesundheit bleibt die gesetzliche Haftung unberührt.
+
+6. Verantwortung des Anwenders
+   Vor dem Einsatz bist du selbst dafür verantwortlich,
+   - wichtige Daten zu sichern,
+   - die Konfiguration zu prüfen,
+   - die geltenden Gesetze einzuhalten.
+   Sicherheitswerkzeuge wie nmap oder die Kali-Linux-Werkzeuge darfst du
+   nur in eigenen Netzen oder mit ausdrücklicher Erlaubnis des Betreibers
+   einsetzen.
+
+7. Software von Dritten
+   Das Tool lädt Linux-Distributionen und Pakete direkt von den offiziellen
+   Quellen der Hersteller herunter. Sie sind nicht Teil dieser Software.
+   Für sie gelten die Lizenzen ihrer jeweiligen Hersteller, zum Beispiel
+   die GPL. Marken wie Ubuntu, Debian, Kali Linux, Fedora, Rocky Linux,
+   AlmaLinux, Linux Mint, openSUSE, Microsoft, Windows und Hyper-V gehören
+   ihren jeweiligen Inhabern.
+
+8. Sonstiges
+   Ist eine dieser Bestimmungen unwirksam, bleiben die übrigen davon
+   unberührt. Es gilt deutsches Recht.
+
+Mit der Nutzung der Software erkennst du diese Bedingungen an.
+
+(c) 2026 R.Hecker

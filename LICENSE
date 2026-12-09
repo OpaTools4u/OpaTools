@@ -1,0 +1,24 @@
+OpaTools - Nutzungsbedingungen
+==============================
+
+Copyright (c) 2026 Robert Hecker. Alle Rechte vorbehalten.
+
+Der Quellcode in diesem Repository ist öffentlich einsehbar, steht aber
+NICHT unter einer Open-Source-Lizenz.
+
+1. Enthält ein Tool-Ordner eine eigene Datei LIZENZ.txt, gilt diese für
+   das jeweilige Tool.
+
+2. Für alle anderen Tools gilt:
+   - Kostenlose Nutzung, privat wie beruflich, ist erlaubt.
+   - Weitergabe ist nur unverändert und vollständig erlaubt (Original-ZIP
+     aus den Releases, inklusive dieser Lizenz und des Copyright-Vermerks).
+   - Ändern, Weiterverkaufen oder Veröffentlichen geänderter Fassungen ist
+     ohne schriftliche Zustimmung des Urhebers nicht erlaubt.
+
+3. Die Software wird ohne jede Gewähr bereitgestellt. Die Nutzung erfolgt
+   auf eigene Verantwortung; eine Haftung für Schäden ist ausgeschlossen,
+   soweit gesetzlich zulässig.
+
+Fremdkomponenten (z. B. Bibliotheken, Gradle-Wrapper) unterliegen ihren
+eigenen Lizenzen.

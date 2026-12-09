@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thai-Stimme unter Windows 11</title>
+<style>
+:root{--bg:#f6f5f1;--surface:#fff;--ink:#1d2433;--muted:#5d6577;--line:#e2e0d8;--accent:#1f5f8b;--gold:#c98a12;--warn:#b45309;--soft:#eef2f6}
+@media (prefers-color-scheme:dark){:root{--bg:#12161f;--surface:#1a202c;--ink:#e8eaf0;--muted:#9aa3b5;--line:#2b3242;--accent:#6fb1e0;--gold:#e8b44a;--warn:#f5b14a;--soft:#202838;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:28px 16px 60px}
+h1{font-size:26px;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 22px}
+h2{font-size:19px;margin:32px 0 10px;padding-top:8px;border-top:1px solid var(--line)}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+ol.steps>li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 52px;position:relative}
+ol.steps>li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font-weight:700;display:grid;place-items:center;font-size:14px}
+.path{font-family:Consolas,monospace;background:var(--soft);padding:1px 6px;border-radius:5px;font-size:14px}
+b.ui{font-weight:600;color:var(--accent)}
+.box{background:var(--soft);border-left:3px solid var(--gold);border-radius:8px;padding:10px 14px;margin:12px 0}
+.box.warn{border-left-color:var(--warn)}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+td,th{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.tbl{overflow-x:auto}
+.th{font-family:"Leelawadee UI","Tahoma",sans-serif}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Thai-Stimme unter Windows 11 installieren</h1>
+<p class="sub">Für den Thai Sprechtrainer: So spricht dein PC Thai, auch ohne Internet und in jedem Browser.</p>
+
+<h2>Teil 0: Trainer starten (mit Mikrofon ohne Nachfragen)</h2>
+<ol class="steps">
+<li>Im Ordner <b>ThaiTrain</b> auf <span class="path">ThaiTrain-starten.bat</span> doppelklicken. <b>Python ist dafür nicht nötig.</b> Der kleine Server läuft mit der PowerShell, die in Windows eingebaut ist.</li>
+<li>Es öffnet sich ein kleines, minimiertes PowerShell-Fenster <b>„ThaiTrain Server – offen lassen“</b> und der Browser mit <span class="path">http://localhost:8765/Thai-Sprechtrainer.html</span>. Das Fenster offen lassen, solange du übst.</li>
+<li>Beim ersten <b class="ui">Nachsprechen</b> fragt der Browser nach dem Mikrofon. Wähl <b class="ui">Beim Besuch der Website erlauben</b>. Danach fragt er nicht mehr.</li>
+<li>Tipp: Rechtsklick auf die Batch-Datei → <b class="ui">Verknüpfung erstellen</b> und die Verknüpfung auf den Desktop ziehen.</li>
+</ol>
+<div class="box">Ein Doppelklick direkt auf <span class="path">Thai-Sprechtrainer.html</span> funktioniert auch. Der Browser merkt sich bei so geöffneten Dateien die Mikrofonfreigabe aber nicht und fragt bei jedem Nachsprechen neu.</div>
+
+<h2>Welche Stimme gibt es wo?</h2>
+<div class="tbl"><table>
+<thead><tr><th>Stimme</th><th>Geschlecht</th><th>Woher</th><th>Offline</th></tr></thead>
+<tbody>
+<tr><td><b>Pattara</b></td><td>Frau</td><td>Windows-Sprachpaket Thai (Anleitung unten)</td><td>ja</td></tr>
+<tr><td><b>Premwadee</b> <span class="th">(เปรมวดี)</span></td><td>Frau</td><td>Microsoft Edge, ist schon eingebaut</td><td>nein</td></tr>
+<tr><td><b>Niwat</b> <span class="th">(นิวัฒน์)</span></td><td>Mann</td><td>Microsoft Edge, ist schon eingebaut</td><td>nein</td></tr>
+<tr><td><b>Niwat · Audiodateien</b></td><td>Mann</td><td>Ordner <span class="path">audio</span> im ThaiTrain-Ordner</td><td>ja</td></tr>
+</tbody></table></div>
+<div class="box warn"><b>Wichtig:</b> Windows selbst bringt für Thai <b>nur eine Frauenstimme</b> mit (Pattara). Eine männliche Thai-Stimme gibt es nur als <b>Niwat in Edge</b> (online) oder als <b>Audiodateien</b> im Ordner <span class="path">audio</span> (offline, siehe Teil C).</div>
+
+<h2>Teil A: Frauenstimme „Pattara“ installieren (offline)</h2>
+<ol class="steps">
+<li>Drück <b>Windows-Taste + I</b>. Damit öffnen sich die <b class="ui">Einstellungen</b>.</li>
+<li>Klick links auf <b class="ui">Zeit und Sprache</b> und dann rechts auf <b class="ui">Sprache und Region</b>.</li>
+<li>Klick bei „Bevorzugte Sprachen“ auf den blauen Knopf <b class="ui">Sprache hinzufügen</b>.</li>
+<li>Tipp oben ins Suchfeld <b>Thai</b>. Klick den Eintrag <b class="th">ไทย</b> <b>Thai</b> an, also nicht „Lanna“ oder „Lü“. Rechts daneben siehst du kleine Symbole, eines davon ist ein Bildschirm mit Sprechblase für <i>Text-zu-Sprache</i>. Klick auf <b class="ui">Weiter</b>.</li>
+<li>Jetzt kommt die Seite „Spracheinstellungen“. <b>Das ist der wichtigste Schritt:</b>
+  <ul>
+    <li><b>Abhaken:</b> „Sprachpaket installieren“ und „Als Windows-Anzeigesprache festlegen“. Sonst stellt Windows Menüs und Fenster auf Thai um.</li>
+    <li><b>Angehakt lassen:</b> <b class="ui">Text-zu-Sprache</b></li>
+    <li>Optional: „Spracherkennung“. „Handschrift“ brauchst du nicht.</li>
+  </ul>
+  Klick dann auf <b class="ui">Installieren</b>.</li>
+<li>Unter „Bevorzugte Sprachen“ erscheint jetzt <b>Thai</b> mit einem Fortschrittsbalken. Warte, bis er verschwunden ist. Je nach Internet dauert das 1 bis 5 Minuten.</li>
+<li><b>Deutsch nach oben:</b> Steht Thai in der Liste über Deutsch, zieh <b>Deutsch</b> an den sechs Punkten ⠿ ganz nach oben. Die oberste Sprache bestimmt die Windows-Sprache.</li>
+<li><b>Thai-Tastatur entfernen</b> (empfohlen): Klick neben <b>Thai</b> auf <b class="ui">···</b> → <b class="ui">Sprachoptionen</b>. Klick unter „Tastaturen“ bei „Thai Kedmanee“ auf <b class="ui">···</b> → <b class="ui">Entfernen</b>. Sonst wechselst du mit <b>Alt + Umschalt</b> oder <b>Windows + Leertaste</b> aus Versehen auf die Thai-Tastatur.<br><i>Entfern dabei nicht die ganze Sprache Thai, sonst ist auch die Stimme weg.</i></li>
+<li><b>Prüfen:</b> In den Einstellungen links auf <b class="ui">Zeit und Sprache</b> → <b class="ui">Sprachausgabe</b> bzw. <b class="ui">Spracherkennung</b> (der Name hängt von der Windows-Version ab). Unter „Stimmen“ sollte jetzt <b>Microsoft Pattara</b> auftauchen. Dort kannst du sie auch probehören.</li>
+<li><b>Browser komplett schließen</b> und neu öffnen. Am sichersten ist ein Neustart des PCs. Dann den Trainer öffnen und oben unter <b class="ui">Stimme</b> den Eintrag <b>Pattara · offline</b> wählen.</li>
+</ol>
+
+<h2>Teil B: Männerstimme „Niwat“ (online, ohne Installation)</h2>
+<ol class="steps">
+<li>Starte den Trainer wie in Teil 0 und öffne die Adresse <span class="path">http://localhost:8765/Thai-Sprechtrainer.html</span> in <b>Microsoft Edge</b>. Am einfachsten machst du Edge zum Standardbrowser oder kopierst die Adresse hinein.</li>
+<li>Wähl oben unter <b class="ui">Stimme</b> den Eintrag <b class="th">นิวัฒน์</b> <b>Online (Natural)</b>. Das ist Niwat. <b class="th">เปรมวดี</b> ist Premwadee, die weibliche Variante.</li>
+<li>Diese Stimmen klingen am natürlichsten, brauchen aber Internet und gibt es <b>nur in Edge</b>, nicht in Chrome oder Firefox.</li>
+</ol>
+
+<h2>Teil C: Männerstimme offline und in jedem Browser (Audiodateien)</h2>
+<ol class="steps">
+<li><b>Im ZIP-Paket sind die Audiodateien schon enthalten.</b> Diesen Teil brauchst du nur, wenn der Ordner <span class="path">audio</span> fehlt oder neue Phrasen dazukommen. Dann im Ordner <b>ThaiTrain</b> einmal <span class="path">make_audio.bat</span> doppelklicken.</li>
+<li>Das Skript lädt die Niwat-Stimme und legt im Unterordner <span class="path">audio</span> 224 MP3-Dateien an. Das braucht einmal Internet und ein paar Minuten.</li>
+<li>Danach zeigt der Trainer unter Stimme <b>Niwat · Audiodateien (offline)</b>. Das funktioniert in jedem Browser und ohne Internet, solange der Ordner <span class="path">audio</span> neben der HTML-Datei liegt.</li>
+<li>Zum Weitergeben den <b>ganzen Ordner ThaiTrain</b> kopieren, zum Beispiel als ZIP. Die Empfänger müssen nichts installieren.</li>
+</ol>
+<div class="box">Die Edge-Stimmen sind von Microsoft für den privaten Gebrauch gedacht. Gib die Audiodateien an Freunde und Familie weiter, aber stell sie nicht öffentlich ins Netz.</div>
+
+<h2>Wenn etwas nicht klappt</h2>
+<div class="tbl"><table>
+<thead><tr><th>Problem</th><th>Lösung</th></tr></thead>
+<tbody>
+<tr><td>Im Trainer steht „keine Thai-Stimme“</td><td>Browser ganz schließen, PC neu starten. Prüfen, ob in Teil A Schritt 6 der Download fertig war.</td></tr>
+<tr><td>Pattara erscheint in Edge, aber nicht in Chrome oder Firefox</td><td>Manche Browser zeigen die Windows-Sprachpaket-Stimmen nicht an. Dann Edge nutzen oder die Audiodateien aus Teil C.</td></tr>
+<tr><td>Windows ist plötzlich auf Thai</td><td>Einstellungen → Zeit und Sprache → Sprache und Region → bei „Windows-Anzeigesprache“ <b>Deutsch</b> wählen, abmelden und neu anmelden.</td></tr>
+<tr><td>Die Tastatur schreibt Thai-Zeichen</td><td><b>Windows + Leertaste</b> drücken und „Deutsch“ wählen. Dauerhaft: Schritt 8 aus Teil A.</td></tr>
+<tr><td>Der Browser fragt bei jedem Nachsprechen nach dem Mikrofon</td><td>Den Trainer über <span class="path">ThaiTrain-starten.bat</span> öffnen (Teil 0), nicht per Doppelklick auf die HTML-Datei.</td></tr>
+<tr><td>„Nachsprechen“ geht nicht</td><td>Die Spracherkennung braucht Edge oder Chrome, Internet und die Erlaubnis für das Mikrofon. Beim ersten Mal auf „Zulassen“ klicken.</td></tr>
+<tr><td>localhost:8765 lädt nicht</td><td>Prüfen, ob das Fenster „ThaiTrain Server“ noch offen ist. Sonst die Batch-Datei erneut starten.</td></tr>
+<tr><td>Das PowerShell-Fenster geht sofort wieder zu oder es erscheint eine Sicherheitswarnung</td><td>Den ZIP-Ordner erst <b>vollständig entpacken</b> (Rechtsklick → Alle extrahieren), nicht direkt aus dem ZIP starten. Bei der Windows-SmartScreen-Meldung: <b>Weitere Informationen</b> → <b>Trotzdem ausführen</b>.</td></tr>
+<tr><td>make_audio.bat meldet „Python ist nicht installiert“</td><td>Nur für neue Audiodateien nötig. Python installieren: Windows-Taste → „Terminal“ → <span class="path">winget install Python.Python.3.12</span>. Danach das Terminal neu öffnen und die Batch-Datei erneut starten.</td></tr>
+</tbody></table></div>
+</div>
+</body>
+</html>

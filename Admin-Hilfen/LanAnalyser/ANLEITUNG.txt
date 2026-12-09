@@ -1,0 +1,92 @@
+﻿LanAnalyser – Heimnetz-Inventar
+================================
+
+Diesen ganzen Ordner "LanAnalyser" kannst du auf einen beliebigen Windows-Rechner
+(Windows 10 oder 11) kopieren, z. B. per USB-Stick, und dort starten.
+Es gelten die Nutzungsbedingungen in "LIZENZ.txt".
+Die ausführliche Bedienungsanleitung steht in "LanAnalyser-Bedienungsanleitung.pdf"
+(auch im Programm über den Knopf "? Hilfe" oben rechts).
+
+
+STARTEN
+-------
+Doppelklick auf  "LanAnalyser.vbs"
+
+Es öffnet sich kein Konsolenfenster. Nach ein paar Sekunden erscheint LanAnalyser im Browser
+unter http://localhost:8470. Läuft LanAnalyser schon, wird nur der Browser geöffnet.
+
+"LanAnalyser als Administrator.vbs" startet mit Administratorrechten. Das ist nur nötig, damit
+das Windows-Inventar auch BitLocker, Festplatten-Zustand (SMART) und Secure Boot lesen kann.
+Windows fragt dabei einmal nach der Freigabe.
+
+
+BEENDEN
+-------
+Oben rechts in LanAnalyser auf "⏻ Ende" klicken. Das beendet alles: laufende Scans,
+den Zeitplan, den Webserver und alle Hilfsprozesse. Das Browserfenster kannst du dann schließen.
+(Läuft LanAnalyser später im Docker-Container auf dem Server, stoppt "Ende" den Container.)
+
+
+BEIM ERSTEN START (pro Rechner einmalig)
+----------------------------------------
+Der Starter prüft automatisch, ob alles da ist, und richtet Fehlendes ein:
+
+1. Python 3.11 oder neuer
+   Fehlt Python, fragt der Starter, ob er es installieren soll:
+     Ja    = Python 3.12 wird automatisch installiert (über winget, nur für diesen Benutzer)
+     Nein  = die Download-Seite https://www.python.org/downloads/ wird geöffnet.
+             Beim Installieren den Haken bei "Add python.exe to PATH" setzen,
+             danach LanAnalyser.vbs erneut doppelklicken.
+
+2. Eigene Python-Umgebung und Pakete
+   Werden im Unterordner app\.venv angelegt (ca. 1–2 Minuten, Internet nötig).
+   Ein kleines Fenster zeigt an, dass gearbeitet wird.
+
+3. Verknüpfungen auf dem Desktop
+   Auf Wunsch legt der Starter "LanAnalyser" und "LanAnalyser (Administrator)" auf den Desktop.
+
+4. Windows-Firewall
+   Beim ersten Scan fragt Windows eventuell, ob "pythonw" im Netzwerk kommunizieren darf.
+   Bitte für PRIVATE Netzwerke erlauben, sonst fehlen Antworten von Druckern, Fernsehern usw.
+
+Danach startet LanAnalyser bei jedem Doppelklick direkt.
+
+
+LIZENZ / GERAETEFREIGABE
+------------------------
+LanAnalyser laeuft nur auf freigeschalteten Geraeten. Beim ersten Start zeigt es einen
+Lizenzbildschirm mit einer Geraete-ID (z. B. LA-XXXX-XXXX-XXXX-XX). Schick diese ID an
+Robert Hecker (Kontakt in LIZENZ.txt). Du bekommst einen Lizenzschluessel zurueck, den du im
+Lizenzbildschirm eintraegst. Danach startet LanAnalyser direkt. Der Schluessel gilt nur fuer
+dieses eine Geraet.
+
+DATEN
+-----
+Alle Daten (Geräte, Grundriss, Einstellungen, verschlüsselte Passwörter) liegen in  app\data .
+- Ein frisch kopiertes Paket startet leer.
+- Um deine Daten mitzunehmen: LanAnalyser beenden und den Ordner app\data mitkopieren.
+  Die Datei app\data\secret.key gehört dazu, ohne sie sind gespeicherte Passwörter nicht lesbar.
+- Den Ordner app\.venv nicht mitkopieren, er wird auf jedem Rechner neu angelegt.
+- Sichern, Leeren und Wiederherstellen: in LanAnalyser unter Einstellungen -> Datensicherung.
+  Die Sicherungen liegen standardmäßig im Ordner "backups" neben "app". Sie enthalten auch den
+  Schlüssel zu den gespeicherten Passwörtern, also nicht weitergeben.
+- Verschieben in einen anderen Ordner (z. B. C:\Tools\LanAnalyser) geht
+  jederzeit, es gibt keine festen Pfade. Danach app\data\shortcuts.done löschen und die alten
+  Desktop-Verknüpfungen entfernen; der Starter bietet beim nächsten Start neue an.
+
+
+WENN ETWAS NICHT KLAPPT
+-----------------------
+- Startet nach dem Doppelklick nichts: "Diagnose.cmd" doppelklicken. Es zeigt, woran es hängt.
+- Hinweise des Starters:      app\data\start.log
+- Meldungen von LanAnalyser:  app\data\lananalyser.log
+- Start mit sichtbarem Konsolenfenster zur Fehlersuche:  app\start.bat
+- "Port 8470 ist belegt": Ein anderes Programm nutzt den Port, oder eine zweite LanAnalyser-Kopie
+  läuft. Diese über "Ende" beenden.
+
+
+SPÄTER: 24/7-SERVER (Linux mit Docker)
+--------------------------------------
+Den Ordner "app" auf den Server kopieren und dort im Ordner app ausführen:
+    docker compose up -d
+Danach erreichbar unter http://<server-ip>:8470 .

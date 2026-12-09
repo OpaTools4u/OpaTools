@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LanAnalyser</title>
+  <link rel="stylesheet" href="/static/style.css?v=18">
+</head>
+<body>
+<div id="license-gate" class="hidden">
+  <div class="card">
+    <div class="kicker">&gt;_ LanAnalyser</div>
+    <h2 style="font-size:22px;color:var(--text);text-transform:none;letter-spacing:0;margin:8px 0 10px">Dieses Gerät ist nicht lizenziert</h2>
+    <p class="muted">Bitte sende diese Geräte-ID an den Anbieter und trage den erhaltenen Lizenzschlüssel ein.</p>
+    <div class="id-box" id="lic-id">…</div>
+    <div class="row"><button class="ghost" id="lic-copy">Geräte-ID kopieren</button></div>
+    <label style="display:block;margin-top:16px">Lizenzschlüssel<input id="lic-key" placeholder="LAN1-…" autocomplete="off" style="margin-top:6px"></label>
+    <div class="row" style="margin-top:12px"><button class="primary" id="lic-unlock">Freischalten</button><span id="lic-msg" class="muted small"></span></div>
+  </div>
+</div>
+<div class="wrap hero">
+  <div class="kicker">&gt;_ Netzwerk-Inventar</div>
+  <h1>LanAnalyser</h1>
+  <p class="lead">Findet alle Geräte im Heimnetz und zeigt sie <b>logisch</b> ab der Fritzbox oder <b>physisch</b> auf dem Grundriss.
+    Details per Klick, Tiefenscan über <b>SNMP</b> und <b>Windows</b>.</p>
+  <div class="stats" id="stats"></div>
+</div>
+<header>
+  <div class="wrap topbar">
+    <div class="brand">&gt;_</div>
+    <nav id="nav">
+      <button data-view="logical" class="active">Logisch</button>
+      <button data-view="physical">Physisch</button>
+      <button data-view="list">Geräte</button>
+      <button data-view="internet">Internet</button>
+      <button data-view="capture">Mitschnitt</button>
+      <button data-view="events">Meldungen <span id="ev-badge" class="nbadge" hidden></span></button>
+      <button data-view="scan">Scan</button>
+      <button data-view="settings">Einstellungen</button>
+    </nav>
+    <div class="scanbox">
+      <span id="scan-mini" class="muted small"></span>
+      <button id="scan-btn" class="primary">▷ Scan starten</button>
+      <a id="help-btn" class="helpbtn" href="/handbuch" target="_blank" rel="noopener" title="Bedienungsanleitung (PDF) öffnen">? Hilfe</a>
+      <button id="quit-btn" class="quit" title="LanAnalyser komplett beenden">⏻ Ende</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="test-banner" class="test-banner" hidden></div>
+  <!-- 1: logische Ansicht -->
+  <section id="view-logical" class="view active">
+    <div class="toolbar">
+      <input id="tree-filter" type="search" placeholder="Suchen (Name, IP, Hersteller) …">
+      <button id="tree-expand">Alle aufklappen</button>
+      <button id="tree-collapse">Alle zuklappen</button>
+      <label class="check"><input type="checkbox" id="tree-offline" checked> Offline-Geräte zeigen</label>
+    </div>
+    <div id="tree-hint" class="hint" hidden></div>
+    <div id="tree" class="tree"></div>
+  </section>
+
+  <!-- 2: physische Ansicht -->
+  <section id="view-physical" class="view">
+    <div class="toolbar">
+      <div id="floor-tabs" class="tabs"></div>
+      <span class="muted grow">Geräte aus der rechten Liste auf den Grundriss ziehen, platzierte Geräte verschieben, Klick öffnet Details.</span>
+      <button id="plan-edit">Grundriss bearbeiten</button>
+    </div>
+    <div id="plan-editbar" class="editbar" hidden>
+      <div class="group">
+        <button id="ed-rotate" title="Umriss, Mauern und Geräte um 90° drehen">↻ Drehen</button>
+        <button id="ed-flip-h" title="Links und rechts tauschen">⇋ Spiegeln</button>
+        <button id="ed-flip-v" title="Oben und unten tauschen">⇵ Spiegeln</button>
+      </div>
+      <div class="group" id="plan-tools">
+        <button data-tool="move">Eckpunkte</button>
+        <button data-tool="outline">Umriss</button>
+        <button data-tool="outlineFree">Umriss freihand</button>
+        <button data-tool="wall">Mauer</button>
+        <button data-tool="lineFree">Freihand-Linie</button>
+        <button data-tool="erase">Radierer</button>
+      </div>
+      <div class="group">
+        <label class="check"><input type="checkbox" id="ed-ortho" checked> Rechtwinklig</label>
+        <button id="ed-undo" title="Strg+Z">↶ Rückgängig</button>
+        <button id="ed-clear">Etage leeren</button>
+        <button id="ed-reset">L-Form zurücksetzen</button>
+      </div>
+      <div id="plan-hint" class="muted small"></div>
+    </div>
+    <div class="plan-wrap">
+      <div class="plan-box"><svg id="plan" viewBox="0 0 1000 700" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      <aside class="unplaced">
+        <h3>Noch nicht platziert <span id="unplaced-count" class="badge"></span></h3>
+        <input id="unplaced-filter" type="search" placeholder="Filtern …">
+        <ul id="unplaced"></ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Geräteliste -->
+  <section id="view-list" class="view">
+    <div class="toolbar">
+      <input id="list-filter" type="search" placeholder="Suchen …">
+      <span id="list-count" class="muted"></span>
+    </div>
+    <div class="table-wrap"><table id="list" class="grid"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <!-- Scan -->
+  <section id="view-scan" class="view">
+    <div class="card">
+      <h2>Netzwerk-Scan</h2>
+      <p class="muted">Der Scan fragt nur ab und ändert nichts an den Geräten. Er läuft, wenn du ihn startest oder der Zeitplan unten es vorsieht.
+        Ablauf: Fritzbox (TR-064) → Ping-Sweep → ARP → DNS/NetBIOS → mDNS → SSDP → Port-Check → SNMP → Hersteller → Windows-Inventar.
+        Ohne Fritzbox oder mit älterem FRITZ!OS läuft alles außer dem ersten Schritt trotzdem.</p>
+      <div id="scan-phase" class="phase"></div>
+      <div class="bar"><div id="scan-bar"></div></div>
+      <pre id="scan-log" class="log"></pre>
+    </div>
+    <div class="card" id="sched-card">
+      <div class="card-head">
+        <h2>Zeitplan</h2>
+        <label class="check"><input type="checkbox" id="sched-enabled"> Zeitplan aktiv</label>
+      </div>
+      <p class="muted small">Jede Regel startet einen Scan an den gewählten Wochentagen, entweder wiederholt in einem Zeitfenster
+        oder zu festen Uhrzeiten. Treffen mehrere Regeln dieselbe Minute, läuft nur ein Scan. Läuft gerade ein Scan, fällt der Termin aus.
+        LanAnalyser muss dafür laufen; im Ruhezustand des Notebooks wird nicht gescannt.</p>
+      <div id="sched-rules"></div>
+      <div class="row">
+        <select id="sched-preset"><option value="">+ Regel aus Vorlage …</option></select>
+        <button type="button" id="sched-add">+ Eigene Regel</button>
+      </div>
+      <div class="sched-foot">
+        <div><div class="k">Nächste Läufe</div><div id="sched-next" class="muted small"></div></div>
+        <div class="row"><button class="primary" id="sched-save">Zeitplan speichern</button><span id="sched-msg" class="muted small"></span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Letzte Scans</h3>
+      <table class="grid" id="scan-history"><thead><tr><th>Start</th><th>Ende</th><th>Auslöser</th><th>Status</th><th>Ergebnis</th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <!-- Internet -->
+  <section id="view-internet" class="view">
+    <div class="card hint-card" id="net-unavail" hidden></div>
+    <div class="card" id="net-off" hidden>
+      <h2>Internet-Auslastung</h2>
+      <p class="muted">Der Reiter zeigt die Auslastung deiner Internetverbindung in Echtzeit und summiert den
+        Verbrauch pro Gerät auf. Dazu fragt LanAnalyser regelmäßig die Fritzbox ab. Bitte unten einschalten.</p>
+      <button class="primary" id="net-enable">Internet-Abfrage einschalten</button>
+    </div>
+
+    <div id="net-live" hidden>
+      <div class="stats" id="net-tiles"></div>
+      <div class="card">
+        <div class="card-head"><h2>Auslastung (Live)</h2><span class="muted small" id="net-state"></span></div>
+        <svg id="net-graph" viewBox="0 0 1000 220" preserveAspectRatio="none" style="width:100%;height:200px"></svg>
+        <div class="net-legend"><span class="dot-dl"></span> Download <span class="dot-ul"></span> Upload</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2>Verbrauch pro Gerät</h2>
+          <span class="row"><span class="muted small" id="net-pd-note"></span>
+          <button id="net-reset" class="danger">Verbrauch zurücksetzen</button></span></div>
+        <div class="table-wrap"><table class="grid" id="net-devices">
+          <thead><tr><th>Gerät</th><th>Download jetzt</th><th>Upload jetzt</th><th>Heute</th><th>Gesamt</th></tr></thead>
+          <tbody></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Paketmitschnitt -->
+  <section id="view-capture" class="view">
+    <div class="card hint-card" id="cap-unavail" hidden></div>
+    <div class="card">
+      <div class="card-head"><h2>Paketmitschnitt (FRITZ!Box)</h2></div>
+      <p class="muted">Die FRITZ!Box schneidet den Verkehr an einer gewählten Schnittstelle mit. Als Router sieht sie
+        den gesamten Internet-Verkehr — ein Mitschnitt auf einem einzelnen Rechner im geswitchten Netz nicht.
+        Ein Mitschnitt kann persönliche Daten und Kennwörter enthalten; geh entsprechend sorgsam damit um.</p>
+      <div class="cap-form">
+        <label>Schnittstelle
+          <select id="cap-iface"><option value="">— wird geladen —</option></select></label>
+        <label>Dauer
+          <select id="cap-seconds">
+            <option value="10">10 Sekunden</option>
+            <option value="30" selected>30 Sekunden</option>
+            <option value="60">1 Minute</option>
+            <option value="120">2 Minuten</option>
+            <option value="300">5 Minuten</option>
+          </select></label>
+        <label>Filter (optional)
+          <input type="text" id="cap-filter" placeholder="z. B. host 192.168.178.61" size="22"></label>
+        <button class="primary" id="cap-start">Mitschnitt starten</button>
+        <button class="danger" id="cap-stop" hidden>Stopp</button>
+        <span class="muted small" id="cap-status"></span>
+      </div>
+      <p class="muted small">Filter in tcpdump/BPF-Syntax, z. B. <code>host 192.168.178.61</code>, <code>port 53</code> oder <code>tcp</code>. Leer = alles.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Aufzeichnungen</h2>
+        <button id="cap-refresh" class="ghost small">Aktualisieren</button></div>
+      <div class="table-wrap"><table class="grid" id="cap-files">
+        <thead><tr><th>Datei</th><th>Zeit</th><th>Größe</th><th></th></tr></thead>
+        <tbody></tbody></table></div>
+    </div>
+
+    <div class="card" id="cap-viewer" hidden>
+      <div class="card-head"><h2>Pakete <span class="muted small" id="cap-view-name"></span></h2>
+        <span class="muted small" id="cap-view-info"></span></div>
+      <div class="table-wrap"><table class="grid cap-packets" id="cap-packets">
+        <thead><tr><th>Nr.</th><th>Zeit</th><th>Quelle</th><th>Ziel</th><th>Protokoll</th><th>Länge</th><th>Info</th></tr></thead>
+        <tbody></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- Meldungen -->
+  <section id="view-events" class="view">
+    <div class="toolbar">
+      <select id="ev-kind"><option value="">Alle Arten</option></select>
+      <input id="ev-filter" type="search" placeholder="Suchen …">
+      <span id="ev-count" class="muted"></span>
+      <span class="grow"></span>
+      <button id="ev-seen">Alle als gelesen markieren</button>
+      <button id="ev-clear" class="danger">Liste leeren</button>
+    </div>
+    <div class="ev-layout">
+      <div id="ev-list" class="ev-list"></div>
+      <form id="ev-config" class="card form ev-config">
+        <h3>Was melden?</h3>
+        <div id="ev-kinds"></div>
+        <label>Offline melden nach
+          <select name="offline_after_min">
+            <option value="0">sofort (1 verpasster Scan)</option><option value="15">15 Minuten</option><option value="60">1 Stunde</option>
+            <option value="240">4 Stunden</option><option value="1440">1 Tag</option><option value="10080">1 Woche</option>
+          </select></label>
+        <label class="inline">Speicher knapp unter <input name="disk_free_percent" type="number" min="0" max="50" style="width:70px"> % frei</label>
+        <label class="inline">Aufbewahren <input name="events_keep_days" type="number" min="1" max="3650" style="width:80px"> Tage</label>
+        <p class="muted small">Handys und Tablets gehen oft schlafen. Für einzelne Geräte lassen sich Meldungen in der Detailansicht abschalten.</p>
+        <div class="row"><button class="primary" type="submit">Speichern</button><span id="ev-msg" class="muted small"></span></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Einstellungen -->
+  <section id="view-settings" class="view">
+    <form id="settings-form" class="card form">
+      <h2>Einstellungen</h2>
+      <fieldset>
+        <legend>Netz</legend>
+        <label>Zu scannende Netze (eins pro Zeile, leer = automatisch das Netz dieses Rechners)
+          <textarea name="networks" rows="3" placeholder="192.168.178.0/24"></textarea></label>
+        <label class="check"><input type="checkbox" name="port_check"> Port-Check zur Typ-Erkennung</label>
+      </fieldset>
+      <fieldset>
+        <legend>Fritzbox (TR-064)</legend>
+        <label class="check"><input type="checkbox" name="fritz_enabled"> Fritzbox abfragen</label>
+        <label>Adresse <input name="fritz_host" placeholder="fritz.box"></label>
+        <label>Benutzername <input name="fritz_user" autocomplete="off"></label>
+        <label>Passwort <input name="fritz_password" type="password" autocomplete="new-password" placeholder="unverändert"></label>
+        <p class="muted small" id="fritz-pw-state"></p>
+        <p class="muted small">In der Fritzbox unter <b>Heimnetz → Netzwerk → Netzwerkeinstellungen</b> „Zugriff für Anwendungen zulassen“ aktivieren
+          und unter <b>System → FRITZ!Box-Benutzer</b> einen eigenen Benutzer (z. B. „lananalyser“) anlegen.
+          Das Passwort wird verschlüsselt gespeichert.</p>
+        <div class="caps-head"><b>Was liefert die Fritzbox?</b>
+          <button type="button" id="fritz-check" class="ghost small">Fritzbox jetzt prüfen</button></div>
+        <div id="fritz-caps" class="caps"></div>
+        <div class="testmode">
+          <label>Testmodus (Admin) – Fritzbox-Version vortäuschen
+            <select name="fritz_simulate" id="fritz-simulate"></select></label>
+          <p class="muted small">Zum Ausprobieren der Ausweichwege mit deiner aktuellen Box. „FRITZ!OS 7.29“ sperrt Mesh-Topologie,
+            Verbrauch pro Gerät und Mitschnitt; „keine Fritzbox“ sperrt alle Fritzbox-Abfragen. Die Box selbst wird nicht verändert.
+            Nach dem Umschalten einen Scan starten, damit Baum und Geräte neu aufgebaut werden. Wirkt sofort beim Speichern.</p>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>SNMP (Switches, Drucker, NAS)</legend>
+        <label class="check"><input type="checkbox" name="snmp_enabled"> SNMP abfragen (nur lesend, v2c)</label>
+        <label>Community-Namen (eine pro Zeile)
+          <textarea name="snmp_communities" rows="2" autocomplete="off" placeholder="unverändert"></textarea></label>
+        <p class="muted small" id="snmp-state"></p>
+        <p class="muted small">Die Community ist das „Passwort“ für SNMP-Lesezugriff. In den TP-Link-Switches unter
+          <b>Maintenance → SNMP</b> (bzw. <b>Wartung → SNMP</b>) SNMP aktivieren und eine Read-Only-Community anlegen.
+          Brother-Drucker antworten meist auf <code>public</code>. Wird gespeichert wie das Fritzbox-Passwort (verschlüsselt).</p>
+      </fieldset>
+      <fieldset>
+        <legend>Windows-Tiefenscan</legend>
+        <label class="check"><input type="checkbox" name="windows_enabled"> Windows-Rechner beim Scan inventarisieren</label>
+        <label class="check"><input type="checkbox" name="windows_missing_updates"> Auch fehlende Updates suchen (dauert 1–5 Minuten je Rechner)</label>
+        <p class="muted small">Dieser Rechner wird direkt gelesen. Für einige Angaben (BitLocker, SMART, Secure Boot) muss LanAnalyser
+          „Als Administrator“ gestartet sein. Andere Windows-Rechner werden per WinRM gelesen; dort einmalig in einer
+          Administrator-PowerShell <code>Enable-PSRemoting -Force</code> ausführen.</p>
+        <label>Benutzer für andere Rechner (lokaler Administrator, z. B. <code>.\Administrator</code> oder <code>PCNAME\robert</code>)
+          <input name="windows_user" autocomplete="off"></label>
+        <label>Passwort <input name="windows_password" type="password" autocomplete="new-password" placeholder="unverändert"></label>
+        <p class="muted small" id="win-pw-state"></p>
+      </fieldset>
+      <fieldset>
+        <legend>Etagen</legend>
+        <p class="muted small">Reihenfolge wie in der Anzeige, z. B. Keller, EG, OG. Beim Löschen einer Etage werden ihre Geräte wieder „nicht platziert“ und ihre Mauern entfernt.</p>
+        <ul id="floor-list" class="floor-list"></ul>
+        <button type="button" id="floor-add">+ Etage hinzufügen</button>
+        <label>Grundriss-Umriss (Punkte x,y je Zeile, Fläche 1000 × 700)
+          <textarea name="floorplan" rows="6"></textarea></label>
+      </fieldset>
+      <div class="row"><button class="primary" type="submit">Speichern</button><span id="settings-msg" class="muted"></span></div>
+    </form>
+
+    <div class="card" id="backup-card">
+      <div class="card-head"><h2>Datensicherung</h2><span class="muted small" id="bk-current"></span></div>
+      <p class="muted small">Eine Sicherung enthält alle Geräte, Details, Verlauf, Meldungen, Grundriss, Einstellungen und die
+        verschlüsselten Zugangsdaten (mit Schlüssel). Paketmitschnitte sind nicht enthalten.
+        <b>Sichern + leeren</b> löscht danach Geräte, Details, Scan-Verlauf, Meldungen und Verbrauch, damit du mit echten Scans
+        neu anfangen kannst. Einstellungen, Zugangsdaten, Lizenz, Etagen, Grundriss und Zeitplan bleiben.
+        <b>Wiederherstellen</b> ersetzt den aktuellen Stand komplett durch die Sicherung; der aktuelle Stand wird vorher automatisch gesichert.</p>
+      <div class="bk-dir">
+        <label>Backup-Ordner <input id="bk-dir" placeholder="Standard"></label>
+        <button type="button" id="bk-dir-save" class="ghost small">Ordner übernehmen</button>
+        <button type="button" id="bk-dir-default" class="ghost small">Standard</button>
+      </div>
+      <div class="row bk-actions">
+        <input id="bk-label" placeholder="Bezeichnung (optional), z. B. vor Umbau" maxlength="40">
+        <button type="button" class="primary" id="bk-create">Sichern</button>
+        <button type="button" class="danger" id="bk-clear">Sichern + leeren</button>
+        <span id="bk-msg" class="muted small"></span>
+      </div>
+      <div class="table-wrap"><table class="grid" id="bk-list">
+        <thead><tr><th>Datum</th><th>Bezeichnung</th><th>Geräte</th><th>Scans</th><th>Größe</th><th></th></tr></thead>
+        <tbody></tbody></table></div>
+    </div>
+  </section>
+</main>
+
+<aside id="drawer" class="drawer hidden">
+  <button class="close" id="drawer-close" title="Schließen">×</button>
+  <div id="drawer-body"></div>
+</aside>
+
+<script src="/static/app.js?v=18"></script>
+</body>
+</html>

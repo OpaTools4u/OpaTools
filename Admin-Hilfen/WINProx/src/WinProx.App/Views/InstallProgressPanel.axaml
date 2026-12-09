@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WinProx.App.ViewModels"
+             x:Class="WinProx.App.Views.InstallProgressPanel"
+             x:DataType="vm:InstallProgressViewModel">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="card">
+      <StackPanel Spacing="6">
+        <TextBlock Classes="h2" Text="Ablauf" Margin="0"/>
+        <ItemsControl ItemsSource="{Binding Steps}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:LabStepItem">
+              <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,2">
+                <TextBlock Text="{Binding Icon}" Width="18" TextAlignment="Center"/>
+                <TextBlock Text="{Binding Title}" FontWeight="{Binding IsActive, Converter={x:Static vm:LabConverters.BoldIfTrue}}"/>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="{Binding CurrentStatus}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+        <ProgressBar Value="{Binding CurrentPercent}" Maximum="100" Height="6" IsVisible="{Binding HasPercent}"/>
+        <ProgressBar IsIndeterminate="True" Height="4" IsVisible="{Binding IsRunning}"/>
+      </StackPanel>
+    </Border>
+    <Border DockPanel.Dock="Top" Classes="card" IsVisible="{Binding CanResume}" BorderBrush="#E0A000">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <TextBlock TextWrapping="Wrap" VerticalAlignment="Center"
+                   Text="Die VM ist angelegt, aber die Installation darin ist stehen geblieben. „Fortsetzen“ überträgt die aktuellen Installationsskripte neu in den Server und macht dort weiter, wo es gehakt hat."/>
+        <Button Grid.Column="1" Classes="accent" Content="🔁 Installation fortsetzen" Command="{Binding ResumeCommand}"/>
+      </Grid>
+    </Border>
+    <Border DockPanel.Dock="Top" Classes="card" IsVisible="{Binding IsFinished}" BorderBrush="#2E7D32">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <SelectableTextBlock Text="{Binding ResultText}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        <Button Grid.Column="1" Classes="accent" Content="Jetzt verbinden" Command="{Binding ConnectNowCommand}"/>
+      </Grid>
+    </Border>
+    <Button DockPanel.Dock="Bottom" Content="Abbrechen" Command="{Binding CancelCommand}" IsVisible="{Binding IsRunning}" HorizontalAlignment="Right" Margin="0,8,0,0"/>
+    <TextBox Text="{Binding LogText}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+             FontFamily="Cascadia Mono,Consolas,monospace" FontSize="11" Background="#1E1E1E" Foreground="#DDDDDD"
+             TextChanged="OnLogChanged" Watermark="Protokoll"/>
+  </DockPanel>
+</UserControl>

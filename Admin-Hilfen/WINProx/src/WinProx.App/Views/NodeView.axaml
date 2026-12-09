@@ -1,0 +1,162 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:WinProx.App.ViewModels"
+             xmlns:c="using:WinProx.App.Controls"
+             x:Class="WinProx.App.Views.NodeView"
+             x:DataType="vm:NodeViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="10" Margin="0,0,0,6">
+      <TextBlock Classes="h1" Text="{Binding Header}"/>
+      <TextBlock Text="{Binding Status}" Classes="muted" VerticalAlignment="Center"/>
+      <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsBusy}" Width="80" VerticalAlignment="Center"/>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+      <Button Content="⟳ Neu laden" Command="{Binding RefreshCommand}"/>
+      <Button Content="Shell im Browser" Command="{Binding OpenWebShellCommand}"/>
+      <Button Classes="danger" Content="Neustart" Command="{Binding RebootCommand}"/>
+      <Button Classes="danger" Content="Herunterfahren" Command="{Binding ShutdownCommand}"/>
+    </StackPanel>
+    <TabControl>
+      <TabItem Header="Übersicht">
+        <ScrollViewer>
+          <StackPanel>
+            <Border Classes="card">
+              <Grid ColumnDefinitions="160,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="6">
+                <TextBlock Text="CPU"/>
+                <StackPanel Grid.Column="1"><TextBlock Text="{Binding CpuText}"/><ProgressBar Value="{Binding CpuFraction}" Maximum="1" Height="6"/></StackPanel>
+                <TextBlock Grid.Row="1" Text="Arbeitsspeicher"/>
+                <StackPanel Grid.Row="1" Grid.Column="1"><TextBlock Text="{Binding MemText}"/><ProgressBar Value="{Binding MemFraction}" Maximum="1" Height="6"/></StackPanel>
+                <TextBlock Grid.Row="2" Text="Root-Dateisystem"/>
+                <StackPanel Grid.Row="2" Grid.Column="1"><TextBlock Text="{Binding RootText}"/><ProgressBar Value="{Binding RootFraction}" Maximum="1" Height="6"/></StackPanel>
+                <TextBlock Grid.Row="3" Text="Swap"/>
+                <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SwapText}"/>
+                <TextBlock Grid.Row="4" Text="Laufzeit"/>
+                <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding UptimeText}"/>
+                <TextBlock Grid.Row="5" Text="Load (1/5/15)"/>
+                <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding LoadText}"/>
+                <TextBlock Grid.Row="6" Text="CPU-Modell"/>
+                <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding CpuModel}"/>
+                <TextBlock Grid.Row="7" Text="Kernel"/>
+                <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding Kernel}" TextWrapping="Wrap"/>
+                <TextBlock Grid.Row="8" Text="PVE-Version"/>
+                <TextBlock Grid.Row="8" Grid.Column="1" Text="{Binding PveVersion}"/>
+              </Grid>
+            </Border>
+            <Grid ColumnDefinitions="*,12,*">
+              <StackPanel>
+                <TextBlock Classes="h2" Text="CPU (letzte Stunde)"/>
+                <c:Sparkline Values="{Binding CpuHistory}" Height="110" Stroke="DodgerBlue"/>
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Classes="h2" Text="RAM (letzte Stunde)"/>
+                <c:Sparkline Values="{Binding MemHistory}" Height="110" Stroke="MediumSeaGreen"/>
+              </StackPanel>
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="Netzwerk">
+        <DockPanel>
+          <Border DockPanel.Dock="Right" Classes="card" Width="300" Margin="10,0,0,0" VerticalAlignment="Top">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="h2" Text="Neue Linux-Bridge" Margin="0"/>
+              <TextBox Text="{Binding NewBridgeName}" Watermark="Name, z. B. vmbr1"/>
+              <TextBox Text="{Binding NewBridgePorts}" Watermark="Ports, z. B. eno2 (optional)"/>
+              <TextBox Text="{Binding NewBridgeCidr}" Watermark="IP/CIDR, z. B. 10.0.0.1/24 (optional)"/>
+              <TextBox Text="{Binding NewBridgeGateway}" Watermark="Gateway (optional)"/>
+              <CheckBox Content="VLAN-aware" IsChecked="{Binding NewBridgeVlanAware}"/>
+              <TextBox Text="{Binding NewBridgeComment}" Watermark="Kommentar"/>
+              <Button Classes="accent" Content="Anlegen" Command="{Binding CreateBridgeCommand}"/>
+            </StackPanel>
+          </Border>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+            <Button Classes="accent" Content="Änderungen übernehmen" Command="{Binding ApplyNetworkCommand}"/>
+            <Button Content="Änderungen verwerfen" Command="{Binding RevertNetworkCommand}"/>
+            <Button Classes="danger" Content="Interface löschen" Command="{Binding DeleteInterfaceCommand}"/>
+          </StackPanel>
+          <DataGrid ItemsSource="{Binding Network}" SelectedItem="{Binding SelectedInterface}">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Name" Binding="{ReflectionBinding Iface}" Width="120"/>
+              <DataGridTextColumn Header="Typ" Binding="{ReflectionBinding Type}" Width="100"/>
+              <DataGridTextColumn Header="Aktiv" Binding="{ReflectionBinding Active}" Width="60"/>
+              <DataGridTextColumn Header="Autostart" Binding="{ReflectionBinding Autostart}" Width="80"/>
+              <DataGridTextColumn Header="Ports" Binding="{ReflectionBinding BridgePorts}" Width="120"/>
+              <DataGridTextColumn Header="CIDR" Binding="{ReflectionBinding Cidr}" Width="150"/>
+              <DataGridTextColumn Header="Gateway" Binding="{ReflectionBinding Gateway}" Width="130"/>
+              <DataGridTextColumn Header="Kommentar" Binding="{ReflectionBinding Comments}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </TabItem>
+
+      <TabItem Header="Storage">
+        <DataGrid ItemsSource="{Binding Storages}">
+          <DataGrid.Columns>
+            <DataGridTextColumn Header="Name" Binding="{ReflectionBinding Storage}" Width="150"/>
+            <DataGridTextColumn Header="Typ" Binding="{ReflectionBinding Type}" Width="100"/>
+            <DataGridTextColumn Header="Inhalt" Binding="{ReflectionBinding Content}" Width="220"/>
+            <DataGridTextColumn Header="Belegung" Binding="{ReflectionBinding UsageText}" Width="260"/>
+            <DataGridTextColumn Header="Aktiv" Binding="{ReflectionBinding Active}" Width="*"/>
+          </DataGrid.Columns>
+        </DataGrid>
+      </TabItem>
+
+      <TabItem Header="Updates">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+            <Button Content="Paketlisten aktualisieren (apt update)" Command="{Binding RefreshAptCommand}"/>
+            <Button Content="Verfügbare Updates anzeigen" Command="{Binding LoadUpdatesCommand}"/>
+          </StackPanel>
+          <TextBlock DockPanel.Dock="Top" Classes="muted" Margin="0,0,0,6" Text="Installieren: im Tab &quot;Shell&quot; den Befehl &quot;apt update &amp;&amp; apt -y full-upgrade&quot; ausführen."/>
+          <DataGrid ItemsSource="{Binding Updates}">
+            <DataGrid.Columns>
+              <DataGridTextColumn Header="Paket" Binding="{ReflectionBinding Package}" Width="220"/>
+              <DataGridTextColumn Header="Installiert" Binding="{ReflectionBinding OldVersion}" Width="180"/>
+              <DataGridTextColumn Header="Neu" Binding="{ReflectionBinding Version}" Width="180"/>
+              <DataGridTextColumn Header="Beschreibung" Binding="{ReflectionBinding Title}" Width="*"/>
+            </DataGrid.Columns>
+          </DataGrid>
+        </DockPanel>
+      </TabItem>
+
+      <TabItem Header="Syslog">
+        <DockPanel>
+          <Button DockPanel.Dock="Top" HorizontalAlignment="Left" Content="Syslog laden" Command="{Binding LoadSyslogCommand}"/>
+          <TextBox Text="{Binding Syslog}" IsReadOnly="True" AcceptsReturn="True" FontFamily="Cascadia Mono,Consolas,monospace" FontSize="12"/>
+        </DockPanel>
+      </TabItem>
+
+      <TabItem Header="Shell (SSH)">
+        <DockPanel DataContext="{Binding Ssh}" x:DataType="vm:SshConsoleViewModel">
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
+            <TextBox Text="{Binding User}" Width="110" Watermark="Benutzer" IsEnabled="{Binding !IsConnected}"/>
+            <TextBox Text="{Binding Password}" PasswordChar="•" Width="180" Watermark="Passwort (leer = Schlüssel)" IsEnabled="{Binding !IsConnected}"/>
+            <Button Classes="accent" Content="Verbinden" Command="{Binding ConnectCommand}" IsVisible="{Binding !IsConnected}" Margin="0"/>
+            <Button Content="Trennen" Command="{Binding DisconnectCommand}" IsVisible="{Binding IsConnected}" Margin="0"/>
+            <Button Content="Strg+C" Command="{Binding InterruptCommand}" Margin="0"/>
+            <Button Content="Leeren" Command="{Binding ClearCommand}" Margin="0"/>
+            <TextBlock Text="{Binding Target}" Classes="muted" VerticalAlignment="Center"/>
+          </StackPanel>
+          <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding QuickCommands}" Margin="0,0,0,6">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <Button Content="{Binding}" FontSize="11" Padding="6,2"
+                        Command="{Binding $parent[ItemsControl].((vm:SshConsoleViewModel)DataContext).RunQuickCommand}"
+                        CommandParameter="{Binding}"/>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+            <TextBox Name="InputBox" Text="{Binding Input}" Watermark="Befehl eingeben und Enter drücken" FontFamily="Cascadia Mono,Consolas,monospace" KeyDown="OnInputKeyDown"/>
+            <Button Grid.Column="1" Content="Senden" Command="{Binding SendCommand}" Margin="6,0,0,0"/>
+          </Grid>
+          <TextBox Name="OutputBox" Text="{Binding Output}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="NoWrap"
+                   FontFamily="Cascadia Mono,Consolas,monospace" FontSize="12" Background="#1E1E1E" Foreground="#DDDDDD"
+                   TextChanged="OnOutputChanged"/>
+        </DockPanel>
+      </TabItem>
+    </TabControl>
+  </DockPanel>
+</UserControl>

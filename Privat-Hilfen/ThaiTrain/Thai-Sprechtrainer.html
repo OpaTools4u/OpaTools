@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thai Sprechtrainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=Noto+Sans:wght@400;500&family=Noto+Sans+Thai+Looped:wght@400;600&display=swap">
+<style>
+body{margin:0}
+/* Layout: sticky header with settings, three views (Phrasen · Karteikarten · Töne), single readable column up to 860px */
+:root{
+  --bg:#f6f5f1; --surface:#ffffff; --ink:#1d2433; --muted:#5d6577; --line:#e2e0d8;
+  --accent:#1f5f8b; --accent-ink:#ffffff; --gold:#c98a12; --soft:#eef2f6;
+  --t-mid:#6b7280; --t-low:#2563b0; --t-fall:#c0392b; --t-high:#d97706; --t-rise:#15803d;
+  --ok:#15803d; --warn:#b45309; --bad:#b91c1c;
+  --f-display:"Familjen Grotesk","Inter",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-roman:"Noto Sans","Inter",system-ui,sans-serif;
+  --f-thai:"Noto Sans Thai Looped","Noto Sans Thai","Thonburi","Leelawadee UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161f; --surface:#1a202c; --ink:#e8eaf0; --muted:#9aa3b5; --line:#2b3242;
+  --accent:#6fb1e0; --accent-ink:#0d1520; --gold:#e8b44a; --soft:#202838;
+  --t-mid:#a0a8b8; --t-low:#6aa6f0; --t-fall:#f07a6c; --t-high:#f5b14a; --t-rise:#5fd08a;
+  --ok:#5fd08a; --warn:#f5b14a; --bad:#f07a6c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161f; --surface:#1a202c; --ink:#e8eaf0; --muted:#9aa3b5; --line:#2b3242;
+  --accent:#6fb1e0; --accent-ink:#0d1520; --gold:#e8b44a; --soft:#202838;
+  --t-mid:#a0a8b8; --t-low:#6aa6f0; --t-fall:#f07a6c; --t-high:#f5b14a; --t-rise:#5fd08a;
+  --ok:#5fd08a; --warn:#f5b14a; --bad:#f07a6c; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-block:12px}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}
+.brand h1{font-family:var(--f-display);font-size:22px;margin:0;letter-spacing:-.01em}
+.brand .cpy{font-size:12px;color:var(--muted);letter-spacing:.02em}
+.brand .th{font-family:var(--f-thai);color:var(--gold);font-size:18px}
+.tabs{display:flex;gap:4px;padding-bottom:10px;overflow-x:auto}
+.tab{font:600 14px var(--f-body);border:0;background:none;color:var(--muted);padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.ctrl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{font:500 13px var(--f-body);border:0;background:none;color:var(--ink);padding:5px 11px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+select{font:500 13px var(--f-body);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:4px 6px;max-width:190px}
+main{padding-block:20px 60px}
+.intro{color:var(--muted);max-width:65ch;margin:0 0 16px}
+.notice{background:var(--soft);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--muted);margin-bottom:16px}
+.notice b{color:var(--ink)}
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.chip{font:500 13px var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 12px;border-radius:999px;cursor:pointer}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.search{width:100%;font:15px var(--f-body);padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);margin-bottom:12px}
+h2.cat{font-family:var(--f-display);font-size:17px;margin:26px 0 10px;color:var(--muted);font-weight:500;letter-spacing:.02em}
+.list{display:grid;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:start}
+.card .body{min-width:0}
+.thai{font-family:var(--f-thai);font-size:26px;line-height:1.45;font-weight:400}
+.de{color:var(--muted);font-size:14px}
+.tip{font-size:13px;color:var(--muted);margin-top:6px;border-left:2px solid var(--gold);padding-left:8px}
+.roman{display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0 2px}
+.word{display:inline-flex;gap:2px}
+.syl{display:inline-flex;flex-direction:column;align-items:center;font-family:var(--f-roman);font-size:17px;font-weight:500;padding:0 1px}
+.syl svg{width:26px;height:12px;display:block;margin-bottom:1px}
+.syl svg path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tm{color:var(--t-mid)}.tl{color:var(--t-low)}.tf{color:var(--t-fall)}.th_{color:var(--t-high)}.tr{color:var(--t-rise)}
+.acts{display:flex;flex-direction:column;gap:6px}
+.btn{font:600 13px var(--f-body);display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:7px 12px;cursor:pointer;min-width:44px;min-height:36px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.rec{border-color:var(--t-fall);color:var(--t-fall)}
+.btn.rec.on{background:var(--t-fall);color:var(--surface)}
+.btn svg{width:16px;height:16px;fill:currentColor}
+.result{grid-column:1/-1;background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px}
+.result .heard{font-family:var(--f-thai);font-size:19px}
+.score{font-weight:700;font-variant-numeric:tabular-nums}
+.score.good{color:var(--ok)}.score.mid{color:var(--warn)}.score.low{color:var(--bad)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-bottom:14px}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend svg{width:22px;height:11px}
+.legend svg path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+/* flashcards */
+.fc-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.boxes{display:flex;gap:4px;align-items:flex-end;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.boxes div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.boxes i{display:block;width:22px;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}
+.flash{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center;display:grid;gap:12px;justify-items:center}
+.flash .prompt{font-family:var(--f-display);font-size:24px;text-wrap:balance;max-width:28ch}
+.flash .thai{font-size:34px}
+.flash .roman{justify-content:center}
+.flash .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+/* tones */
+.tones{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:22px}
+.tone{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:4px}
+.tone svg{width:100%;height:46px}
+.tone svg path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.tone svg line{stroke:var(--line);stroke-width:1}
+.tone h3{margin:0;font-family:var(--f-display);font-size:17px}
+.tone .ex{font-family:var(--f-thai);font-size:22px}
+.tone p{margin:0;font-size:13px;color:var(--muted)}
+h2.sec{font-family:var(--f-display);font-size:20px;margin:28px 0 10px}
+table.snd{width:100%;border-collapse:collapse;font-size:14px}
+table.snd td,table.snd th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+table.snd th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+table.snd td:first-child{font-family:var(--f-roman);font-weight:600;white-space:nowrap}
+table.snd td.t{font-family:var(--f-thai);font-size:18px;white-space:nowrap}
+.tblwrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.twister{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.empty{color:var(--muted);padding:20px 0}
+@media (max-width:560px){
+  header{position:static}
+  .card{grid-template-columns:1fr}
+  .acts{flex-direction:row;flex-wrap:wrap}
+  .thai{font-size:23px}
+  .flash .thai{font-size:28px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+
+<header>
+  <div class="wrap">
+    <div class="hrow">
+      <div class="brand"><h1>Thai Sprechtrainer</h1><span class="th">พูดไทย</span><span class="cpy" id="cpy" aria-label=""></span></div>
+      <div class="ctrl">Ich bin
+        <span class="seg" role="group" aria-label="Höflichkeitspartikel">
+          <button id="g-m" aria-pressed="true">Mann · ครับ</button><button id="g-f" aria-pressed="false">Frau · ค่ะ</button>
+        </span>
+      </div>
+      <div class="ctrl"><label for="voiceSel">Stimme</label><select id="voiceSel"></select></div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" data-v="phrasen" aria-selected="true">Phrasen</button>
+      <button class="tab" role="tab" data-v="karten" aria-selected="false">Karteikarten</button>
+      <button class="tab" role="tab" data-v="toene" aria-selected="false">Töne &amp; Laute</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="v-phrasen">
+    <p class="intro">Hör dir jede Phrase an, zuerst normal, dann langsam. Sprich sie laut nach und drück auf <b>Nachsprechen</b>, damit die Spracherkennung prüft, ob man dich versteht. Die Farbe jeder Silbe zeigt ihren Ton.</p>
+    <div class="legend" id="legend"></div>
+    <div id="audioNote" class="notice" hidden></div>
+    <input id="q" class="search" type="search" placeholder="Suchen, z.B. „Rechnung“ oder „aroi“" aria-label="Phrasen durchsuchen">
+    <div class="cats" id="cats"></div>
+    <div id="plist"></div>
+  </section>
+
+  <section id="v-karten" hidden>
+    <div class="fc-top">
+      <div class="ctrl">Modus
+        <span class="seg" role="group" aria-label="Übungsmodus">
+          <button id="m-speak" aria-pressed="true">Deutsch → Thai sprechen</button><button id="m-listen" aria-pressed="false">Hören → verstehen</button>
+        </span>
+      </div>
+      <div class="ctrl"><label for="fcCat">Thema</label><select id="fcCat"></select></div>
+      <div class="boxes" id="boxes" title="Fächer: 1 = neu/schwierig, 5 = sitzt"></div>
+    </div>
+    <div class="flash" id="flash"></div>
+    <p class="intro" style="margin-top:14px;font-size:13px">Karten, die du mit <b>Gewusst</b> markierst, wandern ein Fach weiter und kommen seltener dran. <b>Nochmal</b> schickt sie zurück in Fach 1. Dein Fortschritt bleibt in diesem Browser gespeichert.</p>
+  </section>
+
+  <section id="v-toene" hidden>
+    <p class="intro">Thai hat fünf Töne. Derselbe Laut mit anderem Ton ist ein anderes Wort. Die Kurven zeigen, wie die Stimme sich bewegt, von tief (unten) nach hoch (oben).</p>
+    <div class="tones" id="tones"></div>
+    <div class="twister">
+      <div>
+        <div class="lbl">Zungenbrecher mit allen Tönen</div>
+        <div class="thai">ไม้ใหม่ไม่ไหม้ไหม</div>
+        <div class="roman" id="twRoman"></div>
+        <div class="de">„Brennt neues Holz nicht?“</div>
+      </div>
+      <div class="row" style="display:flex;gap:8px">
+        <button class="btn primary" data-say="ไม้ใหม่ไม่ไหม้ไหม">▶ Hören</button>
+        <button class="btn" data-say="ไม้ใหม่ไม่ไหม้ไหม" data-slow="1">Langsam</button>
+      </div>
+    </div>
+    <h2 class="sec">So liest du die Umschrift</h2>
+    <div class="tblwrap"><table class="snd">
+      <thead><tr><th>Umschrift</th><th>Thai</th><th>So klingt es (für Deutschsprachige)</th></tr></thead>
+      <tbody>
+        <tr><td>p · t · k</td><td class="t">ป ต ก</td><td>Ohne Hauch, wie in „<b>Sp</b>iel“, „<b>St</b>ein“, „S<b>k</b>at“. Halt ein Blatt vor den Mund: Es darf sich nicht bewegen.</td></tr>
+        <tr><td>ph · th · kh</td><td class="t">พ ท ค</td><td>Mit Hauch wie das deutsche p, t, k. Das h ist kein eigener Laut: „ph“ ist nie „f“, „th“ nie englisch.</td></tr>
+        <tr><td>j</td><td class="t">จ</td><td>Weiches, unbehauchtes „tj“, fast wie „dsch“. Nicht wie deutsches j.</td></tr>
+        <tr><td>ch</td><td class="t">ช ฉ</td><td>Wie „tsch“ in „Matsch“. Nie wie in „ich“ oder „Bach“.</td></tr>
+        <tr><td>y</td><td class="t">ย</td><td>Wie deutsches j in „ja“.</td></tr>
+        <tr><td>ng</td><td class="t">ง</td><td>Wie in „Ding“, auch am Wortanfang (ngai). Kein g hinterher.</td></tr>
+        <tr><td>Endkonsonant</td><td class="t">-ก -ด -บ</td><td>k, t, p am Silbenende werden nur angesetzt und nicht gelöst. Der Mund schließt, aber es kommt kein Knall.</td></tr>
+        <tr><td>ɔ</td><td class="t">อ</td><td>Offenes o wie in „Sonne“.</td></tr>
+        <tr><td>ɛ</td><td class="t">แ</td><td>Offenes ä wie in „Bär“.</td></tr>
+        <tr><td>ʉ</td><td class="t">อื</td><td>Ein „i“ mit zurückgezogener Zunge und ungerundeten Lippen. Sag „u“ und zieh dabei die Lippen breit.</td></tr>
+        <tr><td>ə</td><td class="t">เออ</td><td>Wie das e in „bitte“, aber länger und gespannt.</td></tr>
+        <tr><td>aa, ii, ɔɔ …</td><td class="t">า ี</td><td>Doppelte Vokale sind lang. Die Länge unterscheidet Wörter, also bewusst halten.</td></tr>
+      </tbody>
+    </table></div>
+    <h2 class="sec">Höflichkeitspartikel</h2>
+    <p class="intro">Am Satzende sagen Männer <b>khráp</b> (ครับ), Frauen <b>khâ</b> (ค่ะ), bei Fragen <b>khá</b> (คะ). Umgangssprachlich wird khráp oft zu „kháp“ verschliffen. Unter Freunden lässt man die Partikel weg und hängt lieber ein weiches <b>ná</b> (นะ) an. Oben rechts stellst du ein, welche Form die App verwendet.</p>
+  </section>
+</main>
+
+<script>
+(function(){
+
+function makeWebSR(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR)return null;
+  const H={final:[],partial:[],state:[]}; let r=null, reason="stopped", err=null;
+  const emit=(k,v)=>H[k].forEach(f=>{try{f(v)}catch(e){}});
+  return {
+    start(){return new Promise((res,rej)=>{
+      try{r=new SR()}catch(e){rej({code:"unavailable"});return}
+      r.lang="th-TH";r.interimResults=true;r.continuous=true;let started=false;reason="stopped";err=null;
+      emit("state",{state:"starting"});
+      r.onstart=()=>{started=true;emit("state",{state:"listening"});res()};
+      r.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal){emit("partial",{text:""});emit("final",{text:t})}else interim+=t}if(interim)emit("partial",{text:interim})};
+      r.onerror=e=>{const m={"not-allowed":"not_granted","service-not-allowed":"not_granted","network":"offline","language-not-supported":"unavailable","no-speech":"stopped","aborted":"stopped"};err=m[e.error]||"upstream_error";reason=err};
+      r.onend=()=>{if(!started){rej({code:err||"upstream_error"})}emit("state",{state:"idle",reason})};
+      try{r.start()}catch(e){rej({code:"upstream_error"})}
+    })},
+    stop(){try{r&&r.stop()}catch(e){}return Promise.resolve()},
+    onFinal(f){H.final.push(f)},onPartial(f){H.partial.push(f)},onState(f){H.state.push(f)}
+  };
+}
+const LS = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const CATS = [
+ ["gruss","Begrüßen & Höflichkeit"],["verstehen","Verstehen & Nachfragen"],["essen","Essen & Trinken"],
+ ["einkaufen","Einkaufen & Markt"],["unterwegs","Unterwegs & Taxi"],["smalltalk","Smalltalk & Gefühle"],["bar","Abends an der Bar"]];
+
+// {P} = Höflichkeitspartikel, {I} = ich. q:1 = Frage (Frauen: khá)
+const PH = [
+ {c:"gruss",th:"สวัสดี{P}",ro:"sà-wàt-dii {P}",de:"Hallo / Guten Tag / Tschüss",tip:"Für Begrüßung und Abschied. Dazu die Hände vor der Brust zusammenlegen (wai)."},
+ {c:"gruss",th:"สบายดีไหม{P}",ro:"sà-baai-dii mǎi {P}",de:"Wie geht's?",q:1,tip:"mǎi am Ende ist das Fragewort, steigender Ton. Umgangssprachlich oft hoch: „mái“."},
+ {c:"gruss",th:"สบายดี{P}",ro:"sà-baai-dii {P}",de:"Mir geht's gut"},
+ {c:"gruss",th:"เป็นไงบ้าง",ro:"pen ngai bâang",de:"Wie läuft's? (locker unter Freunden)",tip:"ng am Wortanfang: wie das Ende von „Ding“, dann direkt „ai“."},
+ {c:"gruss",th:"กินข้าวหรือยัง",ro:"kin khâao rʉ̌ʉ yang",de:"Schon gegessen? (typischer Alltagsgruß)",tip:"Antwort: kin lɛ́ɛo (schon gegessen) oder yang (noch nicht)."},
+ {c:"gruss",th:"ไปไหนมา",ro:"pai nǎi maa",de:"Wo warst du? (Gruß, keine echte Frage)",tip:"pai mit unbehauchtem p. Die Antwort darf vage sein: pai thîao maa (war unterwegs)."},
+ {c:"gruss",th:"ชื่ออะไร{P}",ro:"chʉ̂ʉ à-rai {P}",de:"Wie heißt du?",q:1},
+ {c:"gruss",th:"{I}ชื่อโรเบิร์ต{P}",ro:"{I} chʉ̂ʉ roo-bə̀ət {P}",de:"Ich heiße Robert"},
+ {c:"gruss",th:"ยินดีที่ได้รู้จัก{P}",ro:"yin-dii thîi dâi rúu-jàk {P}",de:"Freut mich, dich kennenzulernen"},
+ {c:"gruss",th:"ขอบคุณ{P}",ro:"khɔ̀ɔp-khun {P}",de:"Danke",tip:"khɔ̀ɔp ist tief und das p am Ende wird nicht gelöst."},
+ {c:"gruss",th:"ขอบคุณมาก{P}",ro:"khɔ̀ɔp-khun mâak {P}",de:"Vielen Dank"},
+ {c:"gruss",th:"ไม่เป็นไร{P}",ro:"mâi pen rai {P}",de:"Kein Problem / Macht nichts / Gern geschehen",tip:"Wohl der wichtigste Satz in Thailand. mâi fällt deutlich ab."},
+ {c:"gruss",th:"ขอโทษ{P}",ro:"khɔ̌ɔ-thôot {P}",de:"Entschuldigung"},
+ {c:"gruss",th:"โชคดีนะ",ro:"chôok-dii ná",de:"Viel Glück / Mach's gut"},
+ {c:"gruss",th:"เจอกันใหม่นะ",ro:"jəə kan mài ná",de:"Bis bald"},
+
+ {c:"verstehen",th:"ไม่เข้าใจ{P}",ro:"mâi khâo-jai {P}",de:"Ich verstehe nicht"},
+ {c:"verstehen",th:"เข้าใจแล้ว",ro:"khâo-jai lɛ́ɛo",de:"Hab's verstanden"},
+ {c:"verstehen",th:"พูดช้าๆ หน่อยได้ไหม{P}",ro:"phûut cháa-cháa nɔ̀i dâi mǎi {P}",de:"Kannst du bitte langsamer sprechen?",q:1,tip:"ๆ heißt: Wort wiederholen, also cháa-cháa."},
+ {c:"verstehen",th:"พูดอีกทีได้ไหม{P}",ro:"phûut ìik thii dâi mǎi {P}",de:"Kannst du das nochmal sagen?",q:1},
+ {c:"verstehen",th:"{I}พูดภาษาไทยได้นิดหน่อย",ro:"{I} phûut phaa-sǎa thai dâi nít-nɔ̀i",de:"Ich spreche ein bisschen Thai"},
+ {c:"verstehen",th:"พูดภาษาอังกฤษได้ไหม{P}",ro:"phûut phaa-sǎa ang-krìt dâi mǎi {P}",de:"Sprichst du Englisch?",q:1},
+ {c:"verstehen",th:"อันนี้ภาษาไทยเรียกว่าอะไร{P}",ro:"an-níi phaa-sǎa thai rîak wâa à-rai {P}",de:"Wie heißt das auf Thai?",q:1},
+ {c:"verstehen",th:"แปลว่าอะไร{P}",ro:"plɛɛ wâa à-rai {P}",de:"Was bedeutet das?",q:1},
+ {c:"verstehen",th:"ไม่รู้",ro:"mâi rúu",de:"Weiß ich nicht"},
+ {c:"verstehen",th:"เดี๋ยวก่อน",ro:"dǐao kɔ̀ɔn",de:"Moment mal / Warte kurz"},
+ {c:"verstehen",th:"แป๊บนึง{P}",ro:"pɛ́p nʉng {P}",de:"Einen Moment bitte (locker)",tip:"Umgangssprachliche Kurzform von „pɛ́p nʉ̀ng“."},
+
+ {c:"essen",th:"หิวแล้ว",ro:"hǐu lɛ́ɛo",de:"Ich hab Hunger"},
+ {c:"essen",th:"ขอเมนูหน่อย{P}",ro:"khɔ̌ɔ mee-nuu nɔ̀i {P}",de:"Die Speisekarte bitte",tip:"khɔ̌ɔ … nɔ̀i ist die Standardformel für „Ich hätte gern …“."},
+ {c:"essen",th:"เอาอันนี้{P}",ro:"ao an-níi {P}",de:"Ich nehme das hier"},
+ {c:"essen",th:"ไม่เผ็ด{P}",ro:"mâi phèt {P}",de:"Nicht scharf, bitte"},
+ {c:"essen",th:"เผ็ดนิดหน่อย",ro:"phèt nít-nɔ̀i",de:"Nur ein bisschen scharf"},
+ {c:"essen",th:"อร่อยมาก",ro:"à-rɔ̀i mâak",de:"Sehr lecker!",tip:"Beide Silben in à-rɔ̀i sind tief, dann mâak deutlich fallend."},
+ {c:"essen",th:"ขอน้ำเปล่าหนึ่งขวด{P}",ro:"khɔ̌ɔ náam-plàao nʉ̀ng khùat {P}",de:"Eine Flasche Wasser bitte"},
+ {c:"essen",th:"ไม่ใส่น้ำแข็ง{P}",ro:"mâi sài nám-khɛ̌ng {P}",de:"Ohne Eis bitte"},
+ {c:"essen",th:"ไม่ใส่ผงชูรส{P}",ro:"mâi sài phǒng-chuu-rót {P}",de:"Ohne Glutamat bitte"},
+ {c:"essen",th:"อิ่มแล้ว",ro:"ìm lɛ́ɛo",de:"Ich bin satt"},
+ {c:"essen",th:"เช็คบิลด้วย{P}",ro:"chék-bin dûai {P}",de:"Die Rechnung bitte",tip:"Alternativ: kèp taang (เก็บตังค์), noch lockerer."},
+
+ {c:"einkaufen",th:"อันนี้เท่าไหร่{P}",ro:"an-níi thâo-rài {P}",de:"Wie viel kostet das?",q:1},
+ {c:"einkaufen",th:"แพงไป",ro:"phɛɛng pai",de:"Zu teuer"},
+ {c:"einkaufen",th:"ลดหน่อยได้ไหม{P}",ro:"lót nɔ̀i dâi mǎi {P}",de:"Geht's etwas günstiger?",q:1,tip:"Mit einem Lächeln fragen. Handeln ist auf Märkten normal."},
+ {c:"einkaufen",th:"มีไซส์ใหญ่กว่านี้ไหม",ro:"mii sái yài kwàa níi mǎi",de:"Gibt es das eine Nummer größer?"},
+ {c:"einkaufen",th:"ดูก่อน{P}",ro:"duu kɔ̀ɔn {P}",de:"Ich schau nur"},
+ {c:"einkaufen",th:"เอาสองอัน",ro:"ao sɔ̌ɔng an",de:"Ich nehme zwei"},
+ {c:"einkaufen",th:"จ่ายด้วยบัตรได้ไหม{P}",ro:"jàai dûai bàt dâi mǎi {P}",de:"Kann ich mit Karte zahlen?",q:1},
+ {c:"einkaufen",th:"ไม่เอา{P}",ro:"mâi ao {P}",de:"Nein danke, brauch ich nicht"},
+
+ {c:"unterwegs",th:"ห้องน้ำอยู่ที่ไหน{P}",ro:"hɔ̂ng-náam yùu thîi-nǎi {P}",de:"Wo ist die Toilette?",q:1},
+ {c:"unterwegs",th:"ไปสนามบินเท่าไหร่{P}",ro:"pai sà-nǎam-bin thâo-rài {P}",de:"Was kostet es zum Flughafen?",q:1},
+ {c:"unterwegs",th:"เปิดมิเตอร์ด้วย{P}",ro:"pə̀ət mí-tə̂ə dûai {P}",de:"Bitte das Taxameter einschalten"},
+ {c:"unterwegs",th:"ไกลไหม",ro:"klai mǎi",de:"Ist es weit?"},
+ {c:"unterwegs",th:"ตรงไป",ro:"trong pai",de:"Geradeaus"},
+ {c:"unterwegs",th:"เลี้ยวซ้าย",ro:"líao sáai",de:"Links abbiegen"},
+ {c:"unterwegs",th:"เลี้ยวขวา",ro:"líao khwǎa",de:"Rechts abbiegen",tip:"sáai (links) ist hoch, khwǎa (rechts) steigt. Gut zum Ton-Üben."},
+ {c:"unterwegs",th:"จอดตรงนี้{P}",ro:"jɔ̀ɔt trong-níi {P}",de:"Hier anhalten, bitte"},
+ {c:"unterwegs",th:"รถติดมาก",ro:"rót tìt mâak",de:"Total viel Stau"},
+ {c:"unterwegs",th:"ช่วยด้วย",ro:"chûai dûai",de:"Hilfe!"},
+
+ {c:"smalltalk",th:"มาจากไหน{P}",ro:"maa jàak nǎi {P}",de:"Woher kommst du?",q:1},
+ {c:"smalltalk",th:"{I}มาจากเยอรมัน{P}",ro:"{I} maa jàak yəə-rá-man {P}",de:"Ich komme aus Deutschland"},
+ {c:"smalltalk",th:"ชอบเมืองไทยมาก",ro:"chɔ̂ɔp mʉang thai mâak",de:"Ich mag Thailand sehr"},
+ {c:"smalltalk",th:"ทำอะไรอยู่",ro:"tham à-rai yùu",de:"Was machst du gerade?"},
+ {c:"smalltalk",th:"จริงเหรอ",ro:"jing rə̌ə",de:"Echt jetzt?",tip:"rə̌ə ist die lockere Form von rʉ̌ʉ, mit deutlich steigendem Ton."},
+ {c:"smalltalk",th:"ใช่",ro:"châi",de:"Ja, genau"},
+ {c:"smalltalk",th:"ไม่ใช่",ro:"mâi châi",de:"Nein, stimmt nicht"},
+ {c:"smalltalk",th:"ได้",ro:"dâi",de:"Geht klar / Okay"},
+ {c:"smalltalk",th:"สนุกมาก",ro:"sà-nùk mâak",de:"Macht richtig Spaß"},
+ {c:"smalltalk",th:"ร้อนมาก",ro:"rɔ́ɔn mâak",de:"Ist das heiß!"},
+ {c:"smalltalk",th:"เหนื่อยแล้ว",ro:"nʉ̀ai lɛ́ɛo",de:"Ich bin müde"},
+ {c:"smalltalk",th:"ไม่สบาย",ro:"mâi sà-baai",de:"Mir geht's nicht gut (krank)"},
+ {c:"smalltalk",th:"ใจเย็นๆ",ro:"jai yen-yen",de:"Bleib ruhig / Keine Hektik",tip:"Wörtlich „kühles Herz“. Ruhe gilt in Thailand als Tugend."},
+ {c:"smalltalk",th:"สบายๆ",ro:"sà-baai sà-baai",de:"Ganz entspannt"},
+ {c:"smalltalk",th:"ไม่มีปัญหา",ro:"mâi mii pan-hǎa",de:"Kein Problem"},
+
+ {c:"bar",th:"ขอเบียร์หนึ่งขวด{P}",ro:"khɔ̌ɔ bia nʉ̀ng khùat {P}",de:"Ein Bier bitte (eine Flasche)"},
+ {c:"bar",th:"เบียร์เย็นๆ",ro:"bia yen-yen",de:"Ein schön kaltes Bier"},
+ {c:"bar",th:"มีเบียร์อะไรบ้าง",ro:"mii bia à-rai bâang",de:"Welche Biere habt ihr?"},
+ {c:"bar",th:"ใส่น้ำแข็งด้วย",ro:"sài nám-khɛ̌ng dûai",de:"Mit Eis, bitte",tip:"In Thailand trinkt man Bier oft mit Eiswürfeln im Glas. Ganz normal!"},
+ {c:"bar",th:"ขอแก้วเปล่าหน่อย{P}",ro:"khɔ̌ɔ kɛ̂ɛo plàao nɔ̀i {P}",de:"Ein leeres Glas, bitte"},
+ {c:"bar",th:"ดื่มอะไรดี",ro:"dʉ̀ʉm à-rai dii",de:"Was trinken wir?"},
+ {c:"bar",th:"ชนแก้ว",ro:"chon kɛ̂ɛo",de:"Prost! (anstoßen)",tip:"Wörtlich „Gläser zusammenstoßen“. In der Runde ruft man auch „chai-yoo!“ (ไชโย)."},
+ {c:"bar",th:"หมดแก้ว",ro:"mòt kɛ̂ɛo",de:"Ex! (Glas leer)"},
+ {c:"bar",th:"อีกแก้ว{P}",ro:"ìik kɛ̂ɛo {P}",de:"Noch eins, bitte"},
+ {c:"bar",th:"เอาเหมือนเดิม",ro:"ao mʉ̌an dəəm",de:"Das Gleiche nochmal"},
+ {c:"bar",th:"{I}เลี้ยงเอง",ro:"{I} líang eeng",de:"Geht auf mich / Ich lad dich ein"},
+ {c:"bar",th:"ขอบคุณที่เลี้ยง{P}",ro:"khɔ̀ɔp-khun thîi líang {P}",de:"Danke für die Einladung"},
+ {c:"bar",th:"หารกัน",ro:"hǎan kan",de:"Wir teilen (die Rechnung)"},
+ {c:"bar",th:"มากับใคร",ro:"maa kàp khrai",de:"Mit wem bist du hier?"},
+ {c:"bar",th:"มาคนเดียว",ro:"maa khon diao",de:"Ich bin allein hier"},
+ {c:"bar",th:"เต้นกันไหม",ro:"tên kan mǎi",de:"Wollen wir tanzen?"},
+ {c:"bar",th:"เพลงนี้เพราะดี",ro:"phleeng níi phrɔ́ dii",de:"Schönes Lied!"},
+ {c:"bar",th:"ขอแลกไลน์หน่อยได้ไหม",ro:"khɔ̌ɔ lɛ̂ɛk lai nɔ̀i dâi mǎi",de:"Tauschen wir LINE?",tip:"LINE ist in Thailand der Messenger schlechthin, wichtiger als WhatsApp."},
+ {c:"bar",th:"กรึ่มๆ แล้ว",ro:"krʉ̀m-krʉ̀m lɛ́ɛo",de:"Ich bin schon angeheitert",tip:"Umgangssprachlich und humorvoll. Richtig betrunken heißt mao (เมา)."},
+ {c:"bar",th:"เมาแล้ว",ro:"mao lɛ́ɛo",de:"Ich bin betrunken"},
+ {c:"bar",th:"พอแล้ว{P}",ro:"phɔɔ lɛ́ɛo {P}",de:"Genug für mich, danke"},
+ {c:"bar",th:"ไม่ดื่ม{P}",ro:"mâi dʉ̀ʉm {P}",de:"Ich trinke keinen Alkohol"},
+ {c:"bar",th:"กลับบ้านแล้วนะ",ro:"klàp bâan lɛ́ɛo ná",de:"Ich geh jetzt heim"},
+];
+PH.forEach((p,i)=>p.id=i);
+
+const TONES = {
+  mid:{n:"mittel",cls:"tm",d:"M3 7 L23 7",desc:"Gerade auf normaler Sprechhöhe."},
+  low:{n:"tief",cls:"tl",d:"M3 8 L23 10.5",desc:"Etwas unter der Normalhöhe, leicht sinkend."},
+  fall:{n:"fallend",cls:"tf",d:"M3 5 Q9 1.5 23 10.5",desc:"Erst hoch, dann deutlich abfallen, wie ein energisches „Ach!“."},
+  high:{n:"hoch",cls:"th_",d:"M3 4.5 Q14 4 23 1.5",desc:"Hoch und leicht ansteigend, etwas angespannt."},
+  rise:{n:"steigend",cls:"tr",d:"M3 7.5 Q10 11 23 1.5",desc:"Erst kurz absinken, dann hochziehen, wie eine erstaunte Frage „Hä?“."}
+};
+function toneOf(s){const n=s.normalize("NFD");
+  if(n.includes("̀"))return"low"; if(n.includes("́"))return"high";
+  if(n.includes("̂"))return"fall"; if(n.includes("̌"))return"rise"; return"mid";}
+function svgTone(t){return `<svg viewBox="0 0 26 12" aria-hidden="true"><path d="${TONES[t].d}"/></svg>`}
+
+let gender = LS.get("th_gender","m");
+function fill(p,field){
+  let s=p[field];
+  const part = gender==="m" ? ["ครับ","khráp"] : (p.q ? ["คะ","khá"] : ["ค่ะ","khâ"]);
+  const me = gender==="m" ? ["ผม","phǒm"] : ["ฉัน","chǎn"];
+  const k = field==="th"?0:1;
+  return s.replace("{P}",part[k]).replace("{I}",me[k]).trim();
+}
+function romanHTML(ro){
+  return `<div class="roman">`+ro.split(/\s+/).map(w=>`<span class="word">`+w.split("-").map(sy=>{const t=toneOf(sy);return `<span class="syl ${TONES[t].cls}" title="Ton: ${TONES[t].n}">${svgTone(t)}${sy}</span>`}).join("")+`</span>`).join("")+`</div>`;
+}
+
+/* ---------- Audio ---------- */
+let sysVoices=[], tts=null, ttsTried=false, hasMp3=false, curAudio=null;
+function fnv(t){let h=0x811c9dc5;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(16).padStart(8,"0")}
+function audioUrl(text,slow){return "audio/"+fnv(text)+(slow?"_s":"")+".mp3"}
+(function(){const a=new Audio();a.preload="auto";a.oncanplay=()=>{if(!hasMp3){hasMp3=true;if(voicePref==="auto")voicePref="mp3";renderVoiceSel()}};a.onerror=()=>{};a.src=audioUrl("มา",false);})();
+const voiceSel=document.getElementById("voiceSel");
+let voicePref=LS.get("th_voice","auto");
+function loadVoices(){
+  try{sysVoices=(speechSynthesis.getVoices()||[]).filter(v=>/^th/i.test(v.lang));}catch(e){sysVoices=[]}
+  renderVoiceSel();
+}
+function renderVoiceSel(){
+  const opts=[];
+  if(hasMp3) opts.push(["mp3","Niwat · Audiodateien (offline)"]);
+  sysVoices.forEach(v=>opts.push([ "sys:"+v.name, v.name.replace(/Microsoft |Google /,"")+(v.localService?" · offline":" · online") ]));
+  if(tts) opts.push(["claude","Claude-Stimme"]);
+  if(!opts.length){voiceSel.innerHTML=`<option>keine Thai-Stimme</option>`;voiceSel.disabled=true;}
+  else{voiceSel.disabled=false;voiceSel.innerHTML=opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("");
+    if(opts.some(o=>o[0]===voicePref))voiceSel.value=voicePref; else voiceSel.value=opts[0][0];}
+  updateAudioNote();
+}
+function updateAudioNote(){
+  const n=document.getElementById("audioNote");
+  if(!hasMp3 && !sysVoices.length && !tts && ttsTried){
+    n.hidden=false;
+    n.innerHTML="<b>Keine Thai-Stimme gefunden.</b> Öffne die Datei in Edge (Online-Stimmen) oder installiere für offline eine Thai-Sprachausgabe (Windows: Einstellungen → Zeit und Sprache → Sprache → Thai hinzufügen; macOS: Bedienungshilfen → Gesprochene Inhalte → Stimme „Kanya“). Danach die Seite neu laden.";
+  } else n.hidden=true;
+}
+voiceSel.addEventListener("change",()=>{voicePref=voiceSel.value;LS.set("th_voice",voicePref)});
+try{speechSynthesis.onvoiceschanged=loadVoices;}catch(e){}
+loadVoices();
+ttsTried=true;
+setTimeout(()=>{loadVoices()},1500);
+
+function say(text,slow){
+  const choice=voiceSel.disabled?null:voiceSel.value;
+  if(!choice){updateAudioNote();return;}
+  if(choice==="mp3"){
+    try{speechSynthesis.cancel()}catch(e){}
+    if(curAudio){curAudio.pause()}
+    curAudio=new Audio(audioUrl(text,slow));
+    curAudio.play().catch(()=>{});
+    return;
+  }
+  if(choice==="claude" && tts){
+    tts.speak(text,{language:"th",rate:slow?0.7:1}).catch(e=>{
+      if(e&&e.code==="not_granted"){tts=null;renderVoiceSel();}
+    });
+    return;
+  }
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    const v=sysVoices.find(v=>"sys:"+v.name===choice)||sysVoices[0];
+    if(v){u.voice=v;u.lang=v.lang}else u.lang="th-TH";
+    u.rate=slow?0.55:0.9;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b)say(b.dataset.say,!!b.dataset.slow)});
+
+/* ---------- Dictation (Nachsprechen) ---------- */
+let dict=null, dictReady=false, activeRec=null;
+(async()=>{await null; dict=makeWebSR(); dictReady=true;
+  if(dict){
+    dict.onFinal(({text})=>{if(activeRec){activeRec.heard+=text;activeRec.show(activeRec.heard.trim(),false)}});
+    dict.onPartial(({text})=>{if(activeRec&&text)activeRec.show((activeRec.heard+text).trim(),true)});
+    dict.onState(({state,reason})=>{
+      if(!activeRec)return;
+      activeRec.btn.classList.toggle("on",state!=="idle");
+      activeRec.btn.querySelector("span").textContent=state==="idle"?"Nachsprechen":"Fertig";
+      if(state==="idle"){const r=activeRec;activeRec=null;r.done(reason);}
+    });
+  }
+  renderList(); renderFlash();
+})();
+
+
+function normTh(s){return (s||"").replace(/[\s.,!?'"“”‘’…\-]/g,"").replace(/ๆ/g,"ๆ")}
+function stripPart(s){return s.replace(/(ครับ|คับ|ค่ะ|คะ|นะ|จ้ะ|จ้า)+$/,"")}
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let prev=Array.from({length:n+1},(_,j)=>j);
+  for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}return prev[n]}
+function score(target,heard){
+  const t=normTh(target),h=normTh(heard);if(!h)return 0;
+  const cands=[[t,h],[stripPart(t),stripPart(h)]];
+  let best=0;for(const[x,y]of cands){if(!x.length)continue;const s=1-lev(x,y)/Math.max(x.length,y.length);if(s>best)best=s}
+  return Math.max(0,Math.round(best*100));
+}
+function micSVG(){return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>`}
+function playSVG(){return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>`}
+
+function startRec(btn,target,resBox){
+  if(!dict)return;
+  if(activeRec&&activeRec.btn===btn){dict.stop().catch(()=>{});return}
+  if(activeRec){dict.stop().catch(()=>{})}
+  try{speechSynthesis.cancel()}catch(e){}
+  try{tts&&tts.stop()}catch(e){}
+  const rec={btn,heard:"",
+    show(text,partial){resBox.hidden=false;resBox.innerHTML=`<div class="lbl">Gehört${partial?" …":""}</div><div class="heard">${esc(text)||"…"}</div>`},
+    done(reason){
+      const h=rec.heard.trim();
+      if(!h){resBox.hidden=false;resBox.innerHTML=reasonText(reason);return}
+      const s=score(target,h);
+      const cls=s>=85?"good":s>=60?"mid":"low";
+      const msg=s>=85?"Sehr gut, das wurde klar verstanden.":s>=60?"Fast. Hör nochmal langsam hin und achte auf die Töne der markierten Silben.":"Wurde anders verstanden. Hör die Phrase langsam an und sprich Silbe für Silbe nach.";
+      resBox.hidden=false;
+      resBox.innerHTML=`<div class="lbl">Erkannt</div><div class="heard">${esc(h)}</div><div><span class="score ${cls}">${s} %</span> Übereinstimmung mit <span style="font-family:var(--f-thai)">${esc(target)}</span>. ${msg}</div>`;
+    }};
+  activeRec=rec;
+  resBox.hidden=false;resBox.innerHTML=`<div class="lbl">Ich höre zu …</div><div>Sprich jetzt die Phrase auf Thai und tippe dann auf <b>Fertig</b>.</div>`;
+  dict.start({language:"th"}).catch(e=>{
+    if(activeRec===rec){activeRec=null;btn.classList.remove("on");btn.querySelector("span").textContent="Nachsprechen"}
+    resBox.hidden=false;resBox.innerHTML=reasonText(e&&e.code);
+    if(e&&(e.code==="not_granted"||e.code==="unavailable")){dict=null;setTimeout(()=>{renderList();renderFlash()},2500)}
+  });
+}
+function reasonText(r){
+  const m={not_granted:"Mikrofon ist für diese Seite nicht freigegeben. Du kannst es im Berechtigungsmenü des Artifacts wieder erlauben.",
+   unavailable:"Thai-Spracherkennung ist für dein Konto oder diesen Browser gerade nicht verfügbar. Sprich laut nach und vergleiche mit der Aufnahme.",
+   dismissed:"Du hast die Mikrofon-Frage geschlossen. Tippe nochmal auf Nachsprechen, um es erneut zu versuchen.",
+   offline:"Die Spracherkennung braucht eine Internetverbindung. Hören funktioniert weiter offline mit der Windows-Stimme.",
+   rate_limited:"Zu viele Versuche auf einmal. Warte kurz und versuch es dann nochmal.",
+   hidden:"Aufnahme beendet, weil die Seite in den Hintergrund ging."};
+  return `<div>${m[r]||"Nichts gehört. Sprich etwas lauter und näher am Mikrofon."}</div>`;
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+/* ---------- Phrasenliste ---------- */
+let curCat=LS.get("th_cat","alle"), query="";
+function renderLegend(){
+  document.getElementById("legend").innerHTML=Object.values(TONES).map(t=>`<span class="${t.cls}">${svgTone(Object.keys(TONES).find(k=>TONES[k]===t))}${t.n}</span>`).join("");
+}
+function renderCats(){
+  const all=[["alle","Alle"],...CATS];
+  document.getElementById("cats").innerHTML=all.map(([k,n])=>`<button class="chip" data-cat="${k}" aria-pressed="${k===curCat}">${n}</button>`).join("");
+}
+document.getElementById("cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;curCat=b.dataset.cat;LS.set("th_cat",curCat);renderCats();renderList()});
+document.getElementById("q").addEventListener("input",e=>{query=e.target.value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");renderList()});
+
+function cardHTML(p,withRec){
+  const th=fill(p,"th"),ro=fill(p,"ro");
+  return `<article class="card" data-id="${p.id}">
+    <div class="body">
+      <div class="thai" lang="th">${esc(th)}</div>
+      ${romanHTML(ro)}
+      <div class="de">${esc(p.de)}</div>
+      ${p.tip?`<div class="tip">${esc(p.tip)}</div>`:""}
+    </div>
+    <div class="acts">
+      <button class="btn primary" data-say="${esc(th)}" aria-label="Anhören">${playSVG()}Hören</button>
+      <button class="btn" data-say="${esc(th)}" data-slow="1" aria-label="Langsam anhören">Langsam</button>
+      ${withRec&&dict?`<button class="btn rec" data-rec="${p.id}">${micSVG()}<span>Nachsprechen</span></button>`:""}
+    </div>
+    <div class="result" hidden></div>
+  </article>`;
+}
+function renderList(){
+  const el=document.getElementById("plist");
+  const match=p=>{if(!query)return true;const hay=(p.de+" "+p.ro+" "+p.th).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");return hay.includes(query)};
+  let html="";
+  for(const[k,n]of CATS){
+    if(curCat!=="alle"&&curCat!==k)continue;
+    const items=PH.filter(p=>p.c===k&&match(p));
+    if(!items.length)continue;
+    html+=`<h2 class="cat">${n}</h2><div class="list">${items.map(p=>cardHTML(p,true)).join("")}</div>`;
+  }
+  el.innerHTML=html||`<p class="empty">Keine Phrase gefunden. Versuch ein anderes Suchwort.</p>`;
+  if(!dict&&dictReady&&!el.querySelector(".nodict")){
+    el.insertAdjacentHTML("afterbegin",`<div class="notice nodict"><b>Nachsprechen mit Spracherkennung</b> gibt es nur in Edge oder Chrome. Hier kannst du trotzdem hören und laut nachsprechen.</div>`);
+  }
+}
+document.getElementById("plist").addEventListener("click",e=>{
+  const b=e.target.closest("[data-rec]");if(!b)return;
+  const p=PH[+b.dataset.rec];const card=b.closest(".card");
+  startRec(b,fill(p,"th"),card.querySelector(".result"));
+});
+
+/* ---------- Karteikarten ---------- */
+let boxes=LS.get("th_boxes",{}), fcMode=LS.get("th_fcmode","speak"), fcCat=LS.get("th_fccat","alle"), cur=null, revealed=false, lastId=-1;
+const fcSel=document.getElementById("fcCat");
+fcSel.innerHTML=[["alle","Alle Themen"],...CATS].map(([k,n])=>`<option value="${k}">${n}</option>`).join("");fcSel.value=fcCat;
+fcSel.addEventListener("change",()=>{fcCat=fcSel.value;LS.set("th_fccat",fcCat);pick();renderFlash()});
+function setMode(m){fcMode=m;LS.set("th_fcmode",m);document.getElementById("m-speak").setAttribute("aria-pressed",m==="speak");document.getElementById("m-listen").setAttribute("aria-pressed",m==="listen");pick();renderFlash()}
+document.getElementById("m-speak").onclick=()=>setMode("speak");
+document.getElementById("m-listen").onclick=()=>setMode("listen");
+function boxOf(id){return boxes[id]||1}
+function pick(){
+  const pool=PH.filter(p=>fcCat==="alle"||p.c===fcCat);
+  const w=pool.map(p=>(p.id===lastId&&pool.length>1)?0:Math.pow(2,5-boxOf(p.id)));
+  let r=Math.random()*w.reduce((a,b)=>a+b,0);
+  cur=pool[0];for(let i=0;i<pool.length;i++){r-=w[i];if(r<=0){cur=pool[i];break}}
+  revealed=false;
+}
+function renderBoxes(){
+  const pool=PH.filter(p=>fcCat==="alle"||p.c===fcCat);const cnt=[0,0,0,0,0];pool.forEach(p=>cnt[boxOf(p.id)-1]++);
+  const mx=Math.max(...cnt,1);
+  document.getElementById("boxes").innerHTML=cnt.map((c,i)=>`<div><span>${c}</span><i style="height:${4+30*c/mx}px"></i><span>${i+1}</span></div>`).join("");
+}
+function renderFlash(){
+  if(!cur)pick();
+  const p=cur,th=fill(p,"th"),ro=fill(p,"ro");
+  const f=document.getElementById("flash");
+  let h="";
+  if(fcMode==="speak"){
+    h+=`<div class="lbl">Wie sagst du auf Thai?</div><div class="prompt">${esc(p.de)}</div>`;
+    if(!revealed){
+      h+=`<p class="de" style="margin:0">Sag es laut${dict?" oder tippe auf Nachsprechen":""}, dann aufdecken.</p><div class="row">${dict?`<button class="btn rec" id="fcRec">${micSVG()}<span>Nachsprechen</span></button>`:""}<button class="btn primary" id="fcShow">Aufdecken</button></div>`;
+    }
+  }else{
+    h+=`<div class="lbl">Was bedeutet das?</div><div class="row"><button class="btn primary" data-say="${esc(th)}">${playSVG()}Hören</button><button class="btn" data-say="${esc(th)}" data-slow="1">Langsam</button></div>`;
+    if(!revealed)h+=`<div class="row"><button class="btn" id="fcShow">Aufdecken</button></div>`;
+  }
+  if(revealed){
+    if(fcMode==="listen")h+=`<div class="prompt">${esc(p.de)}</div>`;
+    h+=`<div class="thai" lang="th">${esc(th)}</div>${romanHTML(ro)}${p.tip?`<div class="tip" style="text-align:left">${esc(p.tip)}</div>`:""}`;
+    if(fcMode==="speak")h+=`<div class="row"><button class="btn primary" data-say="${esc(th)}">${playSVG()}Hören</button><button class="btn" data-say="${esc(th)}" data-slow="1">Langsam</button>${dict?`<button class="btn rec" id="fcRec">${micSVG()}<span>Nachsprechen</span></button>`:""}</div>`;
+    h+=`<div class="row" style="margin-top:6px"><button class="btn" id="fcAgain">Nochmal</button><button class="btn primary" id="fcOk">Gewusst</button></div>`;
+  }
+  h+=`<div class="result" id="fcRes" hidden style="width:100%;text-align:left"></div>`;
+  f.innerHTML=h;renderBoxes();
+}
+document.getElementById("flash").addEventListener("click",e=>{
+  const id=e.target.closest("button")?.id;if(!id)return;
+  if(id==="fcShow"){revealed=true;renderFlash();if(fcMode==="speak")say(fill(cur,"th"))}
+  else if(id==="fcOk"||id==="fcAgain"){boxes[cur.id]=id==="fcOk"?Math.min(5,boxOf(cur.id)+1):1;LS.set("th_boxes",boxes);lastId=cur.id;pick();renderFlash()}
+  else if(id==="fcRec"){startRec(e.target.closest("button"),fill(cur,"th"),document.getElementById("fcRes"))}
+});
+
+/* ---------- Töne ---------- */
+function renderTones(){
+  const ex={mid:["มา","maa","kommen"],low:["ไก่","kài","Huhn"],fall:["ไม่","mâi","nicht"],high:["ม้า","máa","Pferd"],rise:["หมา","mǎa","Hund"]};
+  const ys={mid:"M10 27 L190 27",low:"M10 34 L190 42",fall:"M10 18 Q60 6 190 44",high:"M10 16 Q110 14 190 6",rise:"M10 30 Q70 46 190 6"};
+  document.getElementById("tones").innerHTML=Object.keys(TONES).map(k=>{const t=TONES[k],e=ex[k];return `<div class="tone ${t.cls}">
+    <svg viewBox="0 0 200 50" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="6" x2="200" y2="6"/><line x1="0" y1="27" x2="200" y2="27"/><line x1="0" y1="46" x2="200" y2="46"/><path d="${ys[k]}"/></svg>
+    <h3>${t.n}</h3><div class="ex" lang="th">${e[0]} <span style="font-family:var(--f-roman);font-size:16px">${e[1]}</span></div>
+    <p>„${e[2]}“. ${t.desc}</p>
+    <div style="display:flex;gap:6px;margin-top:4px"><button class="btn" data-say="${e[0]}" aria-label="${t.n} anhören">${playSVG()}</button><button class="btn" data-say="${e[0]}" data-slow="1">Langsam</button></div></div>`}).join("");
+  document.getElementById("twRoman").outerHTML=romanHTML("mái mài mâi mâi mǎi");
+}
+
+/* ---------- Tabs & Geschlecht ---------- */
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",x===t));
+  ["phrasen","karten","toene"].forEach(v=>document.getElementById("v-"+v).hidden=v!==t.dataset.v);
+  LS.set("th_tab",t.dataset.v);
+}));
+function setGender(g){gender=g;LS.set("th_gender",g);document.getElementById("g-m").setAttribute("aria-pressed",g==="m");document.getElementById("g-f").setAttribute("aria-pressed",g==="f");renderList();renderFlash()}
+document.getElementById("g-m").onclick=()=>setGender("m");
+document.getElementById("g-f").onclick=()=>setGender("f");
+
+(function(e){if(e)e.textContent=String.fromCharCode(169,32,82,46,32,72,101,99,107,101,114)})(document.getElementById("cpy"));
+renderLegend();renderCats();setGender(gender);renderTones();
+const lastTab=LS.get("th_tab","phrasen");const tb=document.querySelector(`.tab[data-v="${lastTab}"]`);if(tb)tb.click();
+})();
+</script>
+
+</body>
+</html>
