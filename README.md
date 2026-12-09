@@ -19,13 +19,18 @@ Sammlung praktischer Werkzeuge für Windows, Server und Heimnetz, thematisch gru
 | [ThaiTrain](Privat-Hilfen/ThaiTrain) | Thai-Sprechtrainer für Alltagsphrasen | HTML, PowerShell |
 | [TV-Tool](Privat-Hilfen/TV-Tool) | Android-TVs im Heimnetz analysieren, aufräumen, mit Nextcloud verbinden | Python |
 
-## Sonstige
+## Netzwerk-Lernhilfen
 
 | Tool | Beschreibung | Technik |
 |------|--------------|---------|
-| [IP-Subnetz-Lernwerkstatt](Sonstige/IP_Subnet-Hilfe) | IP-Adressen und Subnetting interaktiv lernen | HTML |
-| [OSI-Hilfe](Sonstige/OSI-Hilfe) | Trainer zum OSI-Schichtenmodell | HTML |
-| [Referenz-Lexikon](Sonstige/Referenz_Lexikon) | Nachschlagewerk und Trainer für die IT-Ausbildung | HTML |
+| [EduBite M3 – Netzwerk-Trainer](Netzwerk_Lernhilfen/EduBite_M3) | Wochenskripte, Übungsfragen und Prüfungssimulator zu Netzwerkgrundlagen | HTML |
+| [IP-Subnetz-Lernwerkstatt](Netzwerk_Lernhilfen/IP_Subnet-Hilfe) | IP-Adressen und Subnetting interaktiv lernen | HTML |
+| [OSI-Hilfe](Netzwerk_Lernhilfen/OSI-Hilfe) | Trainer zum OSI-Schichtenmodell | HTML |
+| [Referenz-Lexikon](Netzwerk_Lernhilfen/Referenz_Lexikon) | Nachschlagewerk und Trainer für die IT-Ausbildung | HTML |
+
+## Sonstige
+
+Noch leer.
 
 ## Download
 

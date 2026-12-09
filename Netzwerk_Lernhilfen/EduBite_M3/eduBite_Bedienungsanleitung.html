@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ET-Prüfungssimulator – Bedienungsanleitung</title>
+<style>
+  :root {
+    --bg: #0D1117; --panel: #161B22; --border: #262D38; --border-hover: #3A4454;
+    --accent: #4FD1C5; --accent-dark: #06231F; --warn: #F0A857; --good: #59D499;
+    --text: #E6EDF3; --muted: #8B96A5; --muted-dark: #5C6773; --side: 280px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body {
+    margin: 0; background: radial-gradient(ellipse at top, #131A24 0%, #0D1117 60%) fixed;
+    color: var(--text); font-family: 'Segoe UI', 'Segoe UI Variable', system-ui, -apple-system, sans-serif;
+    line-height: 1.65; font-size: 15.5px;
+  }
+  .mono { font-family: 'Cascadia Mono', 'Cascadia Code', Consolas, 'Courier New', monospace; }
+  ::selection { background: var(--accent); color: var(--accent-dark); }
+
+  /* Seitenmenü */
+  #side {
+    position: fixed; top: 0; left: 0; bottom: 0; width: var(--side); background: var(--panel);
+    border-right: 1px solid var(--border); padding: 26px 18px 20px; display: flex; flex-direction: column;
+    overflow-y: auto; z-index: 30; transition: transform .2s ease;
+  }
+  .brand { color: var(--accent); font-size: 12px; letter-spacing: .08em; margin-bottom: 8px; }
+  .brand-title { font-size: 18px; font-weight: 800; line-height: 1.25; margin: 0 0 22px; }
+  .menu-label { font-size: 11px; color: var(--muted-dark); letter-spacing: .08em; text-transform: uppercase; margin: 0 0 8px 10px; }
+  nav ul { list-style: none; margin: 0; padding: 0; }
+  nav a {
+    display: flex; gap: 10px; align-items: baseline; padding: 9px 10px; border-radius: 8px; text-decoration: none;
+    color: var(--muted); font-size: 14px; border: 1px solid transparent; transition: all .12s ease;
+  }
+  nav a .n { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 12px; color: var(--muted-dark); width: 18px; flex-shrink: 0; }
+  nav a:hover { color: var(--text); background: #12171F; }
+  nav a.active { color: var(--accent); background: #12251F; border-color: #2E6F63; font-weight: 600; }
+  nav a.active .n { color: var(--accent); }
+  nav a:focus-visible, .menu-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .side-foot { margin-top: auto; padding-top: 18px; font-size: 12px; color: var(--muted-dark); }
+  .progress { height: 3px; background: #1C222C; border-radius: 2px; margin-bottom: 14px; overflow: hidden; }
+  .progress > div { height: 100%; width: 0; background: var(--accent); transition: width .1s linear; }
+
+  /* Inhalt */
+  main { margin-left: var(--side); padding: 44px 32px 90px; }
+  .wrap { max-width: 800px; margin: 0 auto; }
+  h1 { font-size: 32px; font-weight: 800; line-height: 1.15; margin: 0 0 10px; }
+  .byline { color: var(--muted-dark); font-size: 12.5px; margin-bottom: 18px; }
+  .lead { color: #B7C0CC; font-size: 16.5px; max-width: 680px; margin: 0 0 34px; }
+  section { margin-bottom: 34px; padding: 26px 26px 22px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; }
+  section h2 { font-size: 21px; margin: 0 0 14px; display: flex; gap: 12px; align-items: baseline; }
+  section h2 .num { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 13px; color: var(--accent); border: 1px solid var(--border); border-radius: 4px; padding: 1px 8px; }
+  p { margin: 0 0 14px; }
+  ul, ol { margin: 0 0 14px; padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  li::marker { color: var(--accent); }
+  strong { color: #fff; }
+  code { font-family: 'Cascadia Mono', Consolas, monospace; font-size: 13px; background: #0F141B; border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; color: var(--accent); }
+  .tablewrap { overflow-x: auto; margin: 0 0 16px; border: 1px solid var(--border); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th { text-align: left; background: #12171F; color: var(--muted); font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td:first-child { color: #fff; font-weight: 600; white-space: nowrap; }
+  table.wrapfirst td:first-child { white-space: normal; }
+  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; }
+  .pager a {
+    text-decoration: none; color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 9px 16px; font-size: 13.5px; background: #12171F;
+  }
+  .pager a:hover { color: var(--text); border-color: var(--border-hover); }
+
+  /* Mobil */
+  .topbar { display: none; }
+  .scrim { display: none; }
+  @media (max-width: 900px) {
+    #side { transform: translateX(-100%); width: 290px; box-shadow: 0 0 40px rgba(0,0,0,.5); }
+    body.open #side { transform: none; }
+    body.open .scrim { display: block; position: fixed; inset: 0; background: rgba(6,9,13,.6); z-index: 20; }
+    .topbar {
+      display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 10; padding: 10px 16px;
+      background: rgba(13,17,23,.92); backdrop-filter: blur(6px); border-bottom: 1px solid var(--border);
+    }
+    .menu-btn { background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 7px 12px; font-size: 14px; cursor: pointer; }
+    .topbar span { font-size: 14px; font-weight: 700; }
+    main { margin-left: 0; padding: 24px 16px 70px; }
+    h1 { font-size: 26px; }
+    section { padding: 20px 16px 16px; }
+    td:first-child { white-space: normal; }
+  }
+  @media print {
+    #side, .topbar, .pager { display: none; }
+    main { margin: 0; padding: 0; }
+    body { background: #fff; color: #000; }
+    section { background: #fff; border-color: #ccc; break-inside: avoid-page; }
+    strong, td:first-child { color: #000; }
+    code { color: #000; background: #eee; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menü öffnen" aria-expanded="false">☰ Menü</button>
+  <span>ET-Prüfungssimulator</span>
+</div>
+<div class="scrim" id="scrim"></div>
+
+<aside id="side">
+  <div class="brand mono">&gt;_ EINFÜHRUNG IN NETZWERKE</div>
+  <p class="brand-title">Prüfungssimulator<br>Bedienungsanleitung</p>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="menu-label mono">Inhalt</div>
+  <nav aria-label="Kapitel">
+    <ul>
+      <li><a href="#start"><span class="n">1</span>Start</a></li>
+      <li><a href="#bereich"><span class="n">2</span>Prüfungsbereich wählen</a></li>
+      <li><a href="#pruefung"><span class="n">3</span>Prüfung durchführen</a></li>
+      <li><a href="#ergebnis"><span class="n">4</span>Ergebnis und Datenbanken</a></li>
+      <li><a href="#id-suche"><span class="n">5</span>ID-Suche und Sicherung</a></li>
+      <li><a href="#probleme"><span class="n">6</span>Häufige Probleme</a></li>
+    </ul>
+  </nav>
+  <div class="side-foot mono">Stand: 29.09.2026</div>
+</aside>
+
+<main>
+<div class="wrap">
+  <div class="mono" style="color:var(--accent);font-size:13px;letter-spacing:.08em;margin-bottom:10px">&gt;_ ANLEITUNG</div>
+  <h1>ET-Prüfungssimulator – Bedienungsanleitung</h1>
+  <div class="byline mono">Stand 29.09.2026</div>
+  <p class="lead">Der ET-Prüfungssimulator ist eine einzelne HTML-Datei, die offline im Browser läuft: Du wählst einen Tag, eine Woche oder den Gesamtkatalog und übst mit sofortigem Feedback und Erklärungen.</p>
+
+  <section id="start">
+    <h2><span class="num">1</span>Start</h2>
+    <p>Die Datei <code>ET_Pruefungssimulator.html</code> per Doppelklick öffnen – sie läuft in jedem aktuellen Browser (Chrome, Edge, Firefox, Safari) ohne Installation und ohne Internetverbindung.</p>
+    <p>Die Startseite zeigt von oben nach unten:</p>
+    <ul>
+      <li><strong>Kennzahlen:</strong> Fragenkatalog, offene Wiederholungen, Erledigt/Bekannt, Archiviert, absolvierte Prüfungen.</li>
+      <li><strong>Prüfungsbereich:</strong> Matrix aus Wochen (E01 …) und Tagen (T01–T05 = Mo–Fr).</li>
+      <li><strong>Anzahl Fragen pro Prüfung</strong> und zwei Optionen.</li>
+      <li><strong>Prüfung starten</strong> sowie die Buttons für Fehler-, Bekannt-Datenbank und Archiv.</li>
+      <li><strong>Frage anhand ID suchen</strong> und <strong>Fortschritt sichern</strong>.</li>
+      <li><strong>Letzte Ergebnisse</strong> als Balkendiagramm (erscheint nach der ersten Prüfung).</li>
+    </ul>
+    <div class="pager"><span></span><a href="#bereich">Weiter: Prüfungsbereich wählen →</a></div>
+  </section>
+
+  <section id="bereich">
+    <h2><span class="num">2</span>Prüfungsbereich wählen</h2>
+    <p>In der Matrix legst du fest, woraus die Prüfung gezogen wird. Die Auswahl wird gespeichert und beim nächsten Öffnen wieder angezeigt.</p>
+    <div class="tablewrap"><table class="wrapfirst">
+      <thead><tr><th>Auswahl</th><th>So geht's</th><th>Ergebnis</th></tr></thead>
+      <tbody>
+        <tr><td>Ein Tag</td><td>Auf die Zelle des Tages klicken (z. B. E01 · T04)</td><td>Prüfung nur mit den Fragen dieses Tages</td></tr>
+        <tr><td>Eine Woche</td><td>Links auf die Wochenbezeichnung klicken (z. B. E01)</td><td>Prüfung über T01–T05 (Mo–Fr)</td></tr>
+        <tr><td>Gesamt</td><td>Oben rechts „Gesamt (alle Wochen)“ klicken</td><td>Prüfung über alle vorhandenen Wochen</td></tr>
+      </tbody>
+    </table></div>
+    <p>Jede Zelle zeigt die Fragenanzahl des Tages und den Anteil bereits bekannter Fragen in Prozent. Ausgegraute Zellen („leer“) haben noch keine Fragen – sie werden nachgereicht.</p>
+    <p><strong>Anzahl der Fragen:</strong> Wähle eine Voreinstellung (10, 20, 30, 50, 80), „Alle“ oder tippe eine eigene Zahl ein (mindestens 5). Zu große Werte werden auf die verfügbaren Fragen begrenzt. Der Start-Button zeigt die tatsächliche Anzahl.</p>
+    <p><strong>Zwei Optionen:</strong></p>
+    <ul>
+      <li><strong>Bekannte Fragen ausschließen</strong> (Standard: an): Richtig beantwortete Fragen erscheinen nicht erneut. Ausschalten, um alles zu wiederholen.</li>
+      <li><strong>Reihenfolge nach Lehrplan:</strong> Fragen erscheinen in der Reihenfolge des Kurses statt gemischt.</li>
+    </ul>
+    <p>Offene Wiederholungsfragen aus der Fehler-Datenbank werden im gewählten Bereich immer bevorzugt eingeplant.</p>
+    <div class="pager"><a href="#start">← Start</a><a href="#pruefung">Weiter: Prüfung durchführen →</a></div>
+  </section>
+
+  <section id="pruefung">
+    <h2><span class="num">3</span>Prüfung durchführen</h2>
+    <p>Mit „Prüfung starten“ beginnt nach kurzer Startsequenz die erste Frage. Oben siehst du Fortschritt, Anzahl beantworteter Fragen und die Laufzeit.</p>
+    <ol>
+      <li><strong>Antwort wählen.</strong> Bei Einzelauswahl genau eine Antwort anklicken. Steht „Mehrfachauswahl – wähle n Antworten“ da, müssen alle richtigen Antworten (und keine falsche) markiert sein.</li>
+      <li><strong>„Antwort prüfen“ klicken</strong> (optional). Du siehst sofort, ob die Antwort stimmt, welche richtig gewesen wäre, und eine Erklärung. Danach ist die Frage gesperrt.</li>
+      <li><strong>Blättern.</strong> Mit „Zurück“ und „Weiter“ oder per Klick auf eine Nummer in der Fragenübersicht. Grüne Nummern sind beantwortet.</li>
+      <li><strong>„Prüfung abschließen“.</strong> Unbeantwortete Fragen zählen als falsch. Auch nicht geprüfte Antworten werden gewertet.</li>
+    </ol>
+    <p>Die Antwortreihenfolge wird in jeder Prüfung neu gemischt – merke dir Inhalte, nicht Buchstaben.</p>
+    <p><strong>Frage archivieren:</strong> Vor dem Prüfen der Antwort kannst du „Nach Beantwortung archivieren“ anhaken. Die Frage wird dann nie wieder abgefragt (siehe <a href="#ergebnis" style="color:var(--accent)">Abschnitt 4</a>).</p>
+    <p><strong>Abbrechen:</strong> „Abbrechen“ oben rechts verwirft die Prüfung. Es wird nichts gespeichert, weder Ergebnis noch Fehler-Datenbank.</p>
+    <div class="pager"><a href="#bereich">← Prüfungsbereich wählen</a><a href="#ergebnis">Weiter: Ergebnis und Datenbanken →</a></div>
+  </section>
+
+  <section id="ergebnis">
+    <h2><span class="num">4</span>Ergebnis und Datenbanken</h2>
+    <p>Nach dem Abschließen zeigt die Auswertung Prozentwert, richtige und falsche Fragen und die Bearbeitungszeit. Als Richtwert gilt „bestanden“ ab 60 % – das ist keine offizielle Grenze. Bei Prüfungen über mehrere Tage folgt eine Aufschlüsselung pro Tag. In der Detailübersicht klappst du jede Frage auf und siehst deine Wahl, die richtigen Antworten und die Erklärung.</p>
+    <p>Jede Prüfung pflegt automatisch drei Datenbanken, die du über die Buttons auf der Startseite öffnest:</p>
+    <div class="tablewrap"><table class="wrapfirst">
+      <thead><tr><th>Datenbank</th><th>Was landet dort?</th><th>Wirkung</th></tr></thead>
+      <tbody>
+        <tr><td>Fehler-Datenbank</td><td>Falsch oder nicht beantwortete Fragen</td><td>Werden bevorzugt in der nächsten Prüfung wiederholt; nach richtiger Antwort verschwinden sie</td></tr>
+        <tr><td>Bekannt-Datenbank</td><td>Richtig beantwortete Fragen</td><td>Werden nicht mehr abgefragt, solange „Bekannte Fragen ausschließen“ aktiv ist</td></tr>
+        <tr><td>Archiv</td><td>Von dir archivierte Fragen</td><td>Erscheinen nie wieder, auch nicht nach einem Zurücksetzen der Bekannt-Datenbank</td></tr>
+      </tbody>
+    </table></div>
+    <p>Mit dem <strong>X</strong> entfernst du eine einzelne Frage aus der jeweiligen Liste, mit „Alle löschen“ bzw. „Alle zurücksetzen“ leerst du sie komplett. Die Fehler-Datenbank zeigt beim Aufklappen deine damalige Antwort, die richtige Antwort und die Erklärung.</p>
+    <p>Unter „Letzte Ergebnisse“ auf der Startseite sind die letzten acht Prüfungen als Balken zu sehen (grün ab 60 %). „Verlauf löschen“ entfernt sie.</p>
+    <div class="pager"><a href="#pruefung">← Prüfung durchführen</a><a href="#id-suche">Weiter: ID-Suche und Sicherung →</a></div>
+  </section>
+
+  <section id="id-suche">
+    <h2><span class="num">5</span>Frage per ID suchen und Fortschritt sichern</h2>
+    <p><strong>ID-Suche.</strong> Jede Frage trägt eine ID nach dem Muster <code>E01T02-045</code> (Woche, Tag, laufende Nummer). Gib sie im Feld „Frage anhand ID suchen“ ein und bestätige mit Enter. Auch <code>e01t02 45</code> funktioniert; nur <code>E01T02</code> öffnet die erste Frage des Tages. Über die Pfeile blätterst du zur vorherigen oder nächsten Frage, über das Feld springst du zu einer anderen ID. Hier kannst du Antworten prüfen und Erklärungen lesen, das Ergebnis wird aber nicht gewertet oder gespeichert. Bei Rückmeldungen zu einer Frage nenne bitte deren ID.</p>
+    <p><strong>Fortschritt sichern.</strong> Fehler-, Bekannt- und Archiv-Datenbank sowie der Verlauf liegen im Browser (localStorage) auf diesem Gerät. Sie bleiben beim Schließen erhalten, gehen aber verloren, wenn du den Browserspeicher löschst, im Privatmodus arbeitest oder Browser bzw. Rechner wechselst.</p>
+    <ul>
+      <li><strong>Exportieren (.json):</strong> speichert den Stand als Datei – am besten nach jeder Lernsitzung.</li>
+      <li><strong>Importieren:</strong> lädt eine Sicherung und ersetzt den aktuellen Stand (mit Rückfrage). Nur Dateien dieses Simulators werden akzeptiert.</li>
+    </ul>
+    <div class="pager"><a href="#ergebnis">← Ergebnis und Datenbanken</a><a href="#probleme">Weiter: Häufige Probleme →</a></div>
+  </section>
+
+  <section id="probleme">
+    <h2><span class="num">6</span>Häufige Probleme</h2>
+    <div class="tablewrap"><table class="wrapfirst">
+      <thead><tr><th>Problem</th><th>Ursache und Lösung</th></tr></thead>
+      <tbody>
+        <tr><td>„Prüfung starten“ ist ausgegraut</td><td>Im Bereich gibt es keine verfügbaren Fragen, meist weil alle bekannt oder archiviert sind. Option „Bekannte Fragen ausschließen“ ausschalten oder die Bekannt-Datenbank zurücksetzen.</td></tr>
+        <tr><td>Ein Tag oder eine Woche lässt sich nicht anklicken</td><td>Für diesen Bereich sind noch keine Fragen hinterlegt.</td></tr>
+        <tr><td>Fortschritt ist weg</td><td>Browserspeicher gelöscht, Privatmodus oder anderer Browser/Rechner. Sicherung über „Importieren“ einspielen.</td></tr>
+        <tr><td>Es wurden weniger Fragen gestellt als gewählt</td><td>Der Bereich enthält weniger verfügbare Fragen; die Zahl wird automatisch begrenzt.</td></tr>
+        <tr><td>Seite bleibt leer</td><td>JavaScript im Browser aktivieren und die Datei erneut öffnen.</td></tr>
+        <tr><td>Eine Frage wird nicht mehr gestellt</td><td>Sie steht in der Bekannt-Datenbank oder im Archiv und lässt sich dort per X wieder freigeben.</td></tr>
+      </tbody>
+    </table></div>
+    <div class="pager"><a href="#id-suche">← ID-Suche und Sicherung</a><a href="#start">Nach oben ↑</a></div>
+  </section>
+</div>
+</main>
+
+<script>
+(function () {
+  const links = Array.from(document.querySelectorAll('nav a'));
+  const sections = links.map(a => document.querySelector(a.getAttribute('href')));
+  const bar = document.getElementById('bar');
+  const btn = document.getElementById('menuBtn');
+
+  function setOpen(v) { document.body.classList.toggle('open', v); btn.setAttribute('aria-expanded', String(v)); }
+  btn.addEventListener('click', () => setOpen(!document.body.classList.contains('open')));
+  document.getElementById('scrim').addEventListener('click', () => setOpen(false));
+  links.forEach(a => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+
+  function update() {
+    const y = window.scrollY + 120;
+    let cur = 0;
+    sections.forEach((s, i) => { if (s.offsetTop <= y) cur = i; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = sections.length - 1;
+    links.forEach((a, i) => { a.classList.toggle('active', i === cur); if (i === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.width = (max > 0 ? Math.min(100, window.scrollY / max * 100) : 0) + '%';
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  update();
+})();
+</script>
+</body>
+</html>

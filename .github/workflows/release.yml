@@ -22,7 +22,7 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           TOOL="${TAG%-v*}"
           VERSION="${TAG##*-v}"
-          DIR=$(find Admin-Hilfen Privat-Hilfen Sonstige -mindepth 1 -maxdepth 1 -type d -name "$TOOL" | head -1)
+          DIR=$(find Admin-Hilfen Privat-Hilfen Netzwerk_Lernhilfen Sonstige -mindepth 1 -maxdepth 1 -type d -name "$TOOL" | head -1)
           if [ -z "$DIR" ]; then echo "Kein Ordner '$TOOL' gefunden"; exit 1; fi
           echo "dir=$DIR" >> "$GITHUB_OUTPUT"
           echo "zip=${TOOL}-${VERSION}.zip" >> "$GITHUB_OUTPUT"
