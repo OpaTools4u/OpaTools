@@ -43,6 +43,10 @@ Jedes Tool hat eigene Versionen, z. B. `LanAnalyser-v1.0`.
 
 Den ganzen Quellcode als ZIP: grüner Button **Code → Download ZIP**.
 
+## Entstehung
+
+Die Tools wurden von OpaTools konzipiert, getestet und gepflegt. Bei der Entwicklung, also beim Programmieren, Dokumentieren und Überarbeiten, kam der KI-Assistent [Claude](https://claude.ai) von Anthropic unterstützend zum Einsatz.
+
 ## Lizenz
 
 Siehe [LICENSE](LICENSE) und die Lizenzdatei im jeweiligen Tool-Ordner.
