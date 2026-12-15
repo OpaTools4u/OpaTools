@@ -8,4 +8,4 @@ TV-Tool                  1.0      TV-Tool
 EduBite_M3               1.1      EduBite M3
 IP_Subnet-Hilfe          1.0      IP-Subnetz-Lernwerkstatt
 OSI-Hilfe                1.0      OSI-Hilfe
-Referenz_Lexikon         1.0      Referenz-Lexikon
+Referenz_Lexikon         1.1      Referenz-Lexikon
